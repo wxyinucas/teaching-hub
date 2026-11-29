@@ -2,7 +2,16 @@
 
 本周检查两件事：**规则是否产生预期的买卖信号，程序是否正确计算成交、现金、持仓与总资产？**
 
-先用三天合成行情核对账本，再运行月度 Toy 与 **5／20 均线交叉**。先用小样例检查规则，再读取同一份固定 AAPL 数据，并用离线交互图追查具体记录。
+先复习 W9 的行情校验，再用三天合成行情核对账本，接上月度 Toy 与 **5／20 均线交叉**。用小样例检查规则，再读取同一份固定 AAPL 数据，通过测试与图形追查具体记录。
+
+| 段落 | 做什么 | 完成证据 |
+| --- | --- | --- |
+| 一：读数据 | 重跑 W9 校验，核对共同批次 | 两例通过，日期与价格配对、坏输入被拒绝 |
+| 二：Toy 回测 | 先核账本，再按月选日 | 手算、选日计划与实际账本对应 |
+| 三：均线交叉 | 核验 2／3，再运行 5／20 | 逐日判断与实际成交记录 |
+| 四：自己写测试 | 暂回月度规则，构造反例 | 同一测试：正确版过、错误版因日期断言失败 |
+| 五：可视化 | 回到第三段保存的 SMA 结果 | 本人记录生成的图与原记录对应 |
+| 六：追溯交易 | 从一个成交点读记录与代码 | 说明条件、行动与账户变化 |
 
 ## 准备环境，找到文件
 
@@ -17,7 +26,7 @@ cd ~/course/ai-agents
 uv sync --project week-10 --locked
 ```
 
-本周使用 `week-10/.venv` 中的 Python 3.12，交易日历与 Plotly 绘图依赖由 `uv.lock` 固定，`uv sync` 会一并安装。下面的命令都从**课程仓库根目录**运行，由 `--project week-10` 指定环境。
+本周使用 `week-10/.venv` 中的 Python 3.12，交易日历与 Plotly 绘图依赖由 `uv.lock` 固定，`uv sync` 会一并安装。**第一段检查自己的 `checks.py` 时，使用自己的 W9 项目环境。** 其余命令均从课程仓库根目录运行，由 `--project week-10` 指定 W10 环境；文中的路径按实际位置替换。
 
 ### 提示 VIRTUAL_ENV 与项目环境不一致
 
@@ -57,21 +66,91 @@ deactivate
   - `bars.csv`：固定窗口内的行情；`metadata.json`：来源、请求口径、窗口与校验和。
   - `calendar.json`：对应交易日历、时区、包版本与日期序列。
 
-## 取得共同固定的 AAPL 数据
+## 第一段｜读懂获取与预处理代码
+
+先检查自己上周交给策略的数据：**整行排序，不打乱日期与价格；缺少收盘价时明确拒绝，不补造价格。**
+
+### 在自己的 W9 环境里检查
+
+打开自己的 W9 项目终端，以下以 `~/course/w09-market-data` 为例。候选文件须提供 `validate_bars(rows)`：接收记录列表，返回规范化的新列表，或对坏输入抛出异常。
+
+```bash
+cd ~/course/w09-market-data
+uv run python \
+  ~/course/ai-agents/week-10/review_data.py \
+  --candidate checks.py
+```
+
+替换课程仓库、W9 项目和 `checks.py` 的实际路径；脚本只读取候选与样例，不联网取数，也不写入项目文件。
+
+先预测两份合成输入，再对照实际输出：
+
+- **乱序记录：** `2025-01-06 → 99`、`2025-01-02 → 100`、`2025-01-03 → 110`。
+  - 预期变为 `01-02 → 100`、`01-03 → 110`、`01-06 → 99`；日期与价格一起移动，原输入不变。
+- **缺少收盘价：** 第二条 `2025-01-03` 记录没有 `close`。
+  - 预期由 `validate_bars` 抛出 `ValueError`；不补零、不忽略这一行，原输入仍不变。
+  - 复习脚本捕获这次预期异常，所以看到 `Candidate rejection: ValueError` 后，整轮仍应通过。
+
+完成应看到 **`RESULT: PASS (2/2 cases)`**，退出码 `0`。失败时查看具体是哪一例、预期与实际有什么不同，不只看最后一行。
+
+暂时找不到自己的实现时，可以先检查教师参考；这条命令回到课程仓库，使用 W10 环境：
+
+```bash
+cd ~/course/ai-agents
+uv run --project week-10 --locked python week-10/review_data.py
+```
+
+### 从文件职责读到调用顺序
+
+- `week-09/reference/fetch_batch.py`：获取响应，调用校验，保存批次。
+- `week-09/reference/checks.py`：`validate_bars(rows)` 检查字段和数值，返回规范化的新记录列表。
+- `week-10/review_data.py`：加载默认参考或 `--candidate` 指定实现，用两份固定样例检查它。
+
+真实取数分支节选：
+
+```text
+fetch_batch.py · main()
+├─ subprocess.run(...)      获取 CLI 响应文本
+├─ json.loads(raw_text)     解析记录
+├─ validate_bars(raw_rows)  检查与规范化
+├─ metadata.update(...)    记录实际条数
+└─ write_batch(...)         校验成功后保存
+```
+
+`json` 是 Python 标准库模块，`loads` 是其中的函数；它将 JSON 文本解析为 Python 对象。本批响应解析后是记录列表 `list`，其中每条记录为 `dict`。解析成功只表示文本格式正确，价格、时间与 OHLC 是否合理还要交给 `validate_bars`。
+
+离线复习不重新走取数流程：
+
+```text
+review_data.py · main()
+├─ load_candidate(...)     → validate
+├─ json.load(...)          → 两份合成样例
+├─ validate(unordered)     → 排序、配对与原输入
+└─ validate(missing)       → 捕获预期 ValueError
+```
+
+这里 `validate` 指向加载的 `validate_bars`。读 `checks.py` 时，重点找缺字段的 `missing`／`raise`、新建字典与 `append`，以及循环外按 `time` 排整行的 `sorted`；将刚才的日期和价格代入。
+
+### 取得共同固定的 AAPL 数据
 
 更新课程代码仓库即可取得这批数据，**不用每人重新联网下载**。标的是 `AAPL.US`；固定窗口按交易所当地日期为 `2026-05-29` 至 `2026-11-29`，采用 `NASDAQ` 日历与 `America/New_York` 时区，不复权、常规交易时段。
 
 这批文件位于课程代码仓库的 `data/aapl-us-2026-05-29_2026-11-29/`。`raw.json` 保留最近 200 根日 K；后续策略使用筛选后的 `bars.csv`，共 **127 根**，实际首末交易日为 `2026-05-29` 与 `2026-11-27`。窗口结束日没有交易时，不补造行情。
 
-先离线检查默认批次：
+完成自己的 W9 检查后，切回课程仓库，再用 W10 环境离线检查默认批次：
 
 ```bash
+cd ~/course/ai-agents
 uv run --project week-10 --locked python week-10/check_market_batch.py
 ```
 
 应看到 `MARKET_BATCH_CHECK=PASS`、退出码 `0`。教师已完成来源、字段与 OHLC／数值、NASDAQ 日期覆盖、SHA-256 校验和，以及 CSV 与原始响应裁剪结果的一致性核验。后续实验继续读取同一批文件，不随当前日期刷新或覆盖。下面先用合成数据核对规则与账本，再接这份真实行情。
 
-## 先确定预期，再运行演示
+## 第二段｜Toy 策略跑通透明回测器
+
+本段先用**给定信号**核对账本，再让月度规则产生信号。两层分开检查：账本正确不代表选日正确，选日正确也不代表未来盈利。
+
+### 先确定预期，再运行演示
 
 本轮初始资金为 **50,000**，计划买 **10 股**，零手续费。买卖均用当日 `(high + low) / 2` 模拟成交，持仓按每日 `close` 估值；期末不强制卖出。
 
@@ -101,7 +180,7 @@ uv run --project week-10 --locked python week-10/demo_backtest.py
 
 金额在内核中用 `Decimal` 计算，导出为十进制字符串；股数和交易笔数仍是整数。
 
-### 已有输出时如何重跑
+#### 已有输出时如何重跑
 
 默认不覆盖已有目录。保留第一轮结果时，换一个尚不存在的输出目录：
 
@@ -115,9 +194,9 @@ uv run --project week-10 --locked python week-10/demo_backtest.py --out week-10/
 uv run --project week-10 --locked python week-10/demo_backtest.py --overwrite
 ```
 
-## 检查正确版与故意错误版
+### 检查正确版与故意错误版
 
-### 正确版应通过
+#### 正确版应通过
 
 ```bash
 uv run --project week-10 --locked python week-10/check_backtest.py
@@ -131,7 +210,7 @@ uv run --project week-10 --locked python week-10/check_backtest.py
 uv run --project week-10 --locked python -m unittest discover -s project/tests -v
 ```
 
-### 错误版应被拒绝
+#### 错误版应被拒绝
 
 ```bash
 uv run --project week-10 --locked python week-10/check_backtest.py --candidate week-10/faults/omit_holdings.py
@@ -145,7 +224,7 @@ uv run --project week-10 --locked python week-10/check_backtest.py --candidate w
 
 通过这轮检查，支持的是**给定信号以后的成交与账户计算**；月度选日由下一轮单独检查，均线判断与策略收益也需要各自的证据。
 
-## 月度 Toy：先检查买卖日期
+### 月度 Toy：先检查买卖日期
 
 规则是：**每月第一个交易日买入，离同月 15 日最近的交易日卖出，等距选较早日。** 用完整月份的交易所日历选出这两天，再检查行情是否覆盖；缺买入或卖出日则跳过整轮，不挪到已有行情的第一天或最后一天。只缺月末行情、但买卖两天都有时，可以运行。
 
@@ -171,7 +250,7 @@ uv run --project week-10 --locked python week-10/check_monthly_toy.py --candidat
 
 这条**应当失败**：在合成日历的 13 日与 16 日之间，正确规则选离 15 日更近的 16 日，错误版却选 13 日。应看到 `MONTHLY_DATES=FAIL`、`MONTHLY_CHECK=FAIL`，退出码 `1`；说明检查拒绝了这个错误。
 
-## 用月度信号跑完整回测
+### 用月度信号跑完整回测
 
 日期检查通过后运行：
 
@@ -197,7 +276,7 @@ uv run --project week-10 --locked python week-10/demo_monthly_toy.py
 uv run --project week-10 --locked python week-10/demo_monthly_toy.py --overwrite
 ```
 
-### 接入共同固定的真实行情
+#### 接入共同固定的真实行情
 
 用同一套规则与回测器读取 AAPL 批次：
 
@@ -211,7 +290,7 @@ uv run --project week-10 --locked python week-10/demo_monthly_toy.py --batch dat
 
 教师已完成本批次回测：5 月因买卖日未覆盖而跳过，6～11 月完成六轮、12 笔交易。你可以先对照自己的 `plan.csv` 与 `trades.csv`，再查看程序实际输出的资产和盈亏。
 
-### 换成自己的 W9 数据批次
+#### 换成自己的 W9 数据批次
 
 不需要重新联网取数或授权。已有 W9 的 `bars.csv` 与 `metadata.json` 时，替换下面的批次目录与输出目录即可。W9 的 AAPL 使用 `NASDAQ` 日历；选择其他市场时使用对应日历。
 
@@ -223,6 +302,37 @@ uv run --project week-10 --locked python week-10/demo_monthly_toy.py --batch ~/c
 
 教师已用 W9 的合成批次验证读取入口：缺少 1 月 15 日的卖出行情时，保留 `02 → 15` 计划并跳过该月，零交易、资产保持 `50000`。共同真实行情使用上方固定的 AAPL 批次。
 
+### 结合结果读几处关键函数
+
+- `monthly_toy.py · select_monthly_dates(session_dates, available_dates)`：完整日历与行情覆盖日期 → 每月买卖计划。找 `min(...距离..., 日期)`，看等距时为什么取较早日；再找缺买卖行情的判断。
+- 同文件 `build_monthly_signals(plans)`：只把可运行计划变成买卖信号，不为跳过轮次另找日期。
+- `project/backtest.py · run_backtest(bars, signals, config)`：行情、信号与配置 → 成交、逐日账本和汇总。先看空仓与资金约束，再看 `market_value`、`equity`。
+
+正式运行路径节选：
+
+```text
+demo_monthly_toy.py · main()
+└─ run_monthly_backtest(...)
+   ├─ calendar_for_months(...)
+   ├─ select_monthly_dates(...)
+   ├─ build_monthly_signals(...)
+   └─ run_backtest(bars, signals, config)
+```
+
+前面的空信号 `run_backtest(bars, {}, config)` 只复用校验；正式回测独立从初资开始，不继承校验过程的账户。**本段完成标志：** 能把一组计划日期和一笔现金／总资产变化，与保存记录及对应代码相互核对。
+
+### 与 Agent 核验账本
+
+```text
+在当前课程仓库核验公共回测器。
+先读 week-10/config.json 和 week-10/fixtures/ledger-roundtrip.json，
+不运行，先列出三天的现金、股数、总资产与盈亏预期。
+使用 week-10 的 uv 环境运行 demo_backtest.py 和 check_backtest.py，
+再用 --candidate week-10/faults/omit_holdings.py 检查错误版。
+对照手算与实际文件，解释为什么错误版的最终资产看似正确，测试仍应失败。
+已有演示输出时先保留它，换一个新目录；不要更改预期或删除断言来迎合结果。
+```
+
 ### 与 Agent 核验月度规则
 
 ```text
@@ -233,7 +343,7 @@ check_monthly_toy.py和demo_monthly_toy.py，对照计划、实际交易与每�
 沿用公共回测器，保留旧结果，不修改预期或删除断言来迎合结果。
 ```
 
-## 均线交叉：先看变化，再看行动
+## 第三段｜与 Agent 合作实现经典策略
 
 月度 Toy 按日期行动，这次改为比较近期与较长期的收盘价平均值。默认短窗 **5**、长窗 **20**，按交易记录条数计算；参数在 `week-10/sma_config.json`，账户资金与股数继续使用 `week-10/config.json`。
 
@@ -304,6 +414,16 @@ uv run --project week-10 --locked python week-10/demo_sma.py --overwrite
 
 沿用此前的模拟成交价和账户口径；期末仍持仓时，以最后收盘价计入总资产，不强制卖出。后续图形读取这些运行记录，不重新计算一份理由。
 
+### 沿同一行记录读代码
+
+打开 `week-10/sma_strategy.py`：
+
+- `calculate_sma(closes, window)`：收盘价与窗口 → 等长均线序列；不足完整窗口为 `None`，不是零。
+- `generate_sma_decisions(bars, ...)`：行情与窗口 → 每日均线、交叉与信号。重点看 `ready`、`cross_up`／`cross_down`；把小样例第 4、5 条代入，区分“发生上穿”和“持续高于”。
+- `run_sma_backtest(...)`：把信号交给公共回测器，再按日期顺序合并本轮实际账本；信号是请求，成交还要看持仓和资金。
+
+**本段完成标志：** 2／3 手算与实际信号相符，`SMA_CHECK=PASS`；5／20 整批运行后，能从 `decisions.csv` 解释一条信号，并在 `trades.csv`／`daily.csv` 找到对应行动或保持。
+
 ### 与 Agent 核验均线规则
 
 ```text
@@ -315,11 +435,11 @@ uv run --project week-10 --locked python week-10/demo_sma.py --overwrite
 指出对应的关键代码；保留原始数据和旧输出，不修改预期来迎合结果。
 ```
 
-## 自己写一个能拒绝错误的测试
+## 第四段｜自己写一个能拒绝错误的测试
 
 前面运行的是教师准备的测试；这次由你改写**一条测试**，检验程序是否执行了你理解的规则。
 
-仍用月度 Toy：卖出日是在同月交易日中离 15 日最近的一天，等距取早日。错误版 `only_previous_day.py` 只向 15 日之前找。你的任务是给出一组输入，让这两种做法产生不同答案。
+这里**暂回月度规则练一条测试，完成后回到第三段保存的 SMA 结果**；不把月度输出与 SMA 输出混用。卖出日是在同月交易日中离 15 日最近的一天，等距取早日。错误版 `only_previous_day.py` 只向 15 日之前找。你的任务是给出一组输入，让这两种做法产生不同答案。
 
 ### 先看一条区分不了错误的测试
 
@@ -359,9 +479,20 @@ uv run --project week-10 --locked python week-10/check_monthly_toy.py --test-fil
 
 教师参考已实测：正确版通过，错误版因日期断言 `2025-05-13 != 2025-05-16` 失败。你也应看到输入与预期之间的具体差异；文件加载或导入出错不算找到了反例。对照各自的预期理由，不需要把自己的输入改成与参考一模一样。
 
-## 把同一份结果放到图上
+## 第五段｜把同一份结果放到图上
 
-这一步读取已经生成的回测记录，让价格、实际买卖、账户与持仓沿同一时间轴对齐。先完成上面的 SMA 回测；更新材料后先同步新增绘图依赖，再在课程仓库根目录生成报告：
+回到**第三段已经保存的 SMA 运行结果**，让价格、实际买卖、账户与持仓沿同一时间轴对齐。图中值的四个来源是：
+
+- 原行情批次 `bars.csv`：OHLC。
+- SMA 运行目录 `decisions.csv`：日频均线与当时判断。
+- 同目录 `trades.csv`：实际模拟成交。
+- 同目录 `daily.csv`：现金、持仓、总资产与盈亏。
+
+共同批次的展示示例：
+
+![AAPL 固定批次的周 K、日频均线、实际成交、账户与持仓](assets/2026-fall/ai-agents/week-10/backtest-overview.svg)
+
+先完成第三段的 SMA 回测；更新材料后同步新增绘图依赖，再在课程仓库根目录生成报告：
 
 ```bash
 uv sync --project week-10 --locked
@@ -399,7 +530,7 @@ uv run --project week-10 --locked python -m http.server 8000 --bind 127.0.0.1 --
 
 ### 接入不同格式的结果
 
-教师数据可以直接使用默认 `week-10/plot_adapter.py`。自己的文件格式不同时，编写一个 Python 转换模块，导出：
+文件格式相同，包含自己的行情与回测结果，都可以直接使用默认 `week-10/plot_adapter.py`，只需指定 `--batch` 与 `--run`。**格式不同时才需要另写 adapter**，导出：
 
 ```python
 load_plot_data(batch_dir, run_dir)
@@ -409,9 +540,13 @@ load_plot_data(batch_dir, run_dir)
 
 可以自选呈现方式，仍需展示价格、均线、交易、资产与持仓，并能定位同一笔记录。小时 K 留作扩展，本周不从日 K 还原小时行情。
 
-## 从图追溯一次交易
+**本段完成标志：** 本人记录生成的图能对应原 CSV；对同一笔成交缩放、切换周／日后，日期、股数、价格与账户值保持不变。完成报告不等于必须另写 adapter。
+
+## 第六段｜从图追溯一次交易
 
 这次沿 **AAPL 的 `2026-08-25` 买入**，把图上位置、当时记录与实际代码接起来。下面的 CSV 都在 `week-10/outputs/sma-aapl-20261129/`，不需要重新运行策略。
+
+![AAPL 的 8 月 17 日至 31 日：日 K、已保存均线与 8 月 25 日买入点](assets/2026-fall/ai-agents/week-10/trade-2026-08-25.svg)
 
 ### 在图上定位 8 月 25 日
 
@@ -466,13 +601,13 @@ executed_shares = min(planned_shares, affordable)
 
 ### 换一笔，说明自己的代码是否表达了原意
 
-在自己的图中另选一笔已经发生的成交，保留股票与呈现方式的选择。展示时只需：
+在自己的图中另选一笔已经发生的成交，保留股票与呈现方式的选择。留下这一笔的图上日期、对应记录与简短说明，用于展示或交流：
 
 - 先用一句话说明，希望什么条件触发什么行动。
 - 指出图上日期、对应记录，以及实现判断和执行的少量关键代码。
 - 代入一次前后均线，或手算一次现金变化，说明实际结果是否符合原意。
 
-不需要新增整套测试；若发现不匹配，指出具体差异，再接回上一段的反例方法。
+不需要新增整套测试；若发现不匹配，指出具体差异，再接回第四段的反例方法。
 
 ```text
 请沿我的报告中一笔已有成交做代码导读，不重新生成策略或交易记录。
@@ -481,16 +616,4 @@ executed_shares = min(planned_shares, affordable)
 以及project/backtest.py的实际执行分支。
 用记录中的前后均线代入条件，手算一次现金变化，
 帮助我解释原本的规则与代码实际行为是否一致；只看相关的几行代码。
-```
-
-## 与 Agent 核验账本
-
-```text
-在当前课程仓库核验公共回测器。
-先读 week-10/config.json 和 week-10/fixtures/ledger-roundtrip.json，
-不运行，先列出三天的现金、股数、总资产与盈亏预期。
-使用 week-10 的 uv 环境运行 demo_backtest.py 和 check_backtest.py，
-再用 --candidate week-10/faults/omit_holdings.py 检查错误版。
-对照手算与实际文件，解释为什么错误版的最终资产看似正确，测试仍应失败。
-已有演示输出时先保留它，换一个新目录；不要更改预期或删除断言来迎合结果。
 ```
