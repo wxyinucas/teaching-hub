@@ -1,0 +1,12 @@
+{
+  "id": "week-10",
+  "runbookLayout": "lesson-cards",
+  "label": "W10 · 从市场数据到目标持仓",
+  "title": "从数据到策略与回测",
+  "summary": "读懂 W9 数据代码，用 Toy 建立透明回测基准；实现并测试经典策略，再从图追溯具体交易。",
+  "order": 10,
+  "resources": {
+    "runbook": "runbook.md",
+    "guide": "guide.md"
+  }
+}
