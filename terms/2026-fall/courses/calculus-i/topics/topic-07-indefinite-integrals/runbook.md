@@ -4963,7 +4963,80 @@ $x\cos x$ 使用一次函数与三角函数族；$x^2e^x$ 使用二次函数与�
   I_1(t)=\frac1r\arctan\frac tr.
   $$
 
-  由分部积分可以得到不带任意常数的递推式
+  **先把目标改写成“一个低阶积分减去一个待处理积分”**。利用
+
+  $$
+  r^2=(u^2+r^2)-u^2,
+  $$
+
+  有
+
+  $$
+  \begin{aligned}
+  I_n(t)
+  &=\frac1{r^2}
+    \int_0^t
+    \frac{(u^2+r^2)-u^2}{(u^2+r^2)^n}\,du\\
+  &=\frac1{r^2}I_{n-1}(t)
+    -\frac1{r^2}J_n(t),
+  \end{aligned}
+  $$
+
+  其中
+
+  $$
+  J_n(t)=\int_0^t\frac{u^2}{(u^2+r^2)^n}\,du.
+  $$
+
+  **再对 $J_n$ 使用分部积分**。把一个 $u$ 留作前面的因子，另一个 $u\,du$ 与分母内部 $u^2+r^2$ 的微分配套：
+
+  $$
+  \begin{cases}
+  U=u, & dU=du,\\[4pt]
+  dV=\dfrac{u}{(u^2+r^2)^n}\,du,
+  &V=-\dfrac1{2(n-1)(u^2+r^2)^{n-1}}.
+  \end{cases}
+  $$
+
+  这里 $V$ 的计算只是一次凑微分：
+
+  $$
+  \begin{aligned}
+  V
+  &=\int\frac{u}{(u^2+r^2)^n}\,du\\
+  &=\frac12\int (u^2+r^2)^{-n}\,d(u^2+r^2)\\
+  &=-\frac1{2(n-1)(u^2+r^2)^{n-1}}.
+  \end{aligned}
+  $$
+
+  因而
+
+  $$
+  \begin{aligned}
+  J_n(t)
+  &=\left[UV\right]_0^t-\int_0^tV\,dU\\
+  &=-\frac{t}{2(n-1)(t^2+r^2)^{n-1}}
+    +\frac1{2(n-1)}
+      \int_0^t\frac{du}{(u^2+r^2)^{n-1}}\\
+  &=-\frac{t}{2(n-1)(t^2+r^2)^{n-1}}
+    +\frac1{2(n-1)}I_{n-1}(t).
+  \end{aligned}
+  $$
+
+  将它代回 $I_n$，得到
+
+  $$
+  \begin{aligned}
+  I_n(t)
+  &=\frac1{r^2}I_{n-1}(t)-\frac1{r^2}J_n(t)\\
+  &=\frac{t}{2(n-1)r^2(t^2+r^2)^{n-1}}
+    +\left(
+      \frac1{r^2}-\frac1{2(n-1)r^2}
+     \right)I_{n-1}(t).
+  \end{aligned}
+  $$
+
+  整理系数，得到不带任意常数的递推式
 
   $$
   \boxed{
@@ -5339,6 +5412,7 @@ $$
 - 三角代换的作用是把根式化成一个普通三角函数；它是处理二次根式的系统方法，但不保证题面中根式以外的因子也同时变简单。
 
 #### 方法补充：教材最后一种代换来自抵消二次项
+> page 156
 
 - 教材指出，计算
 
