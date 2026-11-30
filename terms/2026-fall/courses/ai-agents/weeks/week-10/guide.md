@@ -15,18 +15,17 @@
 
 ## 准备环境，找到文件
 
-继续使用已有的课程代码仓库。以下以 `~/course/ai-agents` 为例；仓库仍叫 `w02-workbench` 时，替换这一处路径即可，不需要重新 clone。
+继续使用 VS Code 已打开的固定课程代码仓库。授课机目录是 `~/course/w02-workbench`；本周所有命令都在课程仓库根目录执行。
 
 先在 VS Code 中打开课程仓库，检查 Git 状态并更新材料。有本地改动或合并冲突时，请 Agent 帮助保留自己的工作，再完成更新。
 
 在仓库根目录的终端执行：
 
 ```bash
-cd ~/course/ai-agents
 uv sync --project week-10 --locked
 ```
 
-本周使用 `week-10/.venv` 中的 Python 3.12，交易日历与 Plotly 绘图依赖由 `uv.lock` 固定，`uv sync` 会一并安装。**第一段检查自己的 `checks.py` 时，使用自己的 W9 项目环境。** 其余命令均从课程仓库根目录运行，由 `--project week-10` 指定 W10 环境；文中的路径按实际位置替换。
+本周所有课堂操作，包括第一段的数据复习，统一在已打开的课程仓库根目录执行，使用 `week-10/.venv` 中的 Python 3.12。交易日历与 Plotly 绘图依赖由 `uv.lock` 固定，`uv sync` 会一并安装；`--project week-10` 指定本周环境。授课机已有目录为 `~/course/w02-workbench`，沿用它即可。
 
 ### 提示 VIRTUAL_ENV 与项目环境不一致
 
@@ -68,20 +67,17 @@ deactivate
 
 ## 第一段｜读懂获取与预处理代码
 
-先检查自己上周交给策略的数据：**整行排序，不打乱日期与价格；缺少收盘价时明确拒绝，不补造价格。**
+先用固定课程项目里的校验代码和样例复习：**整行排序，不打乱日期与价格；缺少收盘价时明确拒绝，不补造价格。**
 
-### 在自己的 W9 环境里检查
+### 在固定课程项目中检查
 
-打开自己的 W9 项目终端，以下以 `~/course/w09-market-data` 为例。候选文件须提供 `validate_bars(rows)`：接收记录列表，返回规范化的新列表，或对坏输入抛出异常。
+保持在 VS Code 已打开的课程仓库根目录，使用同一个终端执行：
 
 ```bash
-cd ~/course/w09-market-data
-uv run python \
-  ~/course/ai-agents/week-10/review_data.py \
-  --candidate checks.py
+uv run --project week-10 --locked python week-10/review_data.py
 ```
 
-替换课程仓库、W9 项目和 `checks.py` 的实际路径；脚本只读取候选与样例，不联网取数，也不写入项目文件。
+程序默认检查仓库已有的 `week-09/reference/checks.py`，读取同一仓库 `week-09/fixtures/` 中的样例。无需携带个人 W9 文件、另建项目或切换 Python 环境；脚本只读本地材料，不联网取数，也不写入项目文件。
 
 先预测两份合成输入，再对照实际输出：
 
@@ -93,18 +89,11 @@ uv run python \
 
 完成应看到 **`RESULT: PASS (2/2 cases)`**，退出码 `0`。失败时查看具体是哪一例、预期与实际有什么不同，不只看最后一行。
 
-暂时找不到自己的实现时，可以先检查教师参考；这条命令回到课程仓库，使用 W10 环境：
-
-```bash
-cd ~/course/ai-agents
-uv run --project week-10 --locked python week-10/review_data.py
-```
-
 ### 从文件职责读到调用顺序
 
 - `week-09/reference/fetch_batch.py`：获取响应，调用校验，保存批次。
 - `week-09/reference/checks.py`：`validate_bars(rows)` 检查字段和数值，返回规范化的新记录列表。
-- `week-10/review_data.py`：加载默认参考或 `--candidate` 指定实现，用两份固定样例检查它。
+- `week-10/review_data.py`：加载仓库内固定的校验实现，用两份固定样例检查它。
 
 真实取数分支节选：
 
@@ -137,10 +126,9 @@ review_data.py · main()
 
 这批文件位于课程代码仓库的 `data/aapl-us-2026-05-29_2026-11-29/`。`raw.json` 保留最近 200 根日 K；后续策略使用筛选后的 `bars.csv`，共 **127 根**，实际首末交易日为 `2026-05-29` 与 `2026-11-27`。窗口结束日没有交易时，不补造行情。
 
-完成自己的 W9 检查后，切回课程仓库，再用 W10 环境离线检查默认批次：
+完成复习后，继续在同一课程仓库根目录、同一 W10 环境中检查固定批次：
 
 ```bash
-cd ~/course/ai-agents
 uv run --project week-10 --locked python week-10/check_market_batch.py
 ```
 
@@ -290,17 +278,7 @@ uv run --project week-10 --locked python week-10/demo_monthly_toy.py --batch dat
 
 教师已完成本批次回测：5 月因买卖日未覆盖而跳过，6～11 月完成六轮、12 笔交易。你可以先对照自己的 `plan.csv` 与 `trades.csv`，再查看程序实际输出的资产和盈亏。
 
-#### 换成自己的 W9 数据批次
-
-不需要重新联网取数或授权。已有 W9 的 `bars.csv` 与 `metadata.json` 时，替换下面的批次目录与输出目录即可。W9 的 AAPL 使用 `NASDAQ` 日历；选择其他市场时使用对应日历。
-
-```bash
-uv run --project week-10 --locked python week-10/demo_monthly_toy.py --batch ~/course/w09-market-data/data/自己的批次名 --calendar NASDAQ --out week-10/outputs/my-monthly-toy
-```
-
-程序先把 W9 的 `time` 按市场时区转换成交易日，再选日与回测。来源以批次元数据为准；合成批次不能当作真实行情。下载窗口可能从月中开始，或在卖出日前结束，因此首尾月份可能被跳过：读 `plan.csv` 的原因，不为产生交易改动日期。
-
-教师已用 W9 的合成批次验证读取入口：缺少 1 月 15 日的卖出行情时，保留 `02 → 15` 计划并跳过该月，零交易、资产保持 `50000`。共同真实行情使用上方固定的 AAPL 批次。
+本周课堂统一读取上述仓库内固定的 AAPL 批次，不需要另带个人 W9 项目或行情文件。程序按市场时区取得交易日，再选日与回测；首尾月份缺少买卖日行情时，读取 `plan.csv` 中的跳过原因，不为产生交易改动日期。
 
 ### 结合结果读几处关键函数
 

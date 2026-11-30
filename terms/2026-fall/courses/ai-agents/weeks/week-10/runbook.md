@@ -43,8 +43,8 @@
   - *翻页：缺少收盘价时，怎么办？*
   - 明确预期：日期／价格配对、原输入不变；缺 `close` 则拒绝。两例都是合成数据。
 - **学生动手｜重跑已有校验。**
-  - *翻页：重跑自己的 W9 校验*
-  - 教师在课程仓库运行 `uv run --project week-10 --locked python week-10/review_data.py`；学生按屏幕命令检查自己的 `checks.py`。
+  - *翻页：在固定课程项目中重跑数据校验*
+  - 师生保持在已打开的课程仓库根目录，统一运行 `uv run --project week-10 --locked python week-10/review_data.py`，检查仓库内固定的 `week-09/reference/checks.py`。使用 W10 环境，无需切换目录或准备个人 W9 项目。
   - 留约 5 分钟，请一位展示实际结果或失败。
 - **After-task｜对照预期。**
   - 对照前两页与实际输出：日期是否与价格一起移动？缺字段是否明确拒绝？
@@ -57,7 +57,7 @@
   - *翻页：JSON 文本与 Python 对象*
   - `json` 是模块，`loads` 是函数；格式解析得到列表／字典，字段与数值规则再交给校验函数。
   - *翻页：离线复习如何调用校验*
-  - `validate` 指向加载的 `validate_bars`；默认教师参考，`--candidate` 切换学生实现。复习直接喂样例。
+  - `validate` 指向仓库内 `week-09/reference/checks.py` 的 `validate_bars`；复习直接喂仓库已有的两份样例。
   - *翻页：validate_bars：检查与规范化*
   - 讲清目的与输入输出；将缺 `close` 的第二行代入，解释 `missing` 与 `raise`。补充时间、有限数值与 OHLC 的检查职责。
   - *翻页：新建记录，再按整行排序*

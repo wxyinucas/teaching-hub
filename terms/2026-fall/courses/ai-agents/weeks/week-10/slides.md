@@ -52,21 +52,18 @@ row 2: missing fields close
 
 ---
 <!-- layout: content -->
-# 重跑自己的 W9 校验
+# 在固定课程项目中重跑数据校验
 
-在自己的 **W9 项目环境** 中运行：
+保持在已打开的 **课程仓库根目录**，统一使用 W10 环境：
 
 ```bash
-cd ~/course/w09-market-data
-uv run python \
-  ~/course/ai-agents/week-10/review_data.py \
-  --candidate checks.py
+uv run --project week-10 --locked python week-10/review_data.py
 ```
 
 成功标志：`RESULT: PASS (2/2 cases)`
 
 <!-- footer -->
-按实际位置替换课程仓库路径；预期的缺字段拒绝，也是成功的一部分。
+直接检查仓库已有的校验代码与样例；预期的缺字段拒绝，也是成功的一部分。
 
 ---
 <!-- layout: columns -->
@@ -145,7 +142,7 @@ review_data.py · main()
 ```
 
 <!-- footer -->
-`validate` 指向加载的 `validate_bars`：默认教师参考；`--candidate` 切换自己的 `checks.py`。
+`validate` 指向仓库固定的 `week-09/reference/checks.py` 中的 `validate_bars`。
 
 ---
 <!-- layout: content -->
