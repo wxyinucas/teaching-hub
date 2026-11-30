@@ -13,6 +13,8 @@
 | 五：可视化 | 回到第三段保存的 SMA 结果 | 本人记录生成的图与原记录对应 |
 | 六：追溯交易 | 从一个成交点读记录与代码 | 说明条件、行动与账户变化 |
 
+每段的“给 Agent 的提示词”都放在动手位置，可以直接复制。先核对 Agent 列出的计划与预期，再看实际运行和文件；Agent 已执行过同一命令时，直接验收输出，不重复执行。所有操作沿用当前固定课程仓库与 W10 环境。
+
 ## 准备环境，找到文件
 
 继续使用 VS Code 已打开的固定课程代码仓库。授课机目录是 `~/course/w02-workbench`；本周所有命令都在课程仓库根目录执行。
@@ -68,6 +70,18 @@ deactivate
 ## 第一段｜读懂获取与预处理代码
 
 先用固定课程项目里的校验代码和样例复习：**整行排序，不打乱日期与价格；缺少收盘价时明确拒绝，不补造价格。**
+
+### 给 Agent 的提示词：数据复习
+
+```text
+在当前固定课程仓库根目录，与我一起复习行情校验，不切换项目或环境。
+先读 week-09/reference/checks.py、week-10/review_data.py 和其使用的两份样例，
+解释日期与价格如何一起排序、为何缺 close 必须拒绝，先列出预期。
+然后运行 uv run --project week-10 --locked python week-10/review_data.py，
+对照两例实际输出，说明预期 ValueError 为什么也算检查通过。
+再运行 uv run --project week-10 --locked python week-10/check_market_batch.py，
+核对固定 AAPL 批次的行数、日期与校验结果。只读本地文件，不联网，不改实现或预期。
+```
 
 ### 在固定课程项目中检查
 
@@ -137,6 +151,19 @@ uv run --project week-10 --locked python week-10/check_market_batch.py
 ## 第二段｜Toy 策略跑通透明回测器
 
 本段先用**给定信号**核对账本，再让月度规则产生信号。两层分开检查：账本正确不代表选日正确，选日正确也不代表未来盈利。
+
+### 给 Agent 的提示词：三天账本
+
+```text
+在当前课程仓库根目录，与我一起核验公共回测器。
+所有 Python 命令使用 uv run --project week-10 --locked python。
+先读 week-10/config.json 和 week-10/fixtures/ledger-roundtrip.json，
+不运行，先列出三天的现金、股数、总资产与盈亏预期。
+运行 week-10/demo_backtest.py 和 week-10/check_backtest.py，
+再用 --candidate week-10/faults/omit_holdings.py 检查错误版。
+对照手算与实际文件，解释为什么错误版的最终资产看似正确，测试仍应失败。
+已有演示输出时先保留它，换一个新目录；不要更改预期或删除断言来迎合结果。
+```
 
 ### 先确定预期，再运行演示
 
@@ -215,6 +242,19 @@ uv run --project week-10 --locked python week-10/check_backtest.py --candidate w
 ### 月度 Toy：先检查买卖日期
 
 规则是：**每月第一个交易日买入，离同月 15 日最近的交易日卖出，等距选较早日。** 用完整月份的交易所日历选出这两天，再检查行情是否覆盖；缺买入或卖出日则跳过整轮，不挪到已有行情的第一天或最后一天。只缺月末行情、但买卖两天都有时，可以运行。
+
+### 给 Agent 的提示词：月度选日与回测
+
+```text
+在当前课程仓库根目录，读取 week-10/monthly_toy.py、
+week-10/config.json 与 week-10/fixtures/monthly-toy.json。
+所有 Python 命令使用 uv run --project week-10 --locked python。
+先按规则列出2025年1～3月的买卖日，再用W10的uv环境运行
+week-10/check_monthly_toy.py 和 week-10/demo_monthly_toy.py，对照计划、实际交易与每日账本。
+用三轮买卖价手算盈亏；结合现有检查解释缺少买卖日为何整月跳过。
+再按本段命令接上仓库固定 AAPL 批次，用新输出目录保留本轮结果，不联网。
+沿用公共回测器，保留旧结果，不修改预期或删除断言来迎合结果。
+```
 
 默认示例使用 NYSE 日历。先核对这份独立预期：
 
@@ -299,27 +339,7 @@ demo_monthly_toy.py · main()
 
 前面的空信号 `run_backtest(bars, {}, config)` 只复用校验；正式回测独立从初资开始，不继承校验过程的账户。**本段完成标志：** 能把一组计划日期和一笔现金／总资产变化，与保存记录及对应代码相互核对。
 
-### 与 Agent 核验账本
 
-```text
-在当前课程仓库核验公共回测器。
-先读 week-10/config.json 和 week-10/fixtures/ledger-roundtrip.json，
-不运行，先列出三天的现金、股数、总资产与盈亏预期。
-使用 week-10 的 uv 环境运行 demo_backtest.py 和 check_backtest.py，
-再用 --candidate week-10/faults/omit_holdings.py 检查错误版。
-对照手算与实际文件，解释为什么错误版的最终资产看似正确，测试仍应失败。
-已有演示输出时先保留它，换一个新目录；不要更改预期或删除断言来迎合结果。
-```
-
-### 与 Agent 核验月度规则
-
-```text
-读取 week-10/monthly_toy.py、config.json 与 fixtures/monthly-toy.json。
-先按规则列出2025年1～3月的买卖日，再用W10的uv环境运行
-check_monthly_toy.py和demo_monthly_toy.py，对照计划、实际交易与每日账本。
-用三轮买卖价手算盈亏；再试缺买入日或卖出日的输入，确认该月跳过而不挪日期。
-沿用公共回测器，保留旧结果，不修改预期或删除断言来迎合结果。
-```
 
 ## 第三段｜与 Agent 合作实现经典策略
 
@@ -330,6 +350,20 @@ check_monthly_toy.py和demo_monthly_toy.py，对照计划、实际交易与每�
 - 其余保持，不重复加仓、不做空。一直高于不等于每天都发生一次上穿；当前刚好相等不触发买卖。
 
 每条均线必须有完整窗口。数据不足时结果留空，不补零；前后两日的短、长均线均有效才比较。默认 5／20 最早从第 **21 条**记录判断交叉。
+
+### 给 Agent 的提示词：均线规则与实际运行
+
+```text
+在当前课程仓库根目录，先读 week-10/sma_config.json、
+week-10/sma_strategy.py、week-10/check_sma.py 与 project/backtest.py。
+所有 Python 命令使用 uv run --project week-10 --locked python。
+用2/3窗口手算[3,2,1,4,5,2,1]的均线与信号，
+确认第4条上穿、第6条下穿，第5条只是持续高于。
+运行 week-10/check_sma.py，再运行 week-10/demo_sma.py。
+在decisions.csv选一次交叉，对照前后两日均线、实际成交与账户变化，
+指出对应的关键代码；沿用公共回测器，已有输出时使用新目录。
+保留原始数据和旧输出，不修改预期或删除断言来迎合结果。
+```
 
 ### 用 2／3 窗口手算
 
@@ -402,22 +436,26 @@ uv run --project week-10 --locked python week-10/demo_sma.py --overwrite
 
 **本段完成标志：** 2／3 手算与实际信号相符，`SMA_CHECK=PASS`；5／20 整批运行后，能从 `decisions.csv` 解释一条信号，并在 `trades.csv`／`daily.csv` 找到对应行动或保持。
 
-### 与 Agent 核验均线规则
-
-```text
-先读 week-10/sma_config.json、sma_strategy.py 和公开测试。
-用2/3窗口手算[3,2,1,4,5,2,1]的均线与信号，
-确认第4条上穿、第6条下穿，第5条只是持续高于。
-用W10的uv环境运行check_sma.py，再运行demo_sma.py。
-在decisions.csv选一次交叉，对照前后两日均线、实际成交与账户变化，
-指出对应的关键代码；保留原始数据和旧输出，不修改预期来迎合结果。
-```
 
 ## 第四段｜自己写一个能拒绝错误的测试
 
 前面运行的是教师准备的测试；这次由你改写**一条测试**，检验程序是否执行了你理解的规则。
 
 这里**暂回月度规则练一条测试，完成后回到第三段保存的 SMA 结果**；不把月度输出与 SMA 输出混用。卖出日是在同月交易日中离 15 日最近的一天，等距取早日。错误版 `only_previous_day.py` 只向 15 日之前找。你的任务是给出一组输入，让这两种做法产生不同答案。
+
+### 给 Agent 的提示词：一起设计一条测试
+
+```text
+在当前固定课程仓库根目录，与我合作完成本段的一条测试。
+先读选日需求和 week-10/exercises/test_monthly_intent.py，
+暂不读取 week-10/reference/test_monthly_intent.py，不直接给出教师反例。
+先解释为什么初始例子区分不了两种规则，让我先提出一个合成月的全部交易日、
+固定买卖日期预期与理由，再检查我的理由并协助修改这一条测试。
+只改 week-10/exercises/test_monthly_intent.py，不改正确版、错误版或运行器，
+不调用被测函数来生成预期。所有 Python 命令使用 uv run --project week-10 --locked python。
+用同一个 --test-file 分别检查正确版和 week-10/faults/only_previous_day.py。
+核对正确版通过、错误版因买卖日期断言失败；导入或语法错误不算完成。
+```
 
 ### 先看一条区分不了错误的测试
 
@@ -469,6 +507,19 @@ uv run --project week-10 --locked python week-10/check_monthly_toy.py --test-fil
 共同批次的展示示例：
 
 ![AAPL 固定批次的周 K、日频均线、实际成交、账户与持仓](assets/2026-fall/ai-agents/week-10/backtest-overview.svg)
+
+### 给 Agent 的提示词：把已有结果画出来
+
+```text
+在当前固定课程仓库根目录，与我一起展示第三段已保存的 SMA 回测结果。
+先确认实际运行目录，检查其中 decisions.csv、trades.csv、daily.csv、summary.json；
+不假定结果一定在默认目录，不把月度 Toy 输出当作 SMA 输出。
+已有 report.html 就打开并核对；尚未生成时，用
+uv run --project week-10 --locked python week-10/plot_backtest.py --run 实际运行目录
+生成报告。保留已有文件，不自动使用 --overwrite；需要另存时使用新的 --out。
+复用默认 adapter，只读固定行情与同一轮记录，不重跑策略、均线或账本，不联网取数。
+帮我检查周/日 K、资产/盈亏切换、持仓和成交点；选一笔与原 CSV 对照，报告实际结果。
+```
 
 先完成第三段的 SMA 回测；更新材料后同步新增绘图依赖，再在课程仓库根目录生成报告：
 
@@ -525,6 +576,19 @@ load_plot_data(batch_dir, run_dir)
 这次沿 **AAPL 的 `2026-08-25` 买入**，把图上位置、当时记录与实际代码接起来。下面的 CSV 都在 `week-10/outputs/sma-aapl-20261129/`，不需要重新运行策略。
 
 ![AAPL 的 8 月 17 日至 31 日：日 K、已保存均线与 8 月 25 日买入点](assets/2026-fall/ai-agents/week-10/trade-2026-08-25.svg)
+
+### 给 Agent 的提示词：追溯一笔交易
+
+```text
+在当前固定课程仓库，沿实际报告中一笔已有成交与我一起做代码导读。
+先确认同一轮 SMA 运行目录，不重新生成策略、交易记录或盈亏。
+先对照decisions.csv、trades.csv、daily.csv的同一天，
+再定位week-10/sma_strategy.py的generate_sma_decisions、run_sma_backtest，
+以及project/backtest.py的实际执行分支。
+用记录中的前后均线代入条件，手算一次现金变化，
+帮助我解释原本的规则与代码实际行为是否一致；只看相关的几行代码。
+无成交日的 daily.csv sim_price 只是参考价，用 trades.csv 确认实际成交，不把二者混淆。
+```
 
 ### 在图上定位 8 月 25 日
 
@@ -586,12 +650,3 @@ executed_shares = min(planned_shares, affordable)
 - 代入一次前后均线，或手算一次现金变化，说明实际结果是否符合原意。
 
 不需要新增整套测试；若发现不匹配，指出具体差异，再接回第四段的反例方法。
-
-```text
-请沿我的报告中一笔已有成交做代码导读，不重新生成策略或交易记录。
-先对照decisions.csv、trades.csv、daily.csv的同一天，
-再定位week-10/sma_strategy.py的generate_sma_decisions、run_sma_backtest，
-以及project/backtest.py的实际执行分支。
-用记录中的前后均线代入条件，手算一次现金变化，
-帮助我解释原本的规则与代码实际行为是否一致；只看相关的几行代码。
-```
