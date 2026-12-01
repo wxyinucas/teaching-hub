@@ -9,12 +9,13 @@
     {
       "id": "definite-integral",
       "title": "从割圆到定积分",
-      "summary": "先用内接、外切多边形夹住圆面积，再比较任分任取的矩形、梯形与抛物线局部模型怎样逼近同一个曲边梯形面积。"
+      "summary": "先用内接、外切多边形夹住圆面积，再比较不同分割与代表点给出的有限估计怎样逼近同一个曲边梯形面积。"
     }
   ],
   "resources": {
     "runbook": "runbook.md",
     "slides": "slides.md",
+    "guide": "guide.md",
     "exams": {
       "scope": "course",
       "file": "exams/topics/topic-08-definite-integrals-and-applications.tex"

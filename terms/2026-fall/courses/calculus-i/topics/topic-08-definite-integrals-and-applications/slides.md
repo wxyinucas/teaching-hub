@@ -1,46 +1,38 @@
 <!-- lesson: 第一次课 -->
 <!-- layout: cover -->
-# 从有限近似到累积总量
+# 一个整体总量怎样从有限近似中产生
 > 定积分第一课
 
 高等数学（上） · T08
 
 ---
-<!-- layout: columns -->
-# 不定积分与定积分在回答不同问题
-
-<!-- column -->
-## 不定积分
-**反求函数**
-
-已知导数 $f(x)$，寻找一族原函数：
-
-$$
-\int f(x)\,dx=F(x)+C.
-$$
-
-<!-- column -->
-## 定积分
-**累积总量**
-
-局部贡献不断变化，怎样把整个区间上的贡献相加？
-
-$$
-\text{总量}=\lim\sum\text{局部贡献}.
-$$
-
-<!-- footer -->
-后面的微积分基本公式将把这两个问题连接起来。
-
----
 <!-- layout: agenda -->
-# 本次课的两个重点
+# 本次课的两条主线
 
-1. 极限怎样逼近面积
-2. 这个极限究竟对谁取
+1. 从有限近似建立定积分
+2. 从有限和解释定积分的性质
 
 ---
-<!-- section: 极限怎样逼近面积 -->
+<!-- section: 从有限近似建立定积分 -->
+
+---
+# 局部贡献怎样成为整体
+
+面对不断变化的对象，先把它切成许多小块：
+
+$$
+\text{整体总量}
+\approx
+\sum\text{局部贡献}.
+$$
+
+真正需要回答的是：
+
+$$
+\boxed{
+\text{怎样让有限近似最终确定一个精确总量？}
+}
+$$
 
 ---
 # 割圆中的上下估计
@@ -54,14 +46,14 @@ A_{\text{外}}.
 $$
 
 - 内接多边形给出下估计，外切多边形给出上估计。
-- 增加边数后，两个有限估计之间的缝隙逐渐消失。
+- 上下估计之间的缝隙趋于零，圆面积才被唯一确定。
 - [打开“从割圆到定积分” Demo](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral)
 
 <!-- footer -->
-边数增加是操作；上下估计的缝隙趋于零，才使目标面积被唯一确定。
+这里先观察用有限对象夹住未知总量的思想。
 
 ---
-# 四分之一圆也是曲边梯形
+# 四分之一圆改写为曲边梯形
 
 单位圆第一象限的边界为
 
@@ -71,14 +63,23 @@ y=\sqrt{1-x^2},
 0\leq x\leq1.
 $$
 
-- 圆的四分之一面积，可以改读为曲线下方的面积。
-- 沿 $x$ 轴把区域切成许多窄条，用简单图形估计每一小块。
+- 圆的四分之一面积也可以看成曲线下方的面积。
+- 接下来沿 $x$ 轴分割，用窄矩形估计每一小块。
 
 <!-- footer -->
-同一个面积换一种读法，割圆中的“夹住目标”将变成小块面积的求和。
+同一个面积换一种切法，得到能够推广到一般函数的模型。
 
 ---
-# 一种便于计算的分割与取点
+<!-- layout: agenda -->
+# 定积分的四个动作
+
+1. 分割
+2. 局部近似
+3. 求和
+4. 加细
+
+---
+# 一种方便的分割与取点
 
 把 $[0,1]$ 等分成 $n$ 段，并取每段右端点：
 
@@ -96,9 +97,6 @@ $$
 \Delta A_i\approx f(\xi_i)\Delta x.
 $$
 
-<!-- footer -->
-等分与右端点只是第一种方便的选择。
-
 ---
 # 有限估计的极限
 
@@ -110,7 +108,7 @@ S_n
 f\!\left(\frac in\right)\frac1n.
 $$
 
-分割不断加细时，有限估计逼近曲边梯形面积：
+让所有小块同时变细：
 
 $$
 \boxed{
@@ -122,37 +120,30 @@ f\!\left(\frac in\right)\frac1n
 $$
 
 <!-- footer -->
-这个公式仍固定了等分、右端点和 $n\to\infty$；下一部分将逐一解除这些限制。
+这里仍然固定了等分和右端点。
 
 ---
 <!-- layout: columns -->
-# 三种局部模型
-
-保持同一条曲线与同一组分点，只改变每个小区间上的近似方式。
+# 从固定选择到任分任取
 
 <!-- column -->
-## 矩形
-**常量近似**
+## 方便的起点
+**固定方案**
 
-用一个代表高度代替这一小段曲线。
-
-<!-- column -->
-## 梯形
-**直线近似**
-
-用连接两个端点的线段代替曲线。
+- 等分区间
+- 取右端点
+- 用 $n\to\infty$ 加细
 
 <!-- column -->
-## 抛物线
-**二次近似**
+## 正式的定义
+**解除限制**
 
-用端点与中点确定的二次函数代替曲线。
+- 任意划分
+- 任意代表点
+- 用最宽小段控制加细
 
 <!-- footer -->
-[打开曲边梯形 Demo，比较三种局部模型](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=riemann)
-
----
-<!-- section: 这个极限究竟对谁取 -->
+定义需要保证人为选择改变以后，仍走向同一个结果。
 
 ---
 # 任分任取
@@ -171,11 +162,11 @@ $$
 $$
 \xi_i\in[x_{i-1},x_i],
 \qquad
-S(P,\xi)=\sum_{i=1}^n f(\xi_i)\Delta x_i.
+S(P,\xi)=\sum_{i=1}^nf(\xi_i)\Delta x_i.
 $$
 
 <!-- footer -->
-[打开 Demo，分别尝试“重新分割”和“重新取样”](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=riemann)
+[打开 Demo，分别改变分割与代表点](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=riemann)
 
 ---
 # 分割的模
@@ -189,28 +180,17 @@ $$
 }.
 $$
 
-- $n\to\infty$ 仍可能保留一段很宽的小区间。
-- 代表点 $\xi_i$ 只需留在各自的小区间内，不趋向某个共同的固定点。
+- 只写 $n\to\infty$，仍可能保留一段很宽的小区间。
+- 代表点只需留在各自的小区间内，不趋向同一个固定点。
 
 $$
 \text{真正的极限过程是}\qquad \lambda(P)\to0.
 $$
 
-<!-- footer -->
-最宽的一段也趋于零，才能保证整个区间上的所有小段同时变细。
-
 ---
-# 上下估计夹住所有矩形和
+# 上下估计夹住任意积分和
 
-在第 $i$ 个小区间上记
-
-$$
-m_i=\min f(x),
-\qquad
-M_i=\max f(x).
-$$
-
-则任取代表点 $\xi_i$ 都有
+在第 $i$ 个小区间上记最低高度为 $m_i$，最高高度为 $M_i$，则
 
 $$
 \boxed{
@@ -223,99 +203,119 @@ $$
 $$
 
 <!-- footer -->
-两端分别称为达布下和与达布上和；本节只使用夹逼直观。
+连续函数上、下估计的缝隙随分割加细而消失。本节只使用这个夹逼直观。
 
 ---
 # 定积分的定义
 
-如果当 $\lambda(P)\to0$ 时，不论怎样划分、怎样选择代表点，积分和都趋向同一个常数 $I$，就定义
+若 $a<b$，且当 $\lambda(P)\to0$ 时，任意划分、任意代表点给出的积分和都趋于同一个常数，则
 
 $$
 \boxed{
-\int_a^b f(x)\,dx
+\int_a^bf(x)\,dx
 =
 \lim_{\lambda(P)\to0}
-\sum_{i=1}^n f(\xi_i)\Delta x_i
+\sum_{i=1}^nf(\xi_i)\Delta x_i
 }.
 $$
 
-- 任意划分；
-- 任意代表点；
-- 同一个共同极限。
-
 <!-- footer -->
-本节直接接受：连续函数在闭区间上可积。
+这里还要求 $f$ 在 $[a,b]$ 上有界。本节直接接受：连续函数在闭区间上可积。
 
 ---
-# 定积分中的四个对象
+# 定积分的心智模型
 
-| 记号 | 含义 |
-| --- | --- |
-| $f(x)$ | 被积函数：每单位小块贡献多少 |
-| $[a,b]$ | 积分区间：在哪里累加 |
-| $x$ | 积分变量：怎样描述小块的位置 |
-| $\displaystyle\int_a^b f(x)\,dx$ | 积分和的共同极限，是一个确定的数 |
+$$
+\boxed{
+\text{定积分}
+=
+\text{越来越细的局部贡献之和的极限}
+}
+$$
+
+$$
+\int_a^bf(x)\,dx
+=
+\lim_{\lambda(P)\to0}
+\sum
+\underbrace{f(\xi_i)}_{\text{局部强度}}
+\underbrace{\Delta x_i}_{\text{小块尺度}}.
+$$
 
 <!-- footer -->
-$\int f(x)\,dx$ 表示一族原函数；它与定积分不是同一个对象。
+课堂上简称“极限和”，它是理解定积分的心智模型。
 
 ---
 <!-- layout: columns -->
-# 密度模型把区域与函数分开
+# 变密度细杆是同一模型的翻译
 
 $$
-\Delta m_i\approx\rho(\xi_i)\Delta x_i.
+\Delta m_i\approx\rho(\xi_i)\Delta x_i,
+\qquad
+m=\int_a^b\rho(x)\,dx.
 $$
 
 <!-- column -->
 ## 在哪里累加
 **积分区域**
 
-细杆所在的区间 $D$。
+细杆所在的区间 $[a,b]$。
 
 <!-- column -->
 ## 每单位贡献多少
 **被积函数**
 
-位置 $x$ 处的线密度 $\rho(x)$。
+位置 $x$ 处的连续非负线密度 $\rho(x)$。
 
 <!-- column -->
 ## 怎样衡量小块
-**积分微元**
+**小块尺度**
 
 小段长度 $dx$。
 
 <!-- footer -->
-积分区域与被积函数承担不同的建模角色。
+曲边梯形把局部强度读成高度，细杆把它读成密度。
 
 ---
-<!-- table-style: comparison -->
-# 积分区域决定小块的尺度
+<!-- layout: columns -->
+# 定积分与不定积分
 
-| 承载区域 | 局部尺度 | 总量写法 |
-| --- | --- | --- |
-| 数轴区间 $D$ | $dx$ | $\displaystyle\int_D\rho\,dx$ |
-| 空间曲线 $C$ | $ds$ | $\displaystyle\int_C\rho\,ds$ |
-| 曲面 $S$ | $dS$ | $\displaystyle\iint_S\rho\,dS$ |
-| 三维实体 $\Omega$ | $dV$ | $\displaystyle\iiint_\Omega\rho\,dV$ |
+<!-- column -->
+## 不定积分
+**一族函数**
+
+$$
+\int f(x)\,dx=F(x)+C.
+$$
+
+它回答：哪些函数求导得到 $f$？
+
+<!-- column -->
+## 定积分
+**一个确定的数**
+
+$$
+\int_a^bf(x)\,dx.
+$$
+
+它回答：区间上的局部贡献累积成多少？
 
 <!-- footer -->
-$\displaystyle\text{总量}=\lim\sum\text{局部强度}\times\text{小块尺度}$
+微积分基本公式将在下一课连接这两个对象。
 
 ---
-<!-- table-style: comparison -->
-# 机动例题
+<!-- section: 定义怎样落到题目 -->
 
-| 题目 | 类型 | 课堂作用 |
-| --- | --- | --- |
-| [例 1](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/19) | 用定义计算 | 从分割写出积分和 |
-| [例 2](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/20) | 和式极限 | 根式和改写为定积分 |
-| [例 3](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/21) | 和式极限 | 三角和改写为定积分 |
-| [例 4](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/22) | 几何意义 | 识别四分之一圆 |
-| [例 5](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/23) | 几何意义 | 读取分段函数面积 |
+---
+# 按定义计算定积分
+
+1. 选择方便的划分
+2. 选择方便的代表点
+3. 写出并化简积分和
+4. 让分割加细并取极限
 
 <!-- footer -->
-按剩余时间选择题目；具体求解使用板书。
+定义要求任分任取，计算时可以主动选择最方便的方案。
 
 ---
 # 教材第 165 页例 1
@@ -324,6 +324,16 @@ $\displaystyle\text{总量}=\lim\sum\text{局部强度}\times\text{小块尺度}
 
 $$
 \int_0^1x^2\,dx.
+$$
+
+板书起点：
+
+$$
+\Delta x_i=\frac1n,
+\qquad
+\xi_i=\frac in,
+\qquad
+S_n=\frac1{n^3}\sum_{i=1}^ni^2.
 $$
 
 ---
@@ -339,8 +349,48 @@ $$
 \right).
 $$
 
+先把第 $i$ 项整理成
+
+$$
+\frac1n\sqrt{\frac in}.
+$$
+
+<!-- footer -->
+辨认小块尺度、局部强度和积分区间。
+
 ---
-# 教材第 166 页例 3
+# 定积分记录有向面积
+
+在 $a<b$ 时，
+
+$$
+\boxed{
+\int_a^bf(x)\,dx
+=
+A_{x\text{ 轴上方}}
+-
+A_{x\text{ 轴下方}}
+}.
+$$
+
+- $x$ 轴上方的小块贡献为正。
+- $x$ 轴下方的小块贡献为负。
+- 定积分是有向面积的代数和。
+
+---
+# 教材第 168 页习题 5-1 第 4 题（4）
+
+利用定积分的几何意义计算
+
+$$
+\int_{-\pi}^{\pi}\sin x\,dx.
+$$
+
+<!-- footer -->
+图形关于原点对称，两侧普通面积相等，局部贡献的符号相反。
+
+---
+# 课堂检查：教材第 166 页例 3
 
 将和式极限
 
@@ -358,51 +408,365 @@ $$
 表示成定积分。
 
 ---
-# 教材第 166 页例 4
+# 机动检查：教材第 166 页例 4
 
-计算
+利用定积分的几何意义计算
 
 $$
 \int_0^1\sqrt{2x-x^2}\,dx.
 $$
 
 ---
-# 教材第 167 页例 5
+# 机动检查：教材第 167 页例 5
 
 计算
 
 $$
-\int_0^4 f(x)\,dx,
+\int_0^4f(x)\,dx,
 \qquad
 f(x)=
 \begin{cases}
-x, & 0\leq x<2,\\
-4-x, & 2\leq x\leq4.
+x,&0\leq x<2,\\
+4-x,&2\leq x\leq4.
 \end{cases}
 $$
 
 ---
-<!-- layout: columns -->
-# 能否用原函数计算定积分
-
-<!-- column -->
-## 按定义计算
-**积分和的极限**
+# 从定义进入性质
 
 $$
-\int_0^1x^2\,dx
-=\lim_{n\to\infty}
-\frac1{n^3}\sum_{i=1}^n i^2.
+S(P,\xi;f)
+=
+\sum_{i=1}^nf(\xi_i)\Delta x_i.
 $$
 
-<!-- column -->
-## 利用原函数
-**不定积分**
+有限和已经具有三类熟悉的结构：
+
+- 局部贡献可以进行数乘与相加。
+- 区间可以从某一点拆成两段。
+- 每一项的大小关系可以传给总和。
+
+---
+<!-- section: 定积分的性质：有限和的规律怎样穿过极限 -->
+
+---
+<!-- layout: agenda -->
+# 三种证明原型与连续性
+
+1. 代数结构
+2. 区间结构
+3. 次序结构
+4. 连续性结构
+
+---
+# 线性性质
+
+若 $f,g$ 在 $[a,b]$ 上可积，则
 
 $$
-\int x^2\,dx
-=\frac{x^3}{3}+C.
+\boxed{
+\int_a^b[\alpha f(x)+\beta g(x)]\,dx
+=
+\alpha\int_a^bf(x)\,dx
++
+\beta\int_a^bg(x)\,dx
+}.
+$$
+
+证明起点：
+
+$$
+S(P,\xi;\alpha f+\beta g)
+=
+\alpha S(P,\xi;f)+\beta S(P,\xi;g).
+$$
+
+---
+# 常数函数的积分
+
+对任何分割，
+
+$$
+\sum_{i=1}^n1\cdot\Delta x_i
+=
+\sum_{i=1}^n\Delta x_i
+=b-a.
+$$
+
+因此
+
+$$
+\boxed{
+\int_a^b1\,dx=b-a,
+\qquad
+\int_a^bc\,dx=c(b-a)
+}.
+$$
+
+---
+# 区间可加性
+
+若 $f$ 在 $[a,b]$ 上可积，且 $a<c<b$，则
+
+$$
+\boxed{
+\int_a^bf(x)\,dx
+=
+\int_a^cf(x)\,dx
++
+\int_c^bf(x)\,dx
+}.
+$$
+
+证明起点：把包含 $c$ 的划分分成左右两组，积分和严格满足
+
+$$
+S_{[a,b]}
+=
+S_{[a,c]}+S_{[c,b]}.
+$$
+
+---
+# 积分限的方向
+
+补充规定
+
+$$
+\boxed{
+\int_a^af(x)\,dx=0,
+\qquad
+\int_a^bf(x)\,dx=-\int_b^af(x)\,dx
+}.
+$$
+
+有了方向以后，对任意 $a,b,c$ 都可以统一写成
+
+$$
+\int_a^bf(x)\,dx
+=
+\int_a^cf(x)\,dx
++
+\int_c^bf(x)\,dx.
 $$
 
 <!-- footer -->
-能否利用原函数，避免每次都从积分和的极限重新计算定积分？
+这里要求 $f$ 在包含 $a,b,c$ 的相应区间上可积。
+
+---
+# 非负性
+
+若 $a<b$，$f$ 在 $[a,b]$ 上可积，且 $f(x)\geq0$，则
+
+$$
+\boxed{
+\int_a^bf(x)\,dx\geq0
+}.
+$$
+
+证明只需沿着有限和逐步传递：
+
+$$
+f(\xi_i)\geq0,
+\quad
+\Delta x_i>0
+\quad\Longrightarrow\quad
+S(P,\xi;f)\geq0
+\quad\Longrightarrow\quad
+\int_a^bf(x)\,dx\geq0.
+$$
+
+---
+# 非负性推出一组估值关系
+
+以下假定 $a<b$，并且所涉及的积分都存在。
+
+$$
+f\leq g
+\quad\Longrightarrow\quad
+\int_a^bf\,dx\leq\int_a^bg\,dx.
+$$
+
+$$
+\left|\int_a^bf(x)\,dx\right|
+\leq
+\int_a^b|f(x)|\,dx.
+$$
+
+$$
+m\leq f(x)\leq M
+\quad\Longrightarrow\quad
+m(b-a)
+\leq
+\int_a^bf(x)\,dx
+\leq
+M(b-a).
+$$
+
+---
+# 教材第 170 页例 1
+
+当 $x\in[0,1/2]$ 时，
+
+$$
+e^{-1/4}\leq e^{-x^2}\leq1.
+$$
+
+因此
+
+$$
+\boxed{
+\frac12e^{-1/4}
+\leq
+\int_0^{1/2}e^{-x^2}\,dx
+\leq
+\frac12
+}.
+$$
+
+<!-- footer -->
+不先求原函数，也可以控制整个区间上的累积量。
+
+---
+<!-- section: 连续性、严格性与平均值 -->
+
+---
+# 一个点为正还不够
+
+单个点没有宽度，不能形成可见的累积贡献。
+
+若 $f$ 连续且 $f(x_0)>0$，则存在一段真正的区间 $[u,v]$ 和常数 $c>0$，使
+
+$$
+f(x)\geq c,
+\qquad
+x\in[u,v].
+$$
+
+于是
+
+$$
+\int_u^vf(x)\,dx
+\geq c(v-u)>0.
+$$
+
+---
+# 教材第 171 页习题 5-2 第 4 题（1）
+
+设 $a<b$，函数 $f$ 在 $[a,b]$ 上连续，且
+
+$$
+f(x)\geq0,
+\qquad
+\int_a^bf(x)\,dx=0.
+$$
+
+证明
+
+$$
+f(x)\equiv0.
+$$
+
+<!-- footer -->
+反设某一点为正，再用连续性把单点扩散成正长度区间。
+
+---
+# 机动例题：教材第 171 页习题 5-2 第 3 题（1）
+
+证明
+
+$$
+\frac12
+<
+\int_{\pi/4}^{\pi/2}
+\frac{\sin x}{x}\,dx
+<
+\frac{\sqrt2}{2}.
+$$
+
+<!-- footer -->
+先控制被积函数的上下界，再说明为什么不等号可以升级为严格不等号。
+
+---
+# 积分中值定理
+
+若 $a<b$，且 $f$ 在 $[a,b]$ 上连续，则存在 $\xi\in[a,b]$，使
+
+$$
+\boxed{
+\int_a^bf(x)\,dx
+=
+f(\xi)(b-a)
+}.
+$$
+
+因此
+
+$$
+\overline f
+=
+\frac1{b-a}\int_a^bf(x)\,dx
+$$
+
+可以理解为区间上的平均高度。
+
+---
+# 积分中值定理的证明链
+
+设 $m,M$ 是 $f$ 在 $[a,b]$ 上的最小值与最大值：
+
+$$
+m
+\leq
+\frac1{b-a}\int_a^bf(x)\,dx
+\leq
+M.
+$$
+
+连续函数取得 $m$ 与 $M$ 之间的每个值，因此存在 $\xi\in[a,b]$，使
+
+$$
+f(\xi)
+=
+\frac1{b-a}\int_a^bf(x)\,dx.
+$$
+
+---
+# 教材第 171 页习题 5-2 第 5 题
+
+设 $f$ 在 $[0,1]$ 上可微，且
+
+$$
+f(1)
+=
+2\int_0^{1/2}xf(x)\,dx.
+$$
+
+证明存在 $\xi\in(0,1)$，使
+
+$$
+f(\xi)+\xi f'(\xi)=0.
+$$
+
+<!-- footer -->
+先用积分中值定理制造两个相等的 $xf(x)$，再对 $xf(x)$ 使用罗尔定理。
+
+---
+# 从极限和到微积分基本公式
+
+本节得到的链条是
+
+$$
+\boxed{
+\text{有限和的结构}
+\longrightarrow
+\text{定积分的性质}
+\longrightarrow
+\text{严格估值与中值结论}
+}.
+$$
+
+下一次课要回答：
+
+$$
+\text{能否利用原函数，避免每次都从积分和重新计算？}
+$$
