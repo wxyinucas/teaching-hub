@@ -4,10 +4,12 @@ import { reactive } from 'vue'
 import { routeLocationKey, routerKey } from 'vue-router'
 import CircleExhaustionDemo from '../src/components/demos/CircleExhaustionDemo.vue'
 import DefiniteIntegralDemo from '../src/components/demos/DefiniteIntegralDemo.vue'
+import LocalRiemannMicroscopeDemo from '../src/components/demos/LocalRiemannMicroscopeDemo.vue'
 import RiemannApproximationDemo from '../src/components/demos/RiemannApproximationDemo.vue'
 import {
   CIRCLE_SIDE_COUNTS,
   QUARTER_CIRCLE_AREA,
+  buildQuarterCircleLocalApproximation,
   buildQuarterCircleApproximation,
   unitCircleApproximation,
 } from '../src/lib/definiteIntegral.js'
@@ -51,15 +53,36 @@ describe('definite integral approximation math', () => {
       }
     }
   })
+
+  it('keeps the local true area and every sampled rectangle inside the same bounds', () => {
+    const leftSample = buildQuarterCircleLocalApproximation({ sampleRatio: 0 })
+    const rightSample = buildQuarterCircleLocalApproximation({ sampleRatio: 1 })
+
+    for (const result of [leftSample, rightSample]) {
+      expect(result.lower).toBeLessThanOrEqual(result.trueArea)
+      expect(result.trueArea).toBeLessThanOrEqual(result.upper)
+      expect(result.lower).toBeLessThanOrEqual(result.sample)
+      expect(result.sample).toBeLessThanOrEqual(result.upper)
+    }
+    expect(leftSample.sample).toBeGreaterThan(rightSample.sample)
+    expect(leftSample.lower).toBe(rightSample.lower)
+    expect(leftSample.upper).toBe(rightSample.upper)
+  })
 })
 
 describe('definite integral topic demo', () => {
-  it('keeps the two scenes behind one route-aware entry', async () => {
-    const route = reactive({ query: { scene: 'riemann', from: 'runbook' } })
+  it('keeps the three scenes behind one route-aware entry', async () => {
+    const route = reactive({ query: { scene: 'local', from: 'runbook' } })
     const replace = vi.fn()
     wrapper = mount(DefiniteIntegralDemo, {
       global: { provide: { [routeLocationKey]: route, [routerKey]: { replace } } },
     })
+
+    expect(wrapper.find('.local-riemann-microscope-demo').exists()).toBe(true)
+    await wrapper.get('[data-scene="riemann"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'riemann', from: 'runbook' } })
+    route.query = { scene: 'riemann', from: 'runbook' }
+    await wrapper.vm.$nextTick()
     expect(wrapper.find('.riemann-approximation-demo').exists()).toBe(true)
     await wrapper.get('[data-scene="exhaustion"]').trigger('click')
     expect(replace).toHaveBeenLastCalledWith({ query: { scene: undefined, from: 'runbook' } })
@@ -76,6 +99,19 @@ describe('definite integral topic demo', () => {
     expect(number('[data-circle-gap]')).toBeLessThan(initialGap)
     expect(number('[data-circle-value="inner"]')).toBeLessThan(Math.PI)
     expect(number('[data-circle-value="outer"]')).toBeGreaterThan(Math.PI)
+  })
+
+  it('shows how moving one local sample changes the rectangle without changing its bounds', async () => {
+    wrapper = mount(LocalRiemannMicroscopeDemo)
+    await wrapper.get('[data-action="local-sample"]').setValue('0')
+    const leftArea = number('[data-local-value="sample"]')
+    expect(wrapper.get('[data-local-value="status"]').text()).toContain('高于')
+
+    await wrapper.get('[data-action="local-sample"]').setValue('100')
+    expect(number('[data-local-value="sample"]')).toBeLessThan(leftArea)
+    expect(wrapper.get('[data-local-value="status"]').text()).toContain('低于')
+    expect(wrapper.html()).not.toMatch(/NaN|Infinity/)
+    expect(wrapper.findAll('.katex-error')).toHaveLength(0)
   })
 
   it('changes partitions, samples and local models without changing the common target', async () => {

@@ -2,15 +2,20 @@
 import { computed, inject, ref, watch } from 'vue'
 import { routeLocationKey, routerKey } from 'vue-router'
 import CircleExhaustionDemo from './CircleExhaustionDemo.vue'
+import LocalRiemannMicroscopeDemo from './LocalRiemannMicroscopeDemo.vue'
 import RiemannApproximationDemo from './RiemannApproximationDemo.vue'
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
-const normalizeScene = (value) => (value === 'riemann' ? 'riemann' : 'exhaustion')
+const normalizeScene = (value) => (
+  ['local', 'riemann'].includes(value) ? value : 'exhaustion'
+)
 const scene = ref(normalizeScene(route?.query?.scene))
-const activeComponent = computed(() => (
-  scene.value === 'riemann' ? RiemannApproximationDemo : CircleExhaustionDemo
-))
+const activeComponent = computed(() => ({
+  exhaustion: CircleExhaustionDemo,
+  local: LocalRiemannMicroscopeDemo,
+  riemann: RiemannApproximationDemo,
+})[scene.value])
 
 watch(() => route?.query?.scene, (value) => {
   scene.value = normalizeScene(value)
@@ -20,7 +25,10 @@ function selectScene(value) {
   scene.value = normalizeScene(value)
   if (router && route) {
     router.replace({
-      query: { ...route.query, scene: scene.value === 'riemann' ? 'riemann' : undefined },
+      query: {
+        ...route.query,
+        scene: scene.value === 'exhaustion' ? undefined : scene.value,
+      },
     })
   }
 }
@@ -38,11 +46,18 @@ function selectScene(value) {
       >1 · 割圆与上下夹逼</button>
       <button
         type="button"
+        data-scene="local"
+        :class="{ 'is-active': scene === 'local' }"
+        :aria-current="scene === 'local' ? 'page' : undefined"
+        @click="selectScene('local')"
+      >2 · 一个小区间内的任取</button>
+      <button
+        type="button"
         data-scene="riemann"
         :class="{ 'is-active': scene === 'riemann' }"
         :aria-current="scene === 'riemann' ? 'page' : undefined"
         @click="selectScene('riemann')"
-      >2 · 曲边梯形与局部估计</button>
+      >3 · 任分任取与共同极限</button>
     </nav>
 
     <KeepAlive>
@@ -62,6 +77,7 @@ function selectScene(value) {
 }
 .demo-scene-nav { margin-top: -6px; margin-bottom: 24px; }
 .definite-integral-demo :deep(.circle-exhaustion-demo),
+.definite-integral-demo :deep(.local-riemann-microscope-demo),
 .definite-integral-demo :deep(.riemann-approximation-demo) {
   max-width: none;
   margin: 0;

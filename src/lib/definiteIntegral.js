@@ -23,6 +23,43 @@ export function quarterCircleValue(x) {
   return Math.sqrt(Math.max(0, 1 - x * x))
 }
 
+function quarterCircleAreaPrimitive(x) {
+  return 0.5 * (x * quarterCircleValue(x) + Math.asin(x))
+}
+
+export function buildQuarterCircleLocalApproximation({
+  start = 0.28,
+  end = 0.72,
+  sampleRatio = 0.5,
+} = {}) {
+  if (!(start >= 0 && start < end && end <= 1)) {
+    throw new RangeError('local interval must satisfy 0 <= start < end <= 1')
+  }
+  if (!(sampleRatio >= 0 && sampleRatio <= 1)) {
+    throw new RangeError('sampleRatio must be between 0 and 1')
+  }
+
+  const width = end - start
+  const samplePoint = start + sampleRatio * width
+  const startValue = quarterCircleValue(start)
+  const endValue = quarterCircleValue(end)
+  const sampleValue = quarterCircleValue(samplePoint)
+
+  return {
+    start,
+    end,
+    width,
+    samplePoint,
+    startValue,
+    endValue,
+    sampleValue,
+    lower: endValue * width,
+    sample: sampleValue * width,
+    upper: startValue * width,
+    trueArea: quarterCircleAreaPrimitive(end) - quarterCircleAreaPrimitive(start),
+  }
+}
+
 function fractional(value) {
   return value - Math.floor(value)
 }
