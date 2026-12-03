@@ -3,9 +3,10 @@
   "label": "T09",
   "title": "微分方程",
   "summary": "从基本概念进入一阶方程、可降阶方程与二阶常系数方程，并完成第六章整合。",
-  "lessonCount": 6,
+  "lessonCount": 8,
   "order": 10,
   "resources": {
+    "runbook": "runbook.md",
     "exams": {
       "scope": "course",
       "file": "exams/topics/topic-09-differential-equations.tex"

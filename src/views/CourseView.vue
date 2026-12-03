@@ -87,8 +87,8 @@ watchEffect(() => {
           <h3>{{ entry.title }}</h3>
           <p v-if="entry.summary">{{ entry.summary }}</p>
           <p v-if="isTopicCourse && (entry.lessonCount || entry.completedBy)" class="topic-meta">
-            <span v-if="entry.lessonCount">约 {{ entry.lessonCount }} 次课</span>
-            <span v-if="entry.completedBy"> · 最晚完成 <time :datetime="entry.completedBy">{{ entry.completedBy }}</time></span>
+            <span v-if="entry.lessonCount">{{ entry.completed ? '共' : '约' }} {{ entry.lessonCount }} 次课</span>
+            <span v-if="!entry.completed && entry.completedBy"> · 最晚完成 <time :datetime="entry.completedBy">{{ entry.completedBy }}</time></span>
           </p>
         </div>
         <div

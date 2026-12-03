@@ -13,7 +13,7 @@
       "title": "Lesson 0：进入高等数学",
       "summary": "从大学学习方式、高等数学的主线和必要的函数知识进入课程，并以数列极限完成第一次 ε–N 相遇。",
       "lessonCount": 1,
-      "completedBy": "2026-09-20",
+      "completed": true,
       "order": 1
     },
     {
@@ -22,7 +22,7 @@
       "title": "极限：从定义到存在与运算",
       "summary": "建立数列极限与函数极限的定义及联系，进而研究极限的性质、存在准则、运算法则与无穷小量、无穷大量。",
       "lessonCount": 3,
-      "completedBy": "2026-10-18",
+      "completed": true,
       "order": 2
     },
     {
@@ -31,7 +31,7 @@
       "title": "函数的连续性",
       "summary": "建立连续性的概念、运算与性质，处理间断和闭区间上的连续函数，并完成第一章整合。",
       "lessonCount": 1,
-      "completedBy": "2026-10-25",
+      "completed": true,
       "order": 3
     },
     {
@@ -40,7 +40,7 @@
       "title": "导数、求导与微分",
       "summary": "建立导数概念与求导系统，处理高阶导数、隐函数求导与微分，并完成第二章整合。",
       "lessonCount": 6,
-      "completedBy": "2026-11-08",
+      "completed": true,
       "order": 4
     },
     {
@@ -49,7 +49,7 @@
       "title": "中值定理、洛必达与泰勒",
       "summary": "连接微分中值定理、洛必达法则与泰勒公式，并在期中节点前完成相应范围。",
       "lessonCount": 4,
-      "completedBy": "2026-11-15",
+      "completed": true,
       "order": 5
     },
     {
@@ -58,7 +58,7 @@
       "title": "导数的应用",
       "summary": "用导数分析单调、凹凸、极值与最值，结合极限描绘函数图形，并计算曲率与曲率半径。",
       "lessonCount": 4,
-      "completedBy": "2026-11-29",
+      "completed": true,
       "order": 6
     },
     {
@@ -67,7 +67,7 @@
       "title": "阶段复习与期中讲评",
       "summary": "按课程 Topic 整理跨专题答疑与期中复习题，并通过期中试卷讲评回到极限、连续、导数及其应用的定义、定理与算法。",
       "lessonCount": 3,
-      "completedBy": "2026-12-06",
+      "completed": true,
       "order": 7
     },
     {
@@ -76,7 +76,7 @@
       "title": "不定积分",
       "summary": "建立不定积分的概念与性质，组织换元、分部及代表性的特殊积分，并完成第四章整合。",
       "lessonCount": 6,
-      "completedBy": "2026-12-06",
+      "completed": true,
       "order": 8
     },
     {
@@ -93,7 +93,7 @@
       "label": "T09",
       "title": "微分方程",
       "summary": "从基本概念进入一阶方程、可降阶方程与二阶常系数方程，并完成第六章整合。",
-      "lessonCount": 6,
+      "lessonCount": 8,
       "completedBy": "2027-01-10",
       "order": 10
     },
