@@ -1,0 +1,12 @@
+{
+  "id": "week-11",
+  "runbookLayout": "lesson-cards",
+  "label": "W11 · 第一笔程序化模拟交易",
+  "title": "第一笔程序化模拟交易",
+  "summary": "在长桥港股模拟盘里，从持仓生成订单计划，核对委托、成交与账户变化。",
+  "order": 11,
+  "resources": {
+    "runbook": "runbook.md",
+    "guide": "guide.md"
+  }
+}
