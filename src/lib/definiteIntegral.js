@@ -1,6 +1,8 @@
 export const CIRCLE_SIDE_COUNTS = [4, 6, 8, 10, 12, 14, 16, 24, 32, 48, 64]
 export const RIEMANN_PARTITION_COUNTS = [2, 4, 8, 16, 32]
 export const QUARTER_CIRCLE_AREA = Math.PI / 4
+export const GOLDEN_ALPHA = (1 - Math.sqrt(5)) / 2
+export const GOLDEN_BETA = (1 + Math.sqrt(5)) / 2
 
 function assertPositiveInteger(value, minimum, label) {
   if (!Number.isInteger(value) || value < minimum) {
@@ -21,6 +23,32 @@ export function unitCircleApproximation(sides) {
 export function quarterCircleValue(x) {
   if (x < 0 || x > 1) return Number.NaN
   return Math.sqrt(Math.max(0, 1 - x * x))
+}
+
+export function positiveWavePrimitive(x) {
+  return x + 0.5 * Math.sin(x)
+}
+
+export function upperLimitPrimitiveValue(x, start) {
+  return positiveWavePrimitive(x) - positiveWavePrimitive(start)
+}
+
+export function boundedAreaVerticalSlice(x) {
+  if (x < -1 || x > GOLDEN_BETA) {
+    throw new RangeError('slice position must stay inside the bounded region')
+  }
+
+  const upper = Math.sqrt(Math.max(0, x + 1))
+  const parabolaLower = -upper
+  const lineIsLower = x >= GOLDEN_ALPHA
+  const lower = lineIsLower ? x : parabolaLower
+  return {
+    x,
+    upper,
+    lower,
+    height: upper - lower,
+    lowerSource: lineIsLower ? 'line' : 'parabola',
+  }
 }
 
 function quarterCircleAreaPrimitive(x) {

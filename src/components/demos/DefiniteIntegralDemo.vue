@@ -4,18 +4,24 @@ import { routeLocationKey, routerKey } from 'vue-router'
 import CircleExhaustionDemo from './CircleExhaustionDemo.vue'
 import LocalRiemannMicroscopeDemo from './LocalRiemannMicroscopeDemo.vue'
 import RiemannApproximationDemo from './RiemannApproximationDemo.vue'
+import AntiderivativeFamilyDemo from './AntiderivativeFamilyDemo.vue'
+import BoundedAreaSlicingDemo from './BoundedAreaSlicingDemo.vue'
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
-const normalizeScene = (value) => (
-  ['local', 'riemann'].includes(value) ? value : 'exhaustion'
-)
+const scenes = [
+  { id: 'exhaustion', label: '1 · 割圆与上下夹逼', component: CircleExhaustionDemo },
+  { id: 'local', label: '2 · 一个小区间内的任取', component: LocalRiemannMicroscopeDemo },
+  { id: 'riemann', label: '3 · 任分任取与共同极限', component: RiemannApproximationDemo },
+  { id: 'antiderivative-family', label: '4 · 原函数族与积分上限函数', component: AntiderivativeFamilyDemo },
+  { id: 'area-slicing', label: '5 · 竖切区域与上下边界', component: BoundedAreaSlicingDemo },
+]
+const sceneIds = scenes.map(({ id }) => id)
+const normalizeScene = (value) => (sceneIds.includes(value) ? value : 'exhaustion')
 const scene = ref(normalizeScene(route?.query?.scene))
-const activeComponent = computed(() => ({
-  exhaustion: CircleExhaustionDemo,
-  local: LocalRiemannMicroscopeDemo,
-  riemann: RiemannApproximationDemo,
-})[scene.value])
+const activeComponent = computed(() => (
+  scenes.find(({ id }) => id === scene.value)?.component ?? CircleExhaustionDemo
+))
 
 watch(() => route?.query?.scene, (value) => {
   scene.value = normalizeScene(value)
@@ -38,26 +44,14 @@ function selectScene(value) {
   <section class="definite-integral-demo">
     <nav class="demo-scene-nav" aria-label="定积分概念演示">
       <button
+        v-for="item in scenes"
+        :key="item.id"
         type="button"
-        data-scene="exhaustion"
-        :class="{ 'is-active': scene === 'exhaustion' }"
-        :aria-current="scene === 'exhaustion' ? 'page' : undefined"
-        @click="selectScene('exhaustion')"
-      >1 · 割圆与上下夹逼</button>
-      <button
-        type="button"
-        data-scene="local"
-        :class="{ 'is-active': scene === 'local' }"
-        :aria-current="scene === 'local' ? 'page' : undefined"
-        @click="selectScene('local')"
-      >2 · 一个小区间内的任取</button>
-      <button
-        type="button"
-        data-scene="riemann"
-        :class="{ 'is-active': scene === 'riemann' }"
-        :aria-current="scene === 'riemann' ? 'page' : undefined"
-        @click="selectScene('riemann')"
-      >3 · 任分任取与共同极限</button>
+        :data-scene="item.id"
+        :class="{ 'is-active': scene === item.id }"
+        :aria-current="scene === item.id ? 'page' : undefined"
+        @click="selectScene(item.id)"
+      >{{ item.label }}</button>
     </nav>
 
     <KeepAlive>
@@ -78,7 +72,9 @@ function selectScene(value) {
 .demo-scene-nav { margin-top: -6px; margin-bottom: 24px; }
 .definite-integral-demo :deep(.circle-exhaustion-demo),
 .definite-integral-demo :deep(.local-riemann-microscope-demo),
-.definite-integral-demo :deep(.riemann-approximation-demo) {
+.definite-integral-demo :deep(.riemann-approximation-demo),
+.definite-integral-demo :deep(.antiderivative-family-demo),
+.definite-integral-demo :deep(.bounded-area-slicing-demo) {
   max-width: none;
   margin: 0;
   padding: 0;

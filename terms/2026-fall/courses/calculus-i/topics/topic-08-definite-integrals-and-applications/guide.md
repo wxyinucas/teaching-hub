@@ -936,6 +936,8 @@ $$
 
 它还说明：每一个连续函数都存在原函数，积分上限函数就是其中一个。
 
+可以打开[原函数族与积分上限函数 Demo](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=antiderivative-family)比较这两种观察方式：先把所有原函数看成 $F_0(x)+C$ 的竖直平移，再移动累计起点 $a$，观察条件 $\Phi_a(a)=0$ 如何从整族原函数中选出唯一一条。曲线在 $y$ 轴上的截距正是随 $a$ 改变的积分常数。
+
 #### 教材第 172 页例 1
 
 设

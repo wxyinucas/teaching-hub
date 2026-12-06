@@ -6,11 +6,18 @@ import CircleExhaustionDemo from '../src/components/demos/CircleExhaustionDemo.v
 import DefiniteIntegralDemo from '../src/components/demos/DefiniteIntegralDemo.vue'
 import LocalRiemannMicroscopeDemo from '../src/components/demos/LocalRiemannMicroscopeDemo.vue'
 import RiemannApproximationDemo from '../src/components/demos/RiemannApproximationDemo.vue'
+import AntiderivativeFamilyDemo from '../src/components/demos/AntiderivativeFamilyDemo.vue'
+import BoundedAreaSlicingDemo from '../src/components/demos/BoundedAreaSlicingDemo.vue'
 import {
   CIRCLE_SIDE_COUNTS,
+  GOLDEN_ALPHA,
+  GOLDEN_BETA,
   QUARTER_CIRCLE_AREA,
+  boundedAreaVerticalSlice,
   buildQuarterCircleLocalApproximation,
   buildQuarterCircleApproximation,
+  positiveWavePrimitive,
+  upperLimitPrimitiveValue,
   unitCircleApproximation,
 } from '../src/lib/definiteIntegral.js'
 
@@ -68,10 +75,30 @@ describe('definite integral approximation math', () => {
     expect(leftSample.lower).toBe(rightSample.lower)
     expect(leftSample.upper).toBe(rightSample.upper)
   })
+
+  it('selects one primitive by anchoring the upper-limit function at the moving start', () => {
+    for (const start of [-2, -0.7, 0, 1.8]) {
+      expect(upperLimitPrimitiveValue(start, start)).toBeCloseTo(0, 12)
+      expect(upperLimitPrimitiveValue(0, start)).toBeCloseTo(-positiveWavePrimitive(start), 12)
+    }
+  })
+
+  it('switches only the lower boundary of the vertical area slice', () => {
+    const left = boundedAreaVerticalSlice((GOLDEN_ALPHA - 1) / 2)
+    const right = boundedAreaVerticalSlice((GOLDEN_ALPHA + GOLDEN_BETA) / 2)
+    const switchPoint = boundedAreaVerticalSlice(GOLDEN_ALPHA)
+
+    expect(left.lowerSource).toBe('parabola')
+    expect(left.lower).toBeCloseTo(-Math.sqrt(left.x + 1), 12)
+    expect(right.lowerSource).toBe('line')
+    expect(right.lower).toBeCloseTo(right.x, 12)
+    expect(switchPoint.lower).toBeCloseTo(GOLDEN_ALPHA, 12)
+    expect(boundedAreaVerticalSlice(GOLDEN_BETA).height).toBeCloseTo(0, 12)
+  })
 })
 
 describe('definite integral topic demo', () => {
-  it('keeps the three scenes behind one route-aware entry', async () => {
+  it('keeps the five scenes behind one route-aware entry', async () => {
     const route = reactive({ query: { scene: 'local', from: 'runbook' } })
     const replace = vi.fn()
     wrapper = mount(DefiniteIntegralDemo, {
@@ -84,6 +111,19 @@ describe('definite integral topic demo', () => {
     route.query = { scene: 'riemann', from: 'runbook' }
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.riemann-approximation-demo').exists()).toBe(true)
+
+    await wrapper.get('[data-scene="antiderivative-family"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'antiderivative-family', from: 'runbook' } })
+    route.query = { scene: 'antiderivative-family', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.antiderivative-family-demo').exists()).toBe(true)
+
+    await wrapper.get('[data-scene="area-slicing"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'area-slicing', from: 'runbook' } })
+    route.query = { scene: 'area-slicing', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.bounded-area-slicing-demo').exists()).toBe(true)
+
     await wrapper.get('[data-scene="exhaustion"]').trigger('click')
     expect(replace).toHaveBeenLastCalledWith({ query: { scene: undefined, from: 'runbook' } })
     route.query = { from: 'runbook' }
@@ -134,6 +174,36 @@ describe('definite integral topic demo', () => {
     await wrapper.get('[data-method="parabola"]').trigger('click')
     await wrapper.get('#riemann-refinement').setValue('4')
     expect(number('[data-riemann-value="current"]')).toBeCloseTo(QUARTER_CIRCLE_AREA, 3)
+    expect(wrapper.html()).not.toMatch(/NaN|Infinity/)
+    expect(wrapper.findAll('.katex-error')).toHaveLength(0)
+  })
+
+  it('moves from the primitive family to the uniquely anchored upper-limit function', async () => {
+    wrapper = mount(AntiderivativeFamilyDemo)
+    expect(wrapper.get('[data-primitive-value="intercept"]').text()).toBe('0')
+
+    await wrapper.get('[data-primitive-view="upper-limit"]').trigger('click')
+    expect(wrapper.find('[data-primitive-point="anchor"]').exists()).toBe(true)
+    await wrapper.get('[data-action="primitive-anchor"]').setValue('-2')
+
+    expect(number('[data-primitive-value="intercept"]')).toBeCloseTo(-positiveWavePrimitive(-2), 3)
+    expect(wrapper.text()).toContain('经过 (a,0) 的那条原函数')
+    expect(wrapper.html()).not.toMatch(/NaN|Infinity/)
+    expect(wrapper.findAll('.katex-error')).toHaveLength(0)
+  })
+
+  it('changes the lower boundary source when a vertical slice crosses alpha', async () => {
+    wrapper = mount(BoundedAreaSlicingDemo)
+
+    await wrapper.get('[data-action="area-slice"]').setValue('-0.8')
+    expect(wrapper.get('[data-area-lower-source]').text()).toContain('抛物线下支')
+    expect(number('[data-area-value="top"]')).toBeCloseTo(Math.sqrt(0.2), 3)
+    expect(number('[data-area-value="bottom"]')).toBeCloseTo(-Math.sqrt(0.2), 3)
+
+    await wrapper.get('[data-action="area-slice"]').setValue('0')
+    expect(wrapper.get('[data-area-lower-source]').text()).toContain('直线')
+    expect(number('[data-area-value="bottom"]')).toBe(0)
+    expect(number('[data-area-value="length"]')).toBe(1)
     expect(wrapper.html()).not.toMatch(/NaN|Infinity/)
     expect(wrapper.findAll('.katex-error')).toHaveLength(0)
   })
