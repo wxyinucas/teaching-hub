@@ -2356,3 +2356,542 @@ $$
 - 换元不仅用于简化被积函数，还能平移、反射或对齐积分区间；
 - 分部积分的选择原则没有改变，但乘积项必须在两个端点作差；
 - 边界项有时直接给出数值，有时消失，有时帮助建立递推关系。
+
+## 第四次课：用元素法建立平面面积与体积积分
+
+前面三次课解决的是“怎样计算一个已经写好的定积分”。这一课反过来处理：面对一个几何对象，怎样选择积分变量、写出局部贡献，再把总量表示成定积分。
+
+先复习一个减少计算的入口：在对称区间上，先判断奇偶性，再决定剩余部分使用原函数还是几何意义。例如
+
+$$
+\begin{aligned}
+\int_{-2}^{2}
+\left(x^3+\sqrt{4-x^2}\right)dx
+&=
+0+2\int_0^2\sqrt{4-x^2}\,dx\\
+&=
+\boxed{2\pi}.
+\end{aligned}
+$$
+
+### 元素法的共同结构
+
+若一个总量 $U$ 分布在区间 $[a,b]$ 上，并且很短一段上的局部贡献具有线性主部
+
+$$
+\Delta U
+\approx
+q(\xi)\Delta x,
+$$
+
+就把
+
+$$
+dU=q(x)\,dx
+$$
+
+称为相应的量元素，并沿整个区间累加：
+
+$$
+\boxed{
+U
+=
+\int_a^b dU
+=
+\int_a^b q(x)\,dx
+}.
+$$
+
+这个模型也可以读成
+
+$$
+\boxed{
+\text{总量}
+=
+\lim\sum
+\bigl(\text{局部强度}\bigr)
+\bigl(\text{局部尺度}\bigr)
+}.
+$$
+
+例如：
+
+$$
+\begin{array}{c|c|c|c}
+\text{模型} & \text{累加区域} & \text{局部强度} & \text{局部贡献}\\
+\hline
+\text{曲边面积} & [a,b] & f(x) & f(x)\,dx\\
+\text{细杆质量} & [a,b] & \rho(x) & \rho(x)\,dx
+\end{array}
+$$
+
+区间说明**在哪里累加**，函数说明**每个位置贡献多少**，微元说明**局部小块怎样取出**。三者不能混为同一个对象。
+
+建立积分时依次完成四个动作：
+
+1. 明确所求总量，并确认它可以按局部区域相加；
+2. 选择积分变量，确定局部小块怎样移动以及移动范围；
+3. 截取一个代表性小块，写出局部贡献的线性主部；
+4. 在完整区间上积分，并核对是否漏算或重复计算。
+
+元素法是一条建模规则。严格性仍要回到黎曼和或上下估计，验证所有局部误差之和趋于 $0$；不能只凭一个点上的近似便自动得到总积分。
+
+### 直角坐标下的面积元素
+
+若区域可以稳定地写成
+
+$$
+a\leq x\leq b,
+\qquad
+y_{\mathrm{下}}(x)
+\leq y\leq
+y_{\mathrm{上}}(x),
+$$
+
+铅直窄条给出
+
+$$
+dA
+=
+\bigl[y_{\mathrm{上}}(x)-y_{\mathrm{下}}(x)\bigr]dx,
+$$
+
+因而
+
+$$
+\boxed{
+A
+=
+\int_a^b
+\bigl[y_{\mathrm{上}}(x)-y_{\mathrm{下}}(x)\bigr]dx
+}.
+$$
+
+若区域更容易写成
+
+$$
+c\leq y\leq d,
+\qquad
+x_{\mathrm{左}}(y)
+\leq x\leq
+x_{\mathrm{右}}(y),
+$$
+
+则改用水平窄条：
+
+$$
+\boxed{
+A
+=
+\int_c^d
+\bigl[x_{\mathrm{右}}(y)-x_{\mathrm{左}}(y)\bigr]dy
+}.
+$$
+
+两个公式的共同原型都是
+
+$$
+\boxed{
+\text{局部面积}
+=
+\text{垂直于积分方向的长度}
+\times
+\text{沿积分方向的微元}
+}.
+$$
+
+#### 教材第 184 页例 1
+
+求曲线
+
+$$
+y^2=x,
+\qquad
+y=x^2
+$$
+
+所围成图形的面积。
+
+两曲线交于 $(0,0)$ 与 $(1,1)$。在 $0\leq x\leq1$ 上，
+
+$$
+y_{\mathrm{上}}=\sqrt{x},
+\qquad
+y_{\mathrm{下}}=x^2.
+$$
+
+所以
+
+$$
+\begin{aligned}
+A
+&=
+\int_0^1(\sqrt{x}-x^2)\,dx\\
+&=
+\left[
+\frac23x^{3/2}-\frac13x^3
+\right]_0^1
+=
+\boxed{\frac13}.
+\end{aligned}
+$$
+
+本题横切会得到同样形状的积分表达式，是因为图形关于 $y=x$ 对称；这不是一般规律。
+
+#### 教材第 185 页例 3
+
+求曲线 $y=x^2-1$、$x$ 轴及直线 $x=2$ 所围图形的面积。
+
+在 $[-1,1]$ 上曲线位于 $x$ 轴下方，在 $[1,2]$ 上曲线位于 $x$ 轴上方。普通面积必须在上下关系改变处拆开：
+
+$$
+\begin{aligned}
+A
+&=
+\int_{-1}^{1}\bigl[0-(x^2-1)\bigr]dx
++
+\int_{1}^{2}(x^2-1)\,dx\\
+&=
+\frac43+\frac43
+=
+\boxed{\frac83}.
+\end{aligned}
+$$
+
+直接计算 $\int_{-1}^{2}(x^2-1)dx=0$，得到的是有向面积的代数和，而不是普通几何面积。
+
+#### 2020 年选择题 5
+
+设曲线 $y=x^2$ 与 $y=4$ 所围成图形的面积为 $S$。下列各式中错误的是（　）。
+
+$$
+\begin{array}{ll}
+\mathrm{A}. S=2\displaystyle\int_0^2(4-x^2)\,dx,
+&
+\mathrm{B}. S=2\displaystyle\int_0^4\sqrt{y}\,dy,
+\\[0.9em]
+\mathrm{C}. S=2\displaystyle\int_0^2x^2\,dx,
+&
+\mathrm{D}. S=2\displaystyle\int_0^4\sqrt{x}\,dx.
+\end{array}
+$$
+
+A 来自竖切；B 来自横切；D 只是把 B 的积分变量改名。C 计算的是抛物线下方的另一块面积，因此
+
+$$
+\boxed{\mathrm C}.
+$$
+
+### 选择切法，并识别边界切换
+
+面对由多条曲线围成的区域，可以按以下顺序判断：
+
+1. 求出所有相关交点，确定目标区域真正的边界；
+2. 分别想象铅直窄条和水平窄条穿过区域；
+3. 检查上下边界或左右边界是否在途中更换来源；
+4. 比较两种切法的分段数量与边界表达式；
+5. 选择较清楚的切法，每一段重新核对“上减下”或“右减左”。
+
+需要分段或重新选择切法的常见信号包括：
+
+- 局部窄条的一端从一条曲线切换到另一条曲线；
+- 曲线穿过作为参照的坐标轴，普通面积与有向积分开始不同；
+- 同一条竖线或横线与目标区域相交成不连续的多段。
+
+#### 教材第 184—185 页例 2
+
+求抛物线
+
+$$
+y^2=2x
+$$
+
+与直线
+
+$$
+y=x-4
+$$
+
+所围图形的面积。
+
+改写为
+
+$$
+x=\frac{y^2}{2},
+\qquad
+x=y+4.
+$$
+
+交点的纵坐标为 $-2,4$。在整个区间上，直线始终是右边界，抛物线始终是左边界，因此横切只需要一个积分：
+
+$$
+\begin{aligned}
+A
+&=
+\int_{-2}^{4}
+\left(y+4-\frac{y^2}{2}\right)dy\\
+&=
+\left[
+\frac{y^2}{2}+4y-\frac{y^3}{6}
+\right]_{-2}^{4}
+=
+\boxed{18}.
+\end{aligned}
+$$
+
+可使用[教材例 2：横切与竖切对比 Demo](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=textbook-area-slicing)观察同一区域在两种切法下为什么分别需要一个或两个积分。
+
+教材第 191 页习题 5-6 第 1 题（4）可作同类检查。曲线 $x=2y-y^2$ 与 $y=2+x$ 围成的区域，在 $-1\leq y\leq2$ 上始终满足
+
+$$
+x_{\mathrm{右}}=2y-y^2,
+\qquad
+x_{\mathrm{左}}=y-2,
+$$
+
+所以
+
+$$
+A
+=
+\int_{-1}^{2}(-y^2+y+2)\,dy
+=
+\boxed{\frac92}.
+$$
+
+#### 再比较一个边界会切换的区域
+
+曲线
+
+$$
+y=x,
+\qquad
+y^2=x+1
+$$
+
+交于
+
+$$
+(\alpha,\alpha),
+\qquad
+(\beta,\beta),
+\qquad
+\alpha=\frac{1-\sqrt5}{2},
+\quad
+\beta=\frac{1+\sqrt5}{2}.
+$$
+
+竖切时，下边界在 $x=\alpha$ 处由抛物线下支换成直线：
+
+$$
+A
+=
+\int_{-1}^{\alpha}2\sqrt{x+1}\,dx
++
+\int_{\alpha}^{\beta}
+\bigl(\sqrt{x+1}-x\bigr)dx.
+$$
+
+横切时左右边界始终稳定，所以
+
+$$
+\begin{aligned}
+A
+&=
+\int_{\alpha}^{\beta}
+\bigl[y-(y^2-1)\bigr]dy\\
+&=
+\boxed{\frac{5\sqrt5}{6}}.
+\end{aligned}
+$$
+
+可使用[竖切区域与上下边界 Demo](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=area-slicing)移动和缩小局部窄条，观察边界来源怎样发生变化。
+
+### 参数方程没有创造新的面积元素
+
+若椭圆写成
+
+$$
+x=a\cos t,
+\qquad
+y=b\sin t,
+$$
+
+可以利用对称性，只算第一象限：
+
+$$
+A=4\int_0^a y\,dx.
+$$
+
+第一象限对应 $t$ 从 $\pi/2$ 变到 $0$，且 $dx=-a\sin t\,dt$，所以
+
+$$
+\begin{aligned}
+A
+&=
+4\int_{\pi/2}^{0}
+b\sin t(-a\sin t)dt\\
+&=
+4ab\int_0^{\pi/2}\sin^2t\,dt
+=
+\boxed{\pi ab}.
+\end{aligned}
+$$
+
+参数方程只是改变变量表示；面积元素仍来自“局部高度乘 $dx$”。
+
+### 极坐标下的面积元素
+
+若区域由
+
+$$
+0\leq r\leq r(\theta),
+\qquad
+\alpha\leq\theta\leq\beta
+$$
+
+描述，沿角度方向切出的局部小块近似为小扇形。半径为 $r$、圆心角为 $\Delta\theta$ 的扇形面积是
+
+$$
+\frac12r^2\Delta\theta,
+$$
+
+因此
+
+$$
+dA
+=
+\frac12r^2(\theta)\,d\theta,
+\qquad
+\boxed{
+A
+=
+\frac12
+\int_{\alpha}^{\beta}
+r^2(\theta)\,d\theta
+}.
+$$
+
+可使用[极坐标表示与面积元 Demo](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=polar-area)同时观察：
+
+- $\theta$ 决定射线方向；
+- $r(\theta)$ 决定射线沿该方向走到哪里；
+- 边界点的直角坐标为 $(r\cos\theta,r\sin\theta)$；
+- 当 $\Delta\theta\to0$ 时，真实角度窄条由小扇形近似，得到面积元素。
+
+#### 2023 年计算题 7：心形线面积
+
+求心形线
+
+$$
+r=a(1+\cos\theta),
+\qquad
+a>0
+$$
+
+所围图形的面积。
+
+当 $\theta$ 从 $0$ 变到 $2\pi$ 时，曲线恰好描绘一周：
+
+$$
+\begin{aligned}
+S
+&=
+\frac12
+\int_0^{2\pi}
+a^2(1+\cos\theta)^2\,d\theta\\
+&=
+\frac{a^2}{2}
+\int_0^{2\pi}
+\bigl(1+2\cos\theta+\cos^2\theta\bigr)d\theta\\
+&=
+\boxed{\frac32\pi a^2}.
+\end{aligned}
+$$
+
+也可以先利用图形关于极轴的对称性，只计算上半部分再乘 $2$。
+
+#### 机动阅读：阿基米德螺线第一圈
+
+若
+
+$$
+r=a\theta,
+\qquad
+0\leq\theta\leq2\pi,
+$$
+
+则第一圈所围面积为
+
+$$
+\begin{aligned}
+A
+&=
+\frac12\int_0^{2\pi}(a\theta)^2\,d\theta\\
+&=
+\boxed{\frac43\pi^3a^2}.
+\end{aligned}
+$$
+
+### 从面积元素提升到体积元素
+
+沿一个方向把立体切成薄片。若位置 $x$ 处、垂直于积分方向的截面积为 $A(x)$，则
+
+$$
+dV=A(x)\,dx,
+\qquad
+\boxed{
+V=\int_a^b A(x)\,dx
+}.
+$$
+
+若平面区域绕 $x$ 轴旋转，截面是圆盘或圆环。外半径为 $R(x)$、内半径为 $r(x)$ 时，
+
+$$
+A(x)
+=
+\pi\bigl[R^2(x)-r^2(x)\bigr].
+$$
+
+外半径与内半径必须来自同一个 $x$ 位置的同一张截面。
+
+例如，将
+
+$$
+0\leq y\leq\sqrt{x},
+\qquad
+0\leq x\leq1
+$$
+
+围成的区域绕 $x$ 轴旋转。截面是半径为 $\sqrt{x}$ 的圆盘，所以
+
+$$
+\begin{aligned}
+V
+&=
+\pi\int_0^1(\sqrt{x})^2\,dx\\
+&=
+\pi\int_0^1x\,dx
+=
+\boxed{\frac\pi2}.
+\end{aligned}
+$$
+
+## 本课结论
+
+$$
+\boxed{
+\text{选变量与区间}
+\longrightarrow
+\text{截取局部小块}
+\longrightarrow
+\text{写局部贡献}
+\longrightarrow
+\text{积分累加}
+}.
+$$
+
+- 竖切看“上减下”，横切看“右减左”；边界换人时需要分段或改换切法；
+- 极坐标用小扇形，局部面积为 $\frac12r^2(\theta)d\theta$；
+- 体积继续使用同一个元素法，只是局部贡献改成“截面积乘厚度”；
+- 图形没有规定必须怎样切，真正的要求是每一小块对应清楚、不能漏算、不能重复计算。

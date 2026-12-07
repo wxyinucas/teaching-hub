@@ -8,6 +8,8 @@ import LocalRiemannMicroscopeDemo from '../src/components/demos/LocalRiemannMicr
 import RiemannApproximationDemo from '../src/components/demos/RiemannApproximationDemo.vue'
 import AntiderivativeFamilyDemo from '../src/components/demos/AntiderivativeFamilyDemo.vue'
 import BoundedAreaSlicingDemo from '../src/components/demos/BoundedAreaSlicingDemo.vue'
+import TextbookAreaSlicingDemo from '../src/components/demos/TextbookAreaSlicingDemo.vue'
+import PolarAreaElementDemo from '../src/components/demos/PolarAreaElementDemo.vue'
 import {
   CIRCLE_SIDE_COUNTS,
   GOLDEN_ALPHA,
@@ -98,7 +100,7 @@ describe('definite integral approximation math', () => {
 })
 
 describe('definite integral topic demo', () => {
-  it('keeps the five scenes behind one route-aware entry', async () => {
+  it('keeps the seven scenes behind one route-aware entry', async () => {
     const route = reactive({ query: { scene: 'local', from: 'runbook' } })
     const replace = vi.fn()
     wrapper = mount(DefiniteIntegralDemo, {
@@ -123,6 +125,18 @@ describe('definite integral topic demo', () => {
     route.query = { scene: 'area-slicing', from: 'runbook' }
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.bounded-area-slicing-demo').exists()).toBe(true)
+
+    await wrapper.get('[data-scene="textbook-area-slicing"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'textbook-area-slicing', from: 'runbook' } })
+    route.query = { scene: 'textbook-area-slicing', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.textbook-area-slicing-demo').exists()).toBe(true)
+
+    await wrapper.get('[data-scene="polar-area"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'polar-area', from: 'runbook' } })
+    route.query = { scene: 'polar-area', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.polar-area-element-demo').exists()).toBe(true)
 
     await wrapper.get('[data-scene="exhaustion"]').trigger('click')
     expect(replace).toHaveBeenLastCalledWith({ query: { scene: undefined, from: 'runbook' } })
@@ -192,8 +206,23 @@ describe('definite integral topic demo', () => {
     expect(wrapper.findAll('.katex-error')).toHaveLength(0)
   })
 
-  it('changes the lower boundary source when a vertical slice crosses alpha', async () => {
+  it('moves and shrinks the same local strip on one page', async () => {
     wrapper = mount(BoundedAreaSlicingDemo)
+
+    expect(wrapper.find('[data-action="area-slice"]').exists()).toBe(true)
+    expect(wrapper.find('[data-action="strip-width"]').exists()).toBe(true)
+    expect(wrapper.find('[data-area-mark="true-strip"]').exists()).toBe(true)
+    expect(wrapper.find('[data-area-mark="approx-rectangle"]').exists()).toBe(true)
+    expect(number('[data-area-value="strip-height"]')).toBe(1)
+
+    const initialWidth = number('[data-area-value="strip-width"]')
+    const initialArea = number('[data-area-value="strip-area"]')
+    await wrapper.get('[data-action="strip-width"]').setValue('0.2')
+
+    expect(number('[data-area-value="strip-width"]')).toBeCloseTo(0.2, 3)
+    expect(number('[data-area-value="strip-area"]')).toBeCloseTo(0.2, 3)
+    expect(number('[data-area-value="strip-width"]')).toBeLessThan(initialWidth)
+    expect(number('[data-area-value="strip-area"]')).toBeLessThan(initialArea)
 
     await wrapper.get('[data-action="area-slice"]').setValue('-0.8')
     expect(wrapper.get('[data-area-lower-source]').text()).toContain('抛物线下支')
@@ -203,7 +232,86 @@ describe('definite integral topic demo', () => {
     await wrapper.get('[data-action="area-slice"]').setValue('0')
     expect(wrapper.get('[data-area-lower-source]').text()).toContain('直线')
     expect(number('[data-area-value="bottom"]')).toBe(0)
-    expect(number('[data-area-value="length"]')).toBe(1)
+    expect(number('[data-area-value="strip-height"]')).toBe(1)
+    expect(wrapper.html()).not.toMatch(/NaN|Infinity/)
+    expect(wrapper.get('.area-element-panel .katex-html').text()).not.toContain('mathrm')
+    expect(wrapper.findAll('.katex-error')).toHaveLength(0)
+  })
+
+  it('keeps a finite strip inside the region while it crosses alpha or reaches an endpoint', async () => {
+    wrapper = mount(BoundedAreaSlicingDemo)
+
+    await wrapper.get('[data-action="area-slice"]').setValue(String(GOLDEN_ALPHA))
+    await wrapper.get('[data-action="strip-width"]').setValue('0.7')
+    const crossingStrip = wrapper.get('[data-area-mark="true-strip"]')
+    expect(Number(crossingStrip.attributes('data-strip-start'))).toBeLessThan(GOLDEN_ALPHA)
+    expect(Number(crossingStrip.attributes('data-strip-end'))).toBeGreaterThan(GOLDEN_ALPHA)
+
+    for (const endpoint of [-1, GOLDEN_BETA]) {
+      await wrapper.get('[data-action="area-slice"]').setValue(String(endpoint))
+      const strip = wrapper.get('[data-area-mark="true-strip"]')
+      expect(Number(strip.attributes('data-strip-start'))).toBeGreaterThanOrEqual(-1)
+      expect(Number(strip.attributes('data-strip-end'))).toBeLessThanOrEqual(GOLDEN_BETA + 1e-12)
+    }
+    expect(wrapper.html()).not.toMatch(/NaN|Infinity/)
+    expect(wrapper.findAll('.katex-error')).toHaveLength(0)
+  })
+
+  it('compares one horizontal integral with two vertical pieces in textbook example 2', async () => {
+    wrapper = mount(TextbookAreaSlicingDemo)
+
+    expect(wrapper.get('[data-scan-mode="horizontal"]').attributes('aria-pressed')).toBe('true')
+    await wrapper.get('[data-action="horizontal-scan"]').setValue('0')
+    expect(number('[data-textbook-value="left"]')).toBe(0)
+    expect(number('[data-textbook-value="right"]')).toBe(4)
+    expect(number('[data-textbook-value="length"]')).toBe(4)
+
+    await wrapper.get('[data-scan-mode="vertical"]').trigger('click')
+    await wrapper.get('[data-action="vertical-scan"]').setValue('1')
+    expect(wrapper.get('[data-textbook-lower-source]').text()).toContain('抛物线下支')
+    expect(number('[data-textbook-value="top"]')).toBeCloseTo(Math.sqrt(2), 3)
+    expect(number('[data-textbook-value="bottom"]')).toBeCloseTo(-Math.sqrt(2), 3)
+
+    await wrapper.get('[data-action="vertical-scan"]').setValue('5')
+    expect(wrapper.get('[data-textbook-lower-source]').text()).toContain('直线')
+    expect(number('[data-textbook-value="bottom"]')).toBe(1)
+    expect(number('[data-textbook-value="length"]')).toBeCloseTo(Math.sqrt(10) - 1, 3)
+    expect(wrapper.html()).not.toMatch(/NaN|Infinity/)
+    expect(wrapper.findAll('.katex-error')).toHaveLength(0)
+  })
+
+  it('links polar coordinates to a shrinking sector area element', async () => {
+    wrapper = mount(PolarAreaElementDemo)
+
+    expect(wrapper.find('[data-polar-mark="angle-arc"]').exists()).toBe(true)
+    expect(wrapper.find('[data-polar-mark="true-wedge"]').exists()).toBe(true)
+    expect(wrapper.find('[data-polar-mark="approx-sector"]').exists()).toBe(true)
+
+    await wrapper.get('[data-action="polar-angle"]').setValue(String(Math.PI / 2))
+    expect(number('[data-polar-value="radius"]')).toBeCloseTo(1.6, 2)
+    expect(number('[data-polar-value="x"]')).toBeCloseTo(0, 2)
+    expect(number('[data-polar-value="y"]')).toBeCloseTo(1.6, 2)
+
+    const wideArea = number('[data-polar-value="area"]')
+    await wrapper.get('[data-action="polar-width"]').setValue('0.2')
+    expect(number('[data-polar-value="area"]')).toBeCloseTo(wideArea / 2, 2)
+
+    await wrapper.get('[data-action="polar-angle"]').setValue(String(Math.PI))
+    expect(number('[data-polar-value="radius"]')).toBe(0)
+    expect(number('[data-polar-value="area"]')).toBe(0)
+
+    for (const boundaryAngle of [0, 2 * Math.PI]) {
+      await wrapper.get('[data-action="polar-angle"]').setValue(String(boundaryAngle))
+      expect(wrapper.get('[data-polar-mark="true-wedge"]').attributes('d')).not.toMatch(/NaN|Infinity/)
+      expect(wrapper.get('[data-polar-mark="approx-sector"]').attributes('d')).not.toMatch(/NaN|Infinity/)
+    }
+
+    vi.stubGlobal('matchMedia', vi.fn(() => ({ matches: true })))
+    await wrapper.get('[data-action="polar-reset"]').trigger('click')
+    await wrapper.get('[data-action="polar-play"]').trigger('click')
+    expect(Number(wrapper.get('[data-action="polar-width"]').element.value)).toBeCloseTo(0.02, 3)
+    vi.unstubAllGlobals()
+
     expect(wrapper.html()).not.toMatch(/NaN|Infinity/)
     expect(wrapper.findAll('.katex-error')).toHaveLength(0)
   })

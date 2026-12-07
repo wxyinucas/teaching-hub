@@ -6,6 +6,8 @@ import LocalRiemannMicroscopeDemo from './LocalRiemannMicroscopeDemo.vue'
 import RiemannApproximationDemo from './RiemannApproximationDemo.vue'
 import AntiderivativeFamilyDemo from './AntiderivativeFamilyDemo.vue'
 import BoundedAreaSlicingDemo from './BoundedAreaSlicingDemo.vue'
+import TextbookAreaSlicingDemo from './TextbookAreaSlicingDemo.vue'
+import PolarAreaElementDemo from './PolarAreaElementDemo.vue'
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
@@ -14,7 +16,9 @@ const scenes = [
   { id: 'local', label: '2 · 一个小区间内的任取', component: LocalRiemannMicroscopeDemo },
   { id: 'riemann', label: '3 · 任分任取与共同极限', component: RiemannApproximationDemo },
   { id: 'antiderivative-family', label: '4 · 原函数族与积分上限函数', component: AntiderivativeFamilyDemo },
-  { id: 'area-slicing', label: '5 · 竖切区域与上下边界', component: BoundedAreaSlicingDemo },
+  { id: 'area-slicing', label: '5 · 元素法与区域竖切', component: BoundedAreaSlicingDemo },
+  { id: 'textbook-area-slicing', label: '6 · 同一区域的两种切法', component: TextbookAreaSlicingDemo },
+  { id: 'polar-area', label: '7 · 极坐标与面积元', component: PolarAreaElementDemo },
 ]
 const sceneIds = scenes.map(({ id }) => id)
 const normalizeScene = (value) => (sceneIds.includes(value) ? value : 'exhaustion')
@@ -74,13 +78,19 @@ function selectScene(value) {
 .definite-integral-demo :deep(.local-riemann-microscope-demo),
 .definite-integral-demo :deep(.riemann-approximation-demo),
 .definite-integral-demo :deep(.antiderivative-family-demo),
-.definite-integral-demo :deep(.bounded-area-slicing-demo) {
+.definite-integral-demo :deep(.bounded-area-slicing-demo),
+.definite-integral-demo :deep(.textbook-area-slicing-demo),
+.definite-integral-demo :deep(.polar-area-element-demo) {
   max-width: none;
   margin: 0;
   padding: 0;
   border: 0;
   border-radius: 0;
   background: transparent;
+}
+.demo-scene-nav {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
 }
 @media (max-width: 680px) {
   .definite-integral-demo { padding: 22px 16px; }
