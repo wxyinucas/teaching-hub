@@ -1,208 +1,288 @@
 # W11｜第一笔程序化模拟交易
 
-> 北京时间 13:30–16:30 · 三节各 50 分钟 · Longbridge 港股 Demo
+> 北京时间 13:30–14:20、14:30–15:20 · 两节主课 · Longbridge 港股 Demo
 
 ## 知识地图
 
-- 根问题：程序说“我要买”，怎样知道平台实际做了什么？
-- 最低出口：沿同一笔订单说明委托了多少、成交了多少、账户变了多少，各指出一条记录。
-- 硬收口：14:10 起停止提交新单，只查询和核对。
+- 根问题：程序把买单发给长桥以后，我们凭什么说这件事完成了？
+- 最低出口：能沿同一笔买单说明发出了什么、超时后怎么找回、哪些证据对齐后可以结案。
+- 硬收口：14:10 起只查询和核对。现场最多发一笔模拟单。
 
-- **Road map：先验计划 → 再对成交 → 最后查账户**
-  - 第一节看预览和委托回执，第二节按订单号加成交股数，第三节用账户快照算变化。
-  - 现场记录齐全就沿用这笔单。现场环节卡住就切到本台本里的脱敏实测单 `W11-01`，后两节可用同一笔样例讲完。学生按 [Guide](#/terms/2026-fall/courses/ai-agents/weeks/week-11/guide) 自愿跟做。
+- **Road map：确认准备发什么 → 超时后找回原单 → 判断能否结案**
+  - 第一节留下发单前持股数，以及已知的订单尾号或待查标记。第二节取走回信，先找回原单，再沿找回的编号判断能否结案。15:30–16:20 留作学生自选离线跟跑或答疑，主课在 15:20 前结束。练习固定用中国银行港股买一手、每股限价 5.835 港元。现场报价和状态按长桥的实际记录读。
+  - 课堂用长桥展示平台上的记录，用 VS Code 读代码、跑离线实验。现场单查不全时，用下方的脱敏实测记录 `W11-01` 讲平台部分。
 
-## 本次课 · 从计划走到平台反馈
+## 本次课 · 从发单到结案
 
-### 0-50 | 提交一笔港股模拟订单
+### 0-50 | 程序到底会发什么？
 
-> 13:30–14:20。先问该买几股，再看平台回了什么。14:10 起只查原单。
+> 13:30–14:20。指出哪行代码真的发单，并核对等人确认时价格或持仓变化会有什么后果。
 
-#### 课前｜在授课机上试到确认提示就停
+#### 课前｜打开代码、试到确认提示
 
-> 如果只够做一件事，把下方「备用投屏｜W11-01」复制到 VS Code 展示页。打开它就能上课。
+- [ ] 授课机的 VS Code 用 `File → Open Folder…` 打开课程代码仓库 `ai-agents`，根目录下应能看到 `week-11/paper_demo.py`。用 `Terminal → New Terminal` 打开集成终端，在仓库根目录运行 `uv sync --project week-11 --locked`。本课命令都在这个终端运行。
+- [ ] 在长桥凭证页确认 `Demo A/C`。按下文先查账户，再于有下午场的交易日 13:00 至 15:55 前试预览。预演到 `SUBMIT …` 时按 **Ctrl+C**。另在长桥投资组合打开同一模拟账户的订单列表，课上用它核对终端回执。[长桥凭证页](https://open.longbridge.com/dashboard/tokens) · [长桥投资组合](https://trade.longbridge.com/?tab=portfolio)
+- [ ] 把本台本末尾「课前复制｜离线演练脚本」的整块命令贴到同一终端。它会写入临时目录。依次试跑课内的 `price`、`timeout`、`close` 三条离线命令，分别对照台本中的预期。准备好第一课时末尾的 `W11-01`，以便现场受阻时继续。
+- 现场命令每次都要输入三项 Demo 凭证。先暂停投屏，运行命令并在终端隐藏提示中输入。输出返回后，把要展示的字段摘到 VS Code 临时文本页，再恢复投屏。
 
-- [ ] **把屏幕摆好。** 教师端打开台本、课程代码仓库中的 `week-11/paper_demo.py` 和仓库根目录的 VS Code 终端。另开用于投屏的空白文本页，复制本台本的 `W11-01` 和两道 `EX-02` 题面。第三节的费用流水到讲评时再展示。
-- [ ] **把环境跑好。** 在课程代码仓库根目录运行下面的命令。第一次同步留在课前完成。
+时间是最迟切换点。学生写完就验证；现场操作提前结束就查回执，不能继续就用备用记录。
+
+#### 13:30–13:42｜确认前，报价变了
+
+- 投屏 VS Code 的 `week-11/paper_demo.py`。上周策略给出买入目标，今天看这个目标怎么变成对长桥的一次调用。
+- **先找出口。** 在 `main()` 第 331–337 行停住。默认运行走 `preview()`，带 `--submit` 才走 `submit_once()`。再跳到第 259–260 行，指给大家看唯一向长桥提交买单的 `trade.submit_order(..., submitted_price=price)`。
+- **先写预测，再揭晓。** 切到 [Slides 1「确认前，报价变了」](#/terms/2026-fall/courses/ai-agents/weeks/week-11/slides/1)，留 90 秒，请每人独立写在自己的纸上或编辑器里。给定这次提交命令内的预览选了每股 5.835 港元。等人确认时卖一价从 5.835 涨到 5.840，其他检查都通过。请学生各写两项：程序会用什么价格提交？刚提交时能确定买到了吗？
+- **读核心行。** 第 224–229 行把当时的卖一价当作买入限价，写到预览里。第 240 行从这次预览取出 `price`。第 251 行重新检查卖一价和数量，`price` 沿用第 240 行取出的值。第 260 行发出的仍是本人确认过的价格。卖一是当前最低的卖出报价。即使服务端收到了买单，市场仍可能没有满足限价的对手盘。
+- **跑离线核对。** 在同一终端贴下面一行。它走真实的 `submit_once()`，用假券商记录最后收到的价格。
 
   ~~~bash
-  uv sync --project week-11 --locked
+  PYTHONPATH=week-11 uv run --offline --project week-11 --locked python "$w11_lab_dir/w11_lab.py" price
   ~~~
 
-- [ ] **试一次投屏切换与查账户。** 对着教室投屏实测「暂停投屏 → 输入三项凭证 → 切到展示页 → 恢复投屏」。在[长桥凭证页](https://open.longbridge.com/dashboard/tokens)确认 `Demo A/C`，执行下方「查账户」的命令。看到 `mode = longbridge_paper`、`symbol = 3988.HK` 和 `shares` 就能练习展示。只把这三项抄到展示页，完整余额 `cash_hkd` 留在教师端。查账户可以在开市前做。
-- [ ] **开市时试预览。** 脚本在交易日 13:00 至 15:55 前预览或提交。用同一个 Demo 账户，根据刚查到的持仓设目标，照下方「预览」跑一次。核对股数刚好一手，金额上限等于股数 × 限价。[港交所交易时段](https://www.hkex.com.hk/Services/Trading-hours-and-Severe-Weather-Arrangements/Trading-Hours/Securities-Market?sc_lang=en) · [长桥模拟盘说明](https://open.longbridge.com/docs/qa/trade#q2-what-are-the-trading-hours-for-paper-accounts)
-- [ ] **试到提交提示。** 跑 `--submit`，看到 `SUBMIT …` 就按 **Ctrl+C**，让试演停在发单前。如果提示有未完成委托或本机记录待核对，用下方「查原单」确认。有卡点就走样例。试讲查单时直接用 `W11-01` 指认尾号、状态和累计成交股数。
-- [ ] **开讲前选路线。** 行情、投屏和试演都就绪，就用现场单。走样例时，开场题照做，公布 HK\$5,835 后按「备用投屏」逐行讲。
+- 对照输出：确认时的卖一为 **5.840**，发送价格仍是 **5.835**，假券商报已成交 **0 股**。这一例检查程序会发什么。现场成交看长桥实际返回的记录。
 
-**每次运行 `paper_demo.py`** 都要重新输入 Demo App Key、App Secret、Access Token。先暂停投屏，有可展示的结果时，切到展示页再恢复。下面的命令都在同一个课程代码仓库根目录运行。
+#### 13:42–13:52｜用授课机的 Demo 账户做现场预览
 
-#### 13:30–13:40｜开场：先算，再看程序
+- 暂停投屏，在集成终端运行 `--account`。恢复投屏时展示 `mode`、`symbol` 和 `shares`，分别是模拟账户、标的和当前股数。指向第 44–57 行，说明脚本核验长桥返回的持仓渠道为模拟盘，再取这一只股票的总股数和港元现金。
 
-- **说** “上周，回测器收到买入信号，就照规则记账。今天我们给模拟券商发一笔委托。屏幕上哪一行能告诉我们，真的买到了多少股？”
-- **板书** 打算买什么？平台做了什么？账户变了什么？
-- **给题，等 90 秒。** 当前 1,000 股，目标 2 手，每手 1,000 股，限价每股 HK\$5.835。请写下还要买几股、委托金额上限是多少。
-- **亮出错值** `quantity_shares = 1000`，`max_notional_hkd = 5830`。问“这份预览你会确认吗？”随后揭晓：**还差 1,000 股，金额上限是 HK\$5,835。** 指着算式说“2 × 1,000 − 1,000 是股数，1,000 × 5.835 才是金额上限。”
-- **接下一步** “刚才我们核对了纸上的预览。现在用同样的两步，验一次程序的预览。”走样例时改说“这笔实测单也是委托 1,000 股，限价 5.835。我们直接看平台留下的记录。”
+  ~~~bash
+  uv run --project week-11 --locked python week-11/paper_demo.py --account
+  ~~~
 
-#### 13:40–13:55｜查账户、设目标、验预览
+- 在编辑器顶部设 `TARGET_LOTS`，含义是买完后计划总共持有多少手。例中中国银行港股每手 1,000 股，以预览从平台读到的每手股数为准。空仓且计划买一手填 `1`，现持有一手且计划补一手填 `2`。保存文件，保留 `LIMIT_HKD = None` 后运行预览。
 
-**查账户。** 暂停投屏运行，凭证由教师在隐藏提示中输入。
+  ~~~bash
+  uv run --project week-11 --locked python week-11/paper_demo.py
+  ~~~
 
-~~~bash
-uv run --project week-11 --locked python week-11/paper_demo.py --account
-~~~
+- 展示预览开头的当前股数、目标股数和每手股数，再看 `quantity_shares`、`limit_hkd`、`max_notional_hkd`。第 104–110 行只允许补恰好一手，已达标时跳过。第 117–124 行核对委托金额上限、同标的是否还有未完成订单，以及现金够买几股。金额上限只算股票价款。持仓、行情或其他检查出问题时，展示原因并切到 `W11-01`。
 
-- 把 `mode`、`symbol` 和 `shares` 放到展示页，恢复投屏。指着 `shares` 说“这是现在有的股数。接下来算还差多少。”
-- **设目标。** 在 `paper_demo.py` 文件顶部改 `TARGET_LOTS`。空仓填 `1`，已持有一手、准备再买一手时填 `2`。如果持有整手，就在现有手数上加一。保留 `LIMIT_HKD = None`，用预览时的卖一价作每股限价。保存文件，提交时沿用这组值。
+#### 13:52–14:10｜现场最多提交一笔
 
-**预览。** 暂停投屏、输入凭证，把预览结果切到展示页。
+- 预览通过、离 14:10 还有时间完成确认才运行下方命令。它会重新出一份预览并等本人确认。对这一次的预览核对标的、股数、每股限价和金额上限，暂停投屏，回终端输入这次给出的 `SUBMIT …`。第 244–251 行在确认后重查持仓、未完成订单、购买力和行情。若持仓已经变化，脚本会停下。
 
-~~~bash
-uv run --project week-11 --locked python week-11/paper_demo.py
-~~~
+  ~~~bash
+  uv run --project week-11 --locked python week-11/paper_demo.py --submit
+  ~~~
 
-- **指三项** `quantity_shares` 是待买股数，`limit_hkd` 是每股最高愿意付的港元价格，`max_notional_hkd` 是二者相乘。先看标的是 `3988.HK`，再留 1 分钟请学生算一次。现场价格照实读。
-- **说** “这张单写的是我愿意买多少、最高付多少。等会儿，我们看平台实际做了什么。”
-- 预览停在报错、已达目标或数量不符时，回到开场题的正确预览，接着打开 `W11-01`。
+- 从本次预览记下发单前股数。程序返回后，往同一张展示页补订单尾号、委托股数、限价和当时查到的成交股数。下一节会用这些字段分清原计划和实际结果。**14:10 还没输入确认就按 Ctrl+C**。已经确认、结果不明时，留作查原单。
 
-#### 13:55–14:10｜提交一笔，记下尾号
+#### 14:10–14:20｜把已知结果和待查项留在同一页
 
-~~~bash
-uv run --project week-11 --locked python week-11/paper_demo.py --submit
-~~~
-
-- **做** 暂停投屏、输入凭证。脚本会重新预览。把新预览的股数、限价、金额上限切到展示页，问“哪两个值可能跟刚才不同？”揭晓：限价和金额上限都可能随报价变化。
-- **确认** 以这次预览为准。标的、股数、限价和金额都核对过，再暂停投屏，回到终端输入它给出的 `SUBMIT …`。看到「平台返回订单尾号」就记下尾号；等状态 JSON 返回再读状态。
-- **说** “我们现在有个号码，可以回头查这张委托。成交多少，等看到成交股数再说。”
-- **14:10 到点** 还没确认就按 **Ctrl+C**。已确认且结果不明，只查这一笔。查单卡住就切到 `W11-01`，把现场状态记为待查。
-
-#### 14:10–14:20｜查原单，写一句结果
-
-- **需要刷新时** 在同一台电脑、同一个 Demo 账户运行。凭证仍在暂停投屏时输入。
+- 已尝试发单且需要刷新本次结果时，在同一台电脑用同一 Demo 账户运行。命令优先查询本机未核对完的记录。用尾号或本次时间与备注确认是刚才这一笔。当天未尝试发单时，直接用 `W11-01`。
 
   ~~~bash
   uv run --project week-11 --locked python week-11/paper_demo.py --status
   ~~~
 
-- 有尾号就先核对它。确认后没拿到尾号，去平台的当天委托核对本次记录。`--status` 优先查未核对完的订单，也可能返回较早的一笔。当前这笔查不到就记「待查」，保留原记录。
-- **让学生写，等 90 秒。** “订单〈尾号〉，状态〈状态〉，累计成交〈股数〉。”依次指 `order_suffix`、`status`、`reported_filled_shares` 对答案。平台报 0 股就写 0 股；只有尾号就写待查。当天未发单可直接让大家读下面的样例。
-- **收口** 现场单显示 `Filled`、成交股数对得上、账户差额也拿到了，就说“下一节，带着这个尾号去找成交明细。”其余情况说“刚才现场查到的是〈实际结果〉。接下来换到上一笔已成交的模拟单 `W11-01`，用它把委托、成交和账户对一遍。”当天未发单时，第一句换成“今天现场没有发单。”
+- 把展示页写成一句：“这笔委托要买〈股数〉，平台回了〈尾号或待查〉，此时能确认的成交是〈股数或待查〉。”有尾号时可在长桥的模拟账户订单列表找同一笔。全班看的是这一条记录，账户编号和余额留在教师端。
+- **收口**　“下面沿用这个买入计划。假设终端在等回信时只报了超时，这句话里还有几项能确认？下一节回到发单那一行查。”
 
-#### 备用投屏｜W11-01
+#### 现场备用｜同一笔已跑通的模拟单
 
-> 2026 年 12 月 3 日长桥港股 Demo 实测，订单号已脱敏。后两节依次展示成交和账户部分。
+将下面这块摘到 VS Code 展示页。订单号是课堂别名，用这份记录的历史持股和现金差做核对。
 
 ~~~text
-W11-01 ｜长桥 Demo 实测
-
-请求     3988.HK，买入 1,000 股，限价 HK$5.835／股，当日有效
-委托详情 W11-01，Filled，委托 1,000 股，累计成交 1,000 股
-成交明细 W11-01，1,000 股 × HK$5.830／股
-账户快照 持仓 0 → 1,000 股，港元现金减少 HK$5,830
+W11-01｜2026 年 12 月 3 日 14:57 · 长桥港股 Demo 实测
+请求      3988.HK，买入 1,000 股，每股限价 HK$5.835，当日有效
+委托详情  W11-01，Filled，提交 1,000 股，累计成交 1,000 股
+成交明细  W11-01，1,000 股 × HK$5.830／股
+账户记录  持仓 0 → 1,000 股，港元现金减少 HK$5,830
 ~~~
 
-- **第一节走样例时** 先只亮「请求」行，让学生复算 1,000 × 5.835。然后给出编号 `W11-01`，问“单凭这个号，能说成交了多少股吗？”最后亮「委托详情」，请学生用 `Filled` 和 1,000 股写完那句结果。
+### 50-100 | 超时以后，怎样找回原单？
 
-#### 有余量｜离线验两条计划（5–8 分钟）
+> 14:30–15:20。在同一张纸上续写一次查单记录。左边填“原单找到了吗”，右边填“这单核完了吗、原定的一手买到了吗”。学生先判，教师用两个离线实验给出反馈，写完就往下走。
 
-- 请学生先猜：目标都是 2 手，每手 1,000 股。当前已有 1,000 股和 2,000 股时，各要再买多少？在已同步的 W11 环境中运行：
+#### 14:30–14:34｜遮住订单号，留下本机记录
+
+- 从上一节的现场展示页或 W11-01 开始。遮住订单号和成交结果：“上节我们收到了这张回执。现在重放另一个结局，调用超时，屏幕上没有订单号。如果你接手这台电脑，你有什么可查？”
+- 投屏 `submit_once()` 第 252–267 行。手指从 `save_receipt` 往下移到 `submit_order`，再到写回订单号。超时发生在等待回信时，本机已经存了 `PENDING`、备注和请求编号。把这三项留在展示页，给学生看下一张题面。
+
+#### 14:34–14:48｜超时以后，能重发吗？
+
+投屏 [Slides 2「超时以后，能重发吗？」](#/terms/2026-fall/courses/ai-agents/weeks/week-11/slides/2)。两行从同一处开始：本机 `PENDING`，没有订单号。请学生推演假券商实验中的两步：先尝试再次提交，再查原单。给 3 分钟，在每行右边写“券商一共收到几次提交调用／查到订单号没有／查完后本机是什么状态”。给出三个可选状态 `PENDING`、`SUBMITTED`、`FINAL`。写得快的同学在代码里圈出阻止第二次发单的那一行。
+
+| 查询分支 | 券商查询给出的证据 |
+| --- | --- |
+| A | 原备注唯一命中一笔买单，状态 New，累计成交 0 股 |
+| B | 本次返回的列表中，没有这个备注 |
+
+- 写完就在课前准备的 VS Code 集成终端（`ai-agents` 根目录）运行：
 
   ~~~bash
-  PYTHONPATH=week-11 uv run --offline --project week-11 --locked python - <<'PYTHON'
-  from paper_demo import one_lot
-
-  assert one_lot(1000, 2, 1000) == 1000, "差一手时应补 1000 股"
-  assert one_lot(2000, 2, 1000) == 0, "达到目标时应跳过"
-  print("PLAN_CHECK=PASS")
-  PYTHON
+  PYTHONPATH=week-11 uv run --offline --project week-11 --locked python "$w11_lab_dir/w11_lab.py" timeout
   ~~~
 
-- **看到** `PLAN_CHECK=PASS` 后，指一下 `one_lot()` 的 `needed <= 0`。“目标已经达到了，这次该买 0 股。至于发出去的单买到了多少，我们要沿订单号查。”
+- 投屏最后两条结果，让每人自行订正。A：**1 次／offline-001／SUBMITTED**。B：**1 次／待查／PENDING**。回到第 235–236 行，两次重跑都先遇到了未核完的记录。再看第 151–161、168–173 行：有券商订单号就凭号查，没有就按本次备注找，唯一命中且标的、备注、数量相符才补回订单号。B 此刻不能断言原委托根本没到券商。
+- 若有人问请求编号能否用来查，指第 260 行：`client_request_id` 随发送请求交给长桥，同一编号有 10 分钟去重窗口；我们的 `find_order()` 用订单号或备注查原单。保留 A 的 `offline-001` 在屏幕上：“我们找回了它，但它现在还挂着。”[长桥提交订单接口](https://open.longbridge.com/docs/trade/order/submit)
 
-### 50-100 | 读懂委托与成交明细
+#### 14:48–15:05｜核对完了，买够了吗？
 
-> 14:30–15:20。按订单号筛成交，再核对已经成交和仍未成交的股数。
+把 A 的编号留在表头：“如果后来查这笔单，返回下面三种结果中的一种，我们能给用户什么答复？”三行是同一笔计划买入 1,000 股的**三种可能结局**。每次都从未结案的 `SUBMITTED` 开始。先投屏第 178–182、196–203 行，再切到 [Slides 3「核对完了，买够了吗？」](#/terms/2026-fall/courses/ai-agents/weeks/week-11/slides/3)。请学生用 4 分钟给每行填两格：**本机能否写 FINAL？现有证据能否确认买够一手？** 若证据冲突，圈出冲突的两个数。
 
-#### 14:30–14:52｜同一个号，找两份记录
+| 可能结局 | 平台委托状态 | 委托报累计成交 | 同一单的成交明细加总 | 查询持仓减发单前持仓 |
+| --- | --- | ---: | ---: | ---: |
+| ① | Canceled（已撤） | 0 | 0 | 0 |
+| ② | Filled（已全成） | 1,000 | 600 | +600 |
+| ③ | Filled（已全成） | 1,000 | 1,000 | +1,000 |
 
-- **说** “先看平台收到的委托，再把这个号码下的成交一笔一笔加起来。”
-- **打开** 上节留下的完整记录。用 `W11-01` 时，先读委托：“买 1,000 股，限价每股 5.835 港元，当日有效。”再读实际成交价 5.830 港元。用现场单时读它的实际数值。
-- **指两处** 委托详情的累计成交股数 `reported_filled_shares`，成交明细 `executions` 中每笔的股数。问“这两处给出的量对得上吗？”样例两处都是 1,000 股。接着指订单限价和成交价格说“这个是买入价的上限，这个是实际成交价。一张委托也可以对应好几笔成交。”
-- **有余量再切代码。** 在 VS Code 搜 `trade.submit_order(`，指返回的 `response.order_id`。再搜 `today_executions(order_id=`，指脚本按同一个完整订单号收集成交明细的位置。[委托详情](https://open.longbridge.com/docs/trade/order/order_detail) · [当日成交](https://open.longbridge.com/docs/trade/execution/today_executions)
-- **转练习** “刚才的一笔刚好全成了。现在来看一笔只成交了一部分的单。先圈出能算进来的明细。”
+- 学生落笔后，在刚才的离线终端运行：
 
-#### 14:52–15:04｜练习：一张单还差多少股？
-
-- **投屏** 下面这份题。留约 10 分钟，让学生先圈出属于这张单的两行，再填四个空。纸笔或 VS Code 均可。
-
-~~~text
-合成记录 · 14:52 查询结果
-
-委托详情 EX-02
-买入 1,000 股，限价 HK$5.835／股，累计成交 600 股，
-状态为部分成交，余量仍挂单。
-
-当日成交明细（订单号 | 时间 | 股数 | 每股成交价）
-EX-07 | 14:49 | 400 股 | HK$5.830
-EX-02 | 14:51 | 200 股 | HK$5.830
-EX-02 | 14:52 | 400 股 | HK$5.835
-
-填一行：委托 ___ 股｜已成交 ___ 股｜未成交 ___ 股｜下一步 ___
-在答案旁写下判断已成交股数的两条明细。
-~~~
-
-#### 15:04–15:20｜讲评：遮掉另一张单，再加股数
-
-- **按屏幕讲** “先找 `EX-02`，把 `EX-07` 遮掉。200 + 400 = 600，正好对上委托详情。委托 1,000 股，还剩 400 股挂着。”学生把三行都加到 1,000 股时，直接问“哪一行的编号不一样？”
-- **接一句** “还有 400 股挂着。如果再发一单，两张都成交就可能买多。下一步先查原单。”让学生把原因补在最后一个空旁边。
-- **有余量才加问。** 如果成交明细眼下只返回 200 股那一条，委托详情报 600 股，明细目前只核到 200 股。保留两个读数，先对订单号和时间，再刷新原单和成交明细。
-- **收口** “这 600 股已经在成交明细里找到了。下一节，我们看看账户里有没有多出这 600 股。”
-
-### 100-150 | 做一份账户小结
-
-> 15:30–16:20。用成交明细算金额，用快照算持仓和现金变化，有差额再找流水。
-
-#### 15:30–15:42｜同一笔成交，再看账户前后
-
-- **说** “成交记录说买到了。现在我们看账户：多了多少股，少了多少钱？”
-- **打开** 第二节用的那笔完整订单。边指记录边写三行：成交金额取自成交明细，持仓和现金变化都用快照的后值减前值。用 `W11-01` 时写 **成交 HK\$5,830，持仓 +1,000 股，现金 −HK\$5,830**。
-- **解释两个时点** “前值是按下确认之后、发单之前保存的。后值是我们查单时读到的。”投屏只展示持仓和现金差额。学生指向第一节开头的持仓时，提醒“那次查询是为了设目标，这里用发单前的那次快照。”
-- **有余量再切代码。** 搜 `observed_cash_delta_hkd`，指它用查询时的现金减去本机记录里发单前的现金。旁边两项是 `execution_value_hkd` 和 `position_delta_shares`。
-- **转练习** “刚才现金少的数刚好等于成交金额。现在接着算 `EX-02`，看看还差多少钱。”
-
-#### 15:42–15:55｜练习：写三行，多出来的差额先留着
-
-- **投屏** 题面，留约 10 分钟。每行先写数，再写依据。先只给下面这些记录，学生追问费用时说“先把能算出的三项写下来，费用我们等流水。”
-
-~~~text
-合成记录 · 沿用 EX-02
-
-同一笔买单的两笔成交
-200 股 × HK$5.830
-400 股 × HK$5.835
-
-账户快照（时间 | 该标的持仓 | 港元现金）
-14:50 发单前 | 1,000 股 | HK$10,000
-14:53 查询时 | 1,600 股 | HK$ 6,498
-
-写三行：成交金额、持仓变化、现金变化。
-每行写上依据。现金减少额和成交金额相差多少？手上的记录能解释这笔差额吗？
-~~~
-
-#### 15:55–16:08｜讲评：先算出 2 港元，再给流水
-
-- **逐行对答案。** 成交金额 **HK\$3,500**，来自 200 × 5.830 + 400 × 5.835。持仓 **+600 股**，来自 1,600 − 1,000。现金 **−HK\$3,502**，来自 6,498 − 10,000。
-- 指着两项金额说“现金多减了 2 港元。要知道为什么，我们还需要一条记录。”再亮下面的流水，留 1 分钟让学生补解释。
-
-  ~~~text
-  14:52｜EX-02 相关费用 HK$2。
-  这两次账户快照之间，只有题面中的两笔成交和这条费用。
+  ~~~bash
+  PYTHONPATH=week-11 uv run --offline --project week-11 --locked python "$w11_lab_dir/w11_lab.py" close
   ~~~
 
-- **板书** −3,500 − 2 = −3,502 港元。“现在多减的 2 港元，有流水能对上了。”
+- 对照三行输出，在题面旁填答案。**① FINAL，确定没买到。② SUBMITTED，能从明细核到 600 股；平台报 1,000 股，要刷新原单、明细和持仓再判断。③ FINAL，买够一手。** 回到第 202 行：对未结案的记录，平台已到终态、逐笔成交与累计相符、持仓差与成交相符，程序才结案。已结案记录重查会保留 FINAL。
+- 指③输出最后两个数：成交额 5,830 港元，现金差 −5,832 港元。程序仍给 FINAL。让学生对着第 185、199、202 行看：现金差是账户观察值；成交额来自股数乘成交价；结案条件只用了状态和股数。剩下的 2 港元需要费用或同期流水才能解释。同期若有同标的其他交易，也要单独查持仓变化的来源。
 
-#### 16:08–16:20｜回到开场的三个问题
+#### 15:05–15:15｜把结果说给委托你的人听
 
-- **有余量才加问。** 把快照的 1,600 改为 1,700 股。持仓现在多 700 股，成交仍是 600 股。让学生指出先查什么，再说“先查快照时间和同一标的的其他持仓变化。”
-- **最后 5 分钟** 指回开场的板书，让每人指一条记录：打算买什么，看预览。平台做了什么，按订单号看委托与成交。账户变了什么，看两次账户快照。
-- 16:20–16:30 留作缓冲。[Guide](#/terms/2026-fall/courses/ai-agents/weeks/week-11/guide) 保留参考代码与脱敏记录，供课后跟做。
+- 关掉构造情形，切回第一节的现场单。如果记录尚不全，先照实说“这笔待查”，再明确切到 W11-01 的四行实测记录。教师指一条证据说一句：“原来要买 1,000 股，每股最多付 5.835 港元。委托显示全成，明细是 1,000 股，每股实际 5.830 港元。持仓从 0 到 1,000 股，港元现金减少 5,830。”第一节要学生保留的限价和发单前持仓在这里都用上了。
+- **账户价值，最多 5 分钟。** 指着“现金减少 5,830”问一句：“这能直接写成账户少了 5,830 港元资产吗？”接着指向新增的 1,000 股，买入使账户同时发生现金和股票持仓变化。若要报告整个账户值多少钱，应读同一账户在指定查询时刻、指定展示币种的净资产 `net_assets`。投屏第 51–57 行，当前脚本只取这个标的的股数与港元现金，两次快照都没有净资产字段。到这里交付这笔单的结果，估值取数留到后续课。[账户资产接口](https://open.longbridge.com/docs/trade/asset/account)
+
+#### 15:15–15:20｜收束或提前结束
+
+若刚才卡在超时分支，优先答“查不到能否重发”；若卡在结案条件，回到①已撤、买到 0 股。两处都已讲清就结束主课。15:30–16:20 如有学生想自己跟跑，可在准备好依赖的电脑上复跑下方离线脚本，教师答疑；无需登录账户。
+
+#### 课前复制｜离线演练脚本
+
+这段命令从 `ai-agents` 仓库根目录整块复制一次。它创建一个临时脚本和测试记录，券商调用使用替身。课上保留这个集成终端，只执行各节里的那条 `uv run --offline` 命令。若换了终端，先重新复制本块。
+
+~~~bash
+w11_lab_dir=$(mktemp -d /tmp/w11-runbook.XXXXXX)
+cat > "$w11_lab_dir/w11_lab.py" <<'W11_LAB_PY'
+from datetime import datetime
+from decimal import Decimal
+from pathlib import Path
+from re import search
+import sys
+from tempfile import TemporaryDirectory
+from types import SimpleNamespace as Row
+from unittest.mock import Mock, patch
+
+import paper_demo as demo
+
+NOW = datetime(2026, 12, 7, 14, 0, tzinfo=demo.HK)
+SYMBOL, ORDER_ID = demo.SYMBOL, "offline-001"
+QTY, LIMIT, FILL_PRICE = Decimal(1000), Decimal("5.835"), Decimal("5.830")
+NEXT_ASK = Decimal("5.840")
+
+
+def account(trade, shares=0, cash=10000):
+    positions = [Row(symbol=SYMBOL, quantity=Decimal(shares))]
+    trade.stock_positions.return_value = Row(
+        channels=[Row(account_channel="lb_papertrading", positions=positions)])
+    trade.account_balance.return_value = [Row(currency="HKD", total_cash=Decimal(cash))]
+
+
+def order(remark, status="New", filled=0):
+    return Row(order_id=ORDER_ID, symbol=SYMBOL, remark=remark, quantity=QTY,
+               status=status, executed_quantity=Decimal(filled), price=LIMIT)
+
+
+def broker_and_quote():
+    trade, quote = Mock(), Mock()
+    account(trade)
+    trade.today_orders.return_value = []
+    trade.today_executions.return_value = []
+    trade.estimate_max_purchase_quantity.return_value = Row(cash_max_qty=QTY)
+    quote.static_info.return_value = [Row(symbol=SYMBOL, currency="HKD", lot_size=1000)]
+    quote.quote.return_value = [Row(timestamp=NOW, trade_status=demo.TradeStatus.Normal)]
+    quote.depth.side_effect = [Row(asks=[Row(position=1, price=price, volume=QTY)])
+                               for price in (LIMIT, NEXT_ASK)]
+    return trade, quote
+
+
+def stopped(action, expected):
+    try:
+        action()
+    except demo.DemoStop as error:
+        assert expected in str(error), error
+    else:
+        raise AssertionError(f"应当停止：{expected}")
+
+
+def price():
+    trade, quote = broker_and_quote()
+
+    def submit(*args, remark, **kwargs):
+        trade.order_detail.return_value = order(remark)
+        return Row(order_id=ORDER_ID)
+
+    trade.submit_order.side_effect = submit
+    demo.submit_once(trade, quote, 1, None)
+    report = demo.read_receipts()[0][1]["last_check"]
+    posted = trade.submit_order.call_args.kwargs["submitted_price"]
+    assert quote.depth.call_count == 2 and posted == LIMIT
+    assert report["status"] == "New" and report["reported_filled_shares"] == "0"
+    print(f"预览限价={LIMIT}，确认时卖一={NEXT_ASK}，实际提交限价={posted}")
+    print("模拟券商已接单，累计成交=0")
+
+
+def timeout(found):
+    trade, quote = broker_and_quote()
+
+    def lose_response(*args, remark, client_request_id, **kwargs):
+        _, receipt = demo.read_receipts()[0]
+        assert receipt["stage"] == "PENDING"
+        assert receipt["remark"] == remark and receipt["client_request_id"] == client_request_id
+        trade.order_detail.return_value = order(remark)
+        trade.today_orders.return_value = [order(remark if found else "另一笔请求")]
+        raise TimeoutError
+
+    trade.submit_order.side_effect = lose_response
+    def send():
+        demo.submit_once(trade, quote, 1, None)
+
+    stopped(send, "未得到可确认的结果")
+    stopped(send, "还有未核对完")
+    path, receipt = demo.read_receipts()[0]
+    assert receipt["stage"] == "PENDING" and not receipt.get("order_id")
+    if found:
+        demo.trace_order(trade, path, receipt)
+        assert receipt["stage"] == "SUBMITTED" and receipt["order_id"] == ORDER_ID
+    else:
+        stopped(lambda: demo.trace_order(trade, path, receipt), "无法用本次备注唯一确认")
+        assert receipt["stage"] == "PENDING" and not receipt.get("order_id")
+    assert trade.submit_order.call_count == 1
+    print(f"查回原单={receipt.get('order_id', '待查')}，本机状态={receipt['stage']}，提交次数=1")
+
+
+def close():
+    for status, reported, detailed, shares, cash, expected in (
+        ("Canceled", 0, 0, 0, 10000, "FINAL"),
+        ("Filled", 1000, 600, 600, 6502, "SUBMITTED"),
+        ("Filled", 1000, 1000, 1000, 4168, "FINAL"),
+    ):
+        trade = Mock()
+        account(trade, shares, cash)
+        trade.order_detail.return_value = order("demo", status, reported)
+        trade.today_executions.return_value = (
+            [Row(order_id=ORDER_ID, quantity=Decimal(detailed), price=FILL_PRICE)] if detailed else [])
+        receipt = dict(stage="SUBMITTED", order_id=ORDER_ID, remark="demo", quantity=str(QTY),
+                       created_at=NOW.isoformat(), limit_hkd=str(LIMIT), before={"shares": "0", "cash_hkd": "10000"})
+        _, result = demo.trace_order(trade, demo.STATE_DIR / "close.json", receipt)
+        assert receipt["stage"] == expected
+        print(f"{status}：累计={reported}，明细={detailed}，持仓增量={shares}，"
+              f"本机={expected}，成交额={result['execution_value_hkd']}，现金差={result['observed_cash_delta_hkd']}")
+
+
+if sys.argv[1:] not in (["price"], ["timeout"], ["close"]):
+    raise SystemExit("用法：price | timeout | close")
+
+for record_found in ([True, False] if sys.argv[1] == "timeout" else [None]):
+    with (
+        TemporaryDirectory() as journal,
+        patch.object(demo, "STATE_DIR", Path(journal)),
+        patch.object(demo, "datetime", Mock(wraps=datetime, now=Mock(return_value=NOW))),
+        patch.object(demo, "sleep"),
+        patch.object(demo, "show"),
+        patch("builtins.input", side_effect=lambda prompt: search(r"SUBMIT [0-9a-f]+", prompt).group(0)),
+    ):
+        if record_found is None:
+            {"price": price, "close": close}[sys.argv[1]]()
+        else:
+            timeout(record_found)
+W11_LAB_PY
+~~~
