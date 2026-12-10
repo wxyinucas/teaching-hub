@@ -2895,3 +2895,1125 @@ $$
 - 极坐标用小扇形，局部面积为 $\frac12r^2(\theta)d\theta$；
 - 体积继续使用同一个元素法，只是局部贡献改成“截面积乘厚度”；
 - 图形没有规定必须怎样切，真正的要求是每一小块对应清楚、不能漏算、不能重复计算。
+
+## 第五次课：从反射代换到物理总量
+
+本课先用反射代换整理定积分中的对称结构，再把元素法依次迁移到曲线弧长、变力做功、抽水和水压力。各问题的对象不同，但建模时始终要回答：积分区域是什么、局部贡献是什么、怎样把局部贡献累加起来。
+
+### 反射代换：把区间绕中点翻转
+
+设积分区间为 $[a,b]$，其中点为
+
+$$
+m=\frac{a+b}{2}.
+$$
+
+定义关于中点的反射
+
+$$
+R(x)=a+b-x.
+$$
+
+它把 $a$ 与 $b$ 互换，并满足 $R(R(x))=x$。因为
+
+$$
+\frac{x+(a+b-x)}2=m,
+$$
+
+$x$ 与 $a+b-x$ 关于直线 $x=m$ 对称。
+
+从原图像上任取一点
+
+$$
+P=(t,f(t)).
+$$
+
+左右翻转只改变横坐标，不改变高度。若镜像点的横坐标为 $x$，则
+
+$$
+x=a+b-t,
+\qquad
+t=a+b-x.
+$$
+
+所以镜像图像对应的新函数为
+
+$$
+\boxed{g(x)=f(a+b-x)}.
+$$
+
+只有当 $f(a+b-x)=f(x)$ 时，翻转后才仍是同一个函数；一般情况下，$f$ 与 $g$ 是两个不同但互为镜像的函数。
+
+在定积分
+
+$$
+\int_a^b f(a+b-x)\,dx
+$$
+
+中令 $u=a+b-x$。此时
+
+$$
+x:a\to b,
+\qquad
+u:b\to a,
+\qquad
+dx=-du.
+$$
+
+上下限反转与微分中的负号相消，因此
+
+$$
+\boxed{
+\int_a^bf(x)\,dx
+=
+\int_a^bf(a+b-x)\,dx
+}.
+$$
+
+这条恒等式不要求 $f$ 关于区间中点对称；它只说明，把一张图像关于区间中点翻转后，完整区间上的定积分不变。
+
+可使用[反射代换与镜像积分 Demo](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=reflection-substitution)观察一个点怎样翻转，以及镜像前后的积分怎样逐段对应。
+
+#### 奇偶函数是反射代换的特殊情形
+
+在对称区间 $[-c,c]$ 上，反射变成 $R(x)=-x$，所以
+
+$$
+\int_{-c}^{c}f(x)\,dx
+=
+\int_0^c[f(x)+f(-x)]\,dx.
+$$
+
+若 $f$ 为偶函数，则
+
+$$
+\boxed{
+\int_{-c}^{c}f(x)\,dx
+=
+2\int_0^cf(x)\,dx
+}.
+$$
+
+若 $f$ 为奇函数，则
+
+$$
+\boxed{
+\int_{-c}^{c}f(x)\,dx=0
+}.
+$$
+
+奇偶函数积分不是一套孤立技巧，而是区间中点为 $0$ 时反射代换的两个特殊结果。
+
+#### 常见的三角函数镜像
+
+在 $[0,\pi/2]$ 上，
+
+$$
+\sin\left(\frac\pi2-x\right)=\cos x,
+\qquad
+\cos\left(\frac\pi2-x\right)=\sin x,
+$$
+
+因此
+
+$$
+\int_0^{\pi/2}
+\Phi(\sin x,\cos x)\,dx
+=
+\int_0^{\pi/2}
+\Phi(\cos x,\sin x)\,dx.
+$$
+
+在 $[0,\pi]$ 上，
+
+$$
+\sin(\pi-x)=\sin x,
+\qquad
+\cos(\pi-x)=-\cos x.
+$$
+
+所以 $\Phi(\sin x)$ 关于 $x=\pi/2$ 对称，而 $\cos x\,\Psi(\sin x)$ 在反射后变号，从而
+
+$$
+\int_0^\pi\cos x\,\Psi(\sin x)\,dx=0.
+$$
+
+#### 反射后相加
+
+若
+
+$$
+I=\int_a^bf(x)\,dx,
+$$
+
+则反射代换同时给出
+
+$$
+I=\int_a^bf(a+b-x)\,dx.
+$$
+
+将两式相加可得
+
+$$
+\boxed{
+I
+=
+\frac12
+\int_a^b[f(x)+f(a+b-x)]\,dx
+}.
+$$
+
+若反射前后的两项之和为常数 $C$，则
+
+$$
+I=\frac{C(b-a)}2.
+$$
+
+#### 2022 年证明题 2
+
+设 $f$ 是以 $\pi$ 为周期的连续函数，证明
+
+$$
+\int_0^{2\pi}(\sin x+x)f(x)\,dx
+=
+\int_0^\pi(2x+\pi)f(x)\,dx.
+$$
+
+先按一个周期把左侧拆成两段：
+
+$$
+\begin{aligned}
+I
+&=
+\int_0^\pi(\sin x+x)f(x)\,dx\\
+&\quad+
+\int_\pi^{2\pi}(\sin x+x)f(x)\,dx.
+\end{aligned}
+$$
+
+对第二段令 $x=t+\pi$。由
+
+$$
+\sin(t+\pi)=-\sin t,
+\qquad
+f(t+\pi)=f(t),
+$$
+
+得到
+
+$$
+\int_\pi^{2\pi}(\sin x+x)f(x)\,dx
+=
+\int_0^\pi[-\sin t+t+\pi]f(t)\,dt.
+$$
+
+两段已经位于同一区间。把哑变量统一写回 $x$ 后相加：
+
+$$
+\begin{aligned}
+I
+&=
+\int_0^\pi
+[(\sin x+x)+(-\sin x+x+\pi)]f(x)\,dx\\
+&=
+\boxed{
+\int_0^\pi(2x+\pi)f(x)\,dx
+}.
+\end{aligned}
+$$
+
+这里使用的是周期平移，而不是关于中点的反射；二者共享同一种处理结构：先把对应部分变换到同一区间，再比较并合并。
+
+#### 总结练习：保留镜像不变的部分
+
+设 $f$ 在 $[0,1]$ 上连续。
+
+1. 证明
+
+   $$
+   \int_0^\pi x f(\sin x)\,dx
+   =
+   \frac\pi2
+   \int_0^\pi f(\sin x)\,dx;
+   $$
+
+2. 计算
+
+   $$
+   \int_0^\pi
+   \frac{x\sin x}{2-\sin^2x}\,dx.
+   $$
+
+第一问中，记
+
+$$
+I=\int_0^\pi x f(\sin x)\,dx.
+$$
+
+作反射代换 $x=\pi-t$。因为 $\sin(\pi-t)=\sin t$，所以
+
+$$
+I
+=
+\int_0^\pi(\pi-t)f(\sin t)\,dt.
+$$
+
+与原式相加：
+
+$$
+2I
+=
+\pi\int_0^\pi f(\sin x)\,dx,
+$$
+
+从而得到第一问结论。
+
+第二问取
+
+$$
+f(t)=\frac{t}{2-t^2}.
+$$
+
+由第一问，原积分等于
+
+$$
+\frac\pi2
+\int_0^\pi
+\frac{\sin x}{2-\sin^2x}\,dx.
+$$
+
+再令 $u=\cos x$：
+
+$$
+\begin{aligned}
+\int_0^\pi
+\frac{\sin x}{2-\sin^2x}\,dx
+&=
+\int_{-1}^{1}\frac{du}{1+u^2}\\
+&=
+\frac\pi2.
+\end{aligned}
+$$
+
+因此
+
+$$
+\boxed{
+\int_0^\pi
+\frac{x\sin x}{2-\sin^2x}\,dx
+=
+\frac{\pi^2}{4}
+}.
+$$
+
+题目给出 $f$ 在 $[0,1]$ 上连续，足以保证相关定积分存在；实际证明只需要 $f(\sin x)$ 在 $[0,\pi]$ 上可积。
+
+### 平面曲线的弧长
+
+T05 已经建立了直角坐标下的弧微分
+
+$$
+ds=\sqrt{1+[f'(x)]^2}\,dx.
+$$
+
+定积分阶段只需确定整段曲线由哪个变量描绘，再把每一小段长度沿完整参数区间累加。
+
+弧长没有正负抵消。反向重新参数化时，坐标导数同时变号，但速度大小不变。应用弧长公式时，应按递增参数区间积分，不能只交换同一个非负被积函数的上下限。
+
+#### 三种表示下的弧长公式
+
+若曲线由直角坐标方程
+
+$$
+y=f(x),
+\qquad
+a\leq x\leq b
+$$
+
+给出，则
+
+$$
+\boxed{
+L
+=
+\int_a^b\sqrt{1+[f'(x)]^2}\,dx
+}.
+$$
+
+若曲线由参数方程
+
+$$
+x=\varphi(t),
+\qquad
+y=\psi(t),
+\qquad
+\alpha\leq t\leq\beta
+$$
+
+给出，则
+
+$$
+\boxed{
+L
+=
+\int_\alpha^\beta
+\sqrt{[\varphi'(t)]^2+[\psi'(t)]^2}\,dt
+}.
+$$
+
+若曲线由极坐标方程
+
+$$
+r=r(\theta),
+\qquad
+\alpha\leq\theta\leq\beta
+$$
+
+给出，则
+
+$$
+\boxed{
+L
+=
+\int_\alpha^\beta
+\sqrt{r^2(\theta)+[r'(\theta)]^2}\,d\theta
+}.
+$$
+
+后三者的共同本质是计算平面运动的速度大小：
+
+$$
+\frac{ds}{dt}
+=
+\sqrt{
+\left(\frac{dx}{dt}\right)^2
++
+\left(\frac{dy}{dt}\right)^2
+}.
+$$
+
+#### 弧长题的识别与处理
+
+1. 识别题目使用直角坐标、参数方程还是极坐标；
+2. 写清参数变化区间，并检查该区间是否恰好描绘目标曲线一次；
+3. 写出相应的 $ds$，注意根式化简后可能出现绝对值；
+4. 若曲线具有对称性，可先计算一部分再乘相应倍数；
+5. 完成定积分并核对结果应为非负长度。
+
+#### 教材第 189 页例 9：悬链线
+
+求悬链线
+
+$$
+y=a\cosh\frac{x}{a}
+=
+\frac a2(e^{x/a}+e^{-x/a})
+$$
+
+从 $x=-b$ 到 $x=b$ 的一段弧长。
+
+记
+
+$$
+\sinh u=\frac{e^u-e^{-u}}2.
+$$
+
+由
+
+$$
+y'=\sinh\frac{x}{a},
+\qquad
+1+\sinh^2u=\cosh^2u,
+$$
+
+且 $\cosh u>0$，得到
+
+$$
+ds=\cosh\frac{x}{a}\,dx.
+$$
+
+因此
+
+$$
+\begin{aligned}
+L
+&=
+\int_{-b}^{b}\cosh\frac{x}{a}\,dx\\
+&=
+\boxed{2a\sinh\frac ba}.
+\end{aligned}
+$$
+
+#### 选做：教材第 192 页习题 5-6 第 12 题（3）——星形线
+
+求星形线
+
+$$
+x=a\cos^3t,
+\qquad
+y=a\sin^3t,
+\qquad a>0
+$$
+
+的全长。
+
+曲线关于两坐标轴对称，只计算第一象限 $0\leq t\leq\pi/2$：
+
+$$
+\frac{dx}{dt}=-3a\cos^2t\sin t,
+\qquad
+\frac{dy}{dt}=3a\sin^2t\cos t.
+$$
+
+在第一象限内 $\sin t,\cos t\geq0$，所以
+
+$$
+\begin{aligned}
+ds
+&=
+3a\sin t\cos t\,dt,\\
+L_{1/4}
+&=
+3a\int_0^{\pi/2}\sin t\cos t\,dt
+=
+\frac{3a}{2}.
+\end{aligned}
+$$
+
+故全长为
+
+$$
+\boxed{L=6a}.
+$$
+
+#### 2022 年计算题 7：心形线周长
+
+求心形线
+
+$$
+r=1-\cos\theta
+$$
+
+的周长。
+
+$0\leq\theta\leq2\pi$ 恰好描绘曲线一周，并且 $r'=\sin\theta$。因此
+
+$$
+\begin{aligned}
+L
+&=
+\int_0^{2\pi}
+\sqrt{(1-\cos\theta)^2+\sin^2\theta}\,d\theta\\
+&=
+\int_0^{2\pi}
+2\left|\sin\frac\theta2\right|d\theta.
+\end{aligned}
+$$
+
+因为 $0\leq\theta/2\leq\pi$，所以绝对值内非负：
+
+$$
+L
+=
+2\int_0^{2\pi}\sin\frac\theta2\,d\theta
+=
+\boxed{8}.
+$$
+
+#### 机动阅读：2025 年应用题 1 第（1）问
+
+求曲线
+
+$$
+y=1-\ln\cos x,
+\qquad
+0\leq x\leq\frac\pi6
+$$
+
+的弧长。
+
+因为 $y'=\tan x$，并且该区间内 $\cos x>0$，所以
+
+$$
+\sqrt{1+\tan^2x}=|\sec x|=\sec x.
+$$
+
+从而
+
+$$
+\begin{aligned}
+L
+&=
+\int_0^{\pi/6}\sec x\,dx\\
+&=
+\left.\ln(\sec x+\tan x)\right|_0^{\pi/6}\\
+&=
+\boxed{\frac12\ln3}.
+\end{aligned}
+$$
+
+### 变力沿直线做功
+
+恒力沿直线做功为 $W=Fs$。当力随位置变化时，在很短的位移 $dx$ 上，用当前位置的力近似这一小段内的力：
+
+$$
+dW=F(x)\,dx.
+$$
+
+沿完整运动区间累加得到
+
+$$
+\boxed{
+W=\int_a^bF(x)\,dx
+}.
+$$
+
+这里的 $F(x)$ 是力在运动方向上的分量。若力与运动方向相反，力所做的功为负；题目若问“克服阻力或弹力所做的功”，通常求的是外力所做的正功。
+
+#### 已知位置相关的力时怎样建模
+
+1. 选择位置变量，并统一长度单位；
+2. 写出沿运动方向的力 $F(x)$；
+3. 写出功微元 $dW=F(x)dx$；
+4. 用实际起止位置确定积分限；
+5. 核对结果的单位为焦耳。
+
+#### 教材第 193 页例 1：弹簧做功
+
+弹簧的弹性系数为
+
+$$
+k=10^5\ \mathrm{N/m}.
+$$
+
+将弹簧拉长 $0.05\ \mathrm m$，求克服弹力所做的功。
+
+缓慢拉伸时，外力大小为 $kx$，因此
+
+$$
+\begin{aligned}
+W
+&=
+\int_0^{0.05}10^5x\,dx\\
+&=
+\boxed{125\ \mathrm J}.
+\end{aligned}
+$$
+
+#### 选做：教材第 195 页习题 5-7 第 2 题
+
+弹簧自然长度为 $0.6\ \mathrm m$，$10\ \mathrm N$ 的力使它伸长到 $1\ \mathrm m$。求把弹簧从 $0.9\ \mathrm m$ 拉到 $1.1\ \mathrm m$ 所做的功。
+
+长度为 $1\ \mathrm m$ 时，形变量为 $0.4\ \mathrm m$，所以
+
+$$
+k=\frac{10}{0.4}=25\ \mathrm{N/m}.
+$$
+
+起止形变量分别为 $0.3\ \mathrm m$ 与 $0.5\ \mathrm m$，故
+
+$$
+\begin{aligned}
+W
+&=
+\int_{0.3}^{0.5}25x\,dx\\
+&=
+\boxed{2\ \mathrm J}.
+\end{aligned}
+$$
+
+#### 2021 年应用题 2
+
+拉伸某弹簧 $1\ \mathrm{cm}$ 需要 $3\ \mathrm N$ 的力，求把它拉伸 $4\ \mathrm{cm}$ 所做的功。
+
+统一换成国际单位制：
+
+$$
+k=\frac{3}{0.01}=300\ \mathrm{N/m}.
+$$
+
+因此
+
+$$
+W
+=
+\int_0^{0.04}300x\,dx
+=
+\boxed{0.24\ \mathrm J}.
+$$
+
+#### 机动阅读：点电荷的电场力做功
+
+单位正电荷从距点电荷 $r=a$ 处沿径向移动到 $r=b$ 处。若电场力大小为
+
+$$
+F(r)=\frac{kq}{r^2},
+$$
+
+则
+
+$$
+\begin{aligned}
+W
+&=
+\int_a^b\frac{kq}{r^2}\,dr\\
+&=
+kq\left(\frac1a-\frac1b\right).
+\end{aligned}
+$$
+
+这里没有新的积分方法，变化的只是物理定律给出的 $F(r)$。
+
+### 抽水做功
+
+抽水问题中，力并不是题目直接给出的函数。需要先取一层薄水层，把它的体积转化为重量，再乘这层水各自的提升距离。
+
+#### 抽水问题的算法
+
+1. 选择表示液层高度或深度的位置变量；
+2. 写薄液层的体积
+
+   $$
+   dV=A(x)dx;
+   $$
+
+3. 由密度得到薄层重量 $\rho g\,dV$；
+4. 写该液层到出口的提升距离 $D(x)$；
+5. 建立
+
+   $$
+   \boxed{
+   dW=\rho gA(x)D(x)\,dx
+   }
+   $$
+
+   并沿全部液层积分。
+
+#### 教材第 193 页例 2：圆柱形水池
+
+圆柱形水池深 $4\ \mathrm m$、底面半径 $10\ \mathrm m$，池中装满水。求把水全部抽到池口所需的功。取
+
+$$
+\rho=10^3\ \mathrm{kg/m^3},
+\qquad
+g=10\ \mathrm{N/kg}.
+$$
+
+令 $x$ 为水层到池口的深度，则
+
+$$
+dV=100\pi\,dx,
+\qquad
+\rho g\,dV=10^6\pi\,dx,
+\qquad
+D(x)=x.
+$$
+
+因此
+
+$$
+W
+=
+\int_0^4 10^6\pi x\,dx
+=
+\boxed{8\pi\times10^6\ \mathrm J}.
+$$
+
+#### 选做难题：教材第 196 页习题 5-7 第 5 题——球形水箱
+
+半径为 $3\ \mathrm m$ 的球形水箱装有半箱水，要把水抽到水箱顶部上方 $7\ \mathrm m$ 处，求所需的功。
+
+以球心为原点、竖直向上为 $y$ 轴。水位于 $-3\leq y\leq0$，高度为 $y$ 的水层满足
+
+$$
+A(y)=\pi(9-y^2),
+\qquad
+D(y)=10-y.
+$$
+
+所以
+
+$$
+\begin{aligned}
+W
+&=
+\rho g\pi
+\int_{-3}^{0}(9-y^2)(10-y)\,dy\\
+&=
+\boxed{\frac{801}{4}\pi\rho g}.
+\end{aligned}
+$$
+
+长度采用米、$\rho$ 与 $g$ 采用国际单位制时，结果单位为焦耳。
+
+#### 2023 年选择题 5
+
+容器外表面由
+
+$$
+y=x^2,
+\qquad
+0\leq x\leq1
+$$
+
+绕 $y$ 轴旋转而成，容器盛满水。将水全部抽到容器顶部，判断功的积分表达式。
+
+高度为 $y$ 时，水层半径为 $x=\sqrt y$，所以
+
+$$
+A(y)=\pi x^2=\pi y,
+\qquad
+D(y)=1-y.
+$$
+
+因此
+
+$$
+\boxed{
+W
+=
+\rho g\int_0^1\pi y(1-y)\,dy
+}.
+$$
+
+对应选项为 $\mathrm D$。
+
+### 水压力
+
+静止液体中，距液面深度为 $h$ 处的压强为
+
+$$
+p(h)=\rho gh.
+$$
+
+压强不是总压力。若深度 $h$ 处的水平窄条宽为 $w(h)$，则
+
+$$
+dA=w(h)\,dh,
+\qquad
+dF=p(h)dA.
+$$
+
+所以
+
+$$
+\boxed{
+F
+=
+\rho g\int h\,w(h)\,dh
+}.
+$$
+
+#### 水压力问题的算法
+
+1. 选择从水面向下的深度 $h$；
+2. 写出该深度处的压强 $p(h)=\rho gh$；
+3. 由闸门或容器端面的几何方程写出窄条宽度 $w(h)$；
+4. 建立 $dF=\rho gh\,w(h)dh$；
+5. 沿整个受力面累加，并核对压力单位为牛顿。
+
+#### 教材第 194—195 页例 4：半圆端面
+
+半径为 $R$ 的圆柱形水桶横放并盛有半桶水。记 $\gamma=\rho g$，求一个端面所受的水压力。
+
+从水面所在的水平直径向下取深度 $x$。窄条宽度为
+
+$$
+w(x)=2\sqrt{R^2-x^2},
+\qquad
+0\leq x\leq R.
+$$
+
+因此
+
+$$
+\begin{aligned}
+F
+&=
+2\gamma
+\int_0^R x\sqrt{R^2-x^2}\,dx\\
+&=
+\boxed{\frac{2\gamma R^3}{3}}.
+\end{aligned}
+$$
+
+#### 教材第 196 页习题 5-7 第 8 题：翻转三角形平板
+
+高为 $a$、底为 $b$ 的三角形平板竖直插入水中。按教材图意，第一次底边与水面重合、顶点向下；翻转后顶点与水面重合、底边向下。求翻转后的水压力是原来的几倍。
+
+第一次放置时，深度 $x$ 处的宽度为
+
+$$
+w_1(x)=b\left(1-\frac xa\right),
+\qquad
+0\leq x\leq a.
+$$
+
+所以
+
+$$
+F_1
+=
+\rho g
+\int_0^a
+xb\left(1-\frac xa\right)dx
+=
+\frac16\rho gba^2.
+$$
+
+翻转后，深度 $x$ 处的宽度为
+
+$$
+w_2(x)=\frac ba x,
+$$
+
+于是
+
+$$
+F_2
+=
+\rho g
+\int_0^a x\frac ba x\,dx
+=
+\frac13\rho gba^2.
+$$
+
+因此
+
+$$
+\boxed{F_2=2F_1}.
+$$
+
+平板面积没有改变；变化的是较大的面积被放在了较深处还是较浅处。
+
+#### 2022 年选择题 7
+
+宽 $a\ \mathrm m$、高 $h\ \mathrm m$ 的矩形闸门竖直放入水中，上沿与水面平齐，求一侧所受水压力的积分表达式。
+
+深度为 $x$ 处有
+
+$$
+p(x)=\rho gx,
+\qquad
+dA=a\,dx.
+$$
+
+所以
+
+$$
+\boxed{
+F
+=
+\rho g\int_0^h ax\,dx
+=
+\frac12\rho gah^2
+}.
+$$
+
+对应选项为 $\mathrm A$。
+
+#### 机动阅读：2025 年应用题 1 第（2）问
+
+游泳池宽 $4\ \mathrm m$、长 $10\ \mathrm m$、深 $2\ \mathrm m$，注满水，求四壁所受的总压力。
+
+对宽度为 $w$、高度为 $2$ 的一面竖直墙，
+
+$$
+F_w
+=
+\rho g\int_0^2wh\,dh
+=
+2w\rho g.
+$$
+
+两面长墙与两面短墙分别给出
+
+$$
+2F_{10}=40\rho g,
+\qquad
+2F_4=16\rho g.
+$$
+
+所以四壁总压力为
+
+$$
+\boxed{F_{\text{总}}=56\rho g}.
+$$
+
+若 $\rho$ 与 $g$ 采用国际单位制，结果单位为牛顿。“四壁”不包括池底。
+
+### 机动阅读：连续物体产生的引力
+
+对不能看成质点的连续物体，先写质量微元 $dm$。记 $K$ 为引力常数，$\boldsymbol e_r$ 为从固定质点指向质量元的单位向量，则质量元产生的引力为
+
+$$
+d\boldsymbol F
+=
+K\frac{m\,dm}{r^2}\boldsymbol e_r.
+$$
+
+处理这类问题时：
+
+1. 选择能遍历连续物体的变量，用密度写出 $dm$；
+2. 写质量元到固定质点的距离 $r$；
+3. 把引力分解到固定坐标方向；
+4. 先利用对称性判断哪些分量抵消，再积分保留下来的分量。
+
+#### 教材第 195 页例 5：对称细棒
+
+长度为 $l$、线密度为 $\rho$ 的均匀细棒，其中垂线上距中点 $a$ 处有质量为 $m$ 的质点。求细棒对质点的引力。
+
+把细棒放在 $y$ 轴上，质点位于 $(a,0)$。质量元为
+
+$$
+dm=\rho\,dy.
+$$
+
+上下成对质量元产生的竖直分量抵消，水平方向分量为
+
+$$
+dF_x
+=
+-K\frac{am\rho}{(a^2+y^2)^{3/2}}\,dy.
+$$
+
+因此
+
+$$
+\begin{aligned}
+F_x
+&=
+-Kma\rho
+\int_{-l/2}^{l/2}
+\frac{dy}{(a^2+y^2)^{3/2}}\\
+&=
+-\frac{Km\rho l}{a\sqrt{a^2+l^2/4}}.
+\end{aligned}
+$$
+
+负号表示引力指向细棒，引力大小为
+
+$$
+\boxed{
+F
+=
+\frac{Km\rho l}{a\sqrt{a^2+l^2/4}}
+}.
+$$
+
+#### 教材第 196 页习题 5-7 第 10 题
+
+设均匀细棒长度为 $l$、线密度为 $\rho$，质量为 $m$ 的质点位于以下位置，求细棒对质点的引力。
+
+**情形一：质点在细棒一端的垂线上，距该端 $a$。**
+
+令细棒从 $x=0$ 延伸到 $x=l$，质点位于 $(0,a)$。两个分量分别为
+
+$$
+\begin{aligned}
+F_x
+&=
+Km\rho
+\int_0^l
+\frac{x\,dx}{(x^2+a^2)^{3/2}}\\
+&=
+Km\rho
+\left(\frac1a-\frac1{\sqrt{a^2+l^2}}\right),\\
+F_y
+&=
+-Km\rho
+\int_0^l
+\frac{a\,dx}{(x^2+a^2)^{3/2}}\\
+&=
+-\frac{Km\rho l}{a\sqrt{a^2+l^2}}.
+\end{aligned}
+$$
+
+**情形二：质点位于细棒延长线上，距近端 $a$。**
+
+所有质量元的引力方向相同，所以
+
+$$
+\begin{aligned}
+F
+&=
+Km\rho\int_0^l\frac{dx}{(a+x)^2}\\
+&=
+\boxed{
+Km\rho\left(\frac1a-\frac1{a+l}\right)
+}.
+\end{aligned}
+$$
+
+方向沿细棒延长线并指向细棒。
+
+#### 教材第 196 页习题 5-7 第 11 题
+
+半径为 $R$、圆心角为 $\varphi$、线密度为常数 $\mu$ 的圆弧形细棒，圆心处有质量为 $m$ 的质点。求细棒对质点的引力。
+
+关于圆心角平分线成对选取质量元，垂直于角平分线的分量抵消。令
+
+$$
+-\frac\varphi2\leq\theta\leq\frac\varphi2.
+$$
+
+则
+
+$$
+dm=\mu R\,d\theta,
+\qquad
+dF=\frac{Km\mu}{R}\,d\theta.
+$$
+
+只累加角平分线方向的分量：
+
+$$
+\begin{aligned}
+F
+&=
+\frac{Km\mu}{R}
+\int_{-\varphi/2}^{\varphi/2}\cos\theta\,d\theta\\
+&=
+\boxed{
+\frac{2Km\mu}{R}\sin\frac\varphi2
+}.
+\end{aligned}
+$$
+
+方向沿圆心角的平分线，从质点指向圆弧中点。
+
+### 本课结论
+
+弧长、功、水压力和引力的物理意义不同，但都可以用同一个元素法骨架组织：
+
+$$
+\boxed{
+\text{确定积分区域}
+\longrightarrow
+\text{写出局部强度}
+\longrightarrow
+\text{写出局部尺度}
+\longrightarrow
+\text{积分累加}
+}.
+$$
+
+常见局部贡献可以整理为
+
+$$
+\begin{array}{c|c}
+\text{问题} & \text{局部贡献}\\
+\hline
+\text{曲线弧长} & ds\\
+\text{变力做功} & dW=F(x)\,dx\\
+\text{抽水做功} & dW=\rho gA(x)D(x)\,dx\\
+\text{水压力} & dF=p(h)\,dA\\
+\text{引力} & d\boldsymbol F=Km\,dm\,\boldsymbol e_r/r^2
+\end{array}
+$$
+
+- 弧长题先决定怎样描绘曲线，再检查参数区间、重复描线、对称性和绝对值；
+- 变力做功必须同时包含力和位移；
+- 抽水问题还要区分水层重量与提升距离；
+- 水压力必须区分压强、受力面积和总压力；
+- 引力问题先写质量微元，再利用对称性处理方向分量。

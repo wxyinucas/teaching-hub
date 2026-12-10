@@ -8,6 +8,7 @@ import AntiderivativeFamilyDemo from './AntiderivativeFamilyDemo.vue'
 import BoundedAreaSlicingDemo from './BoundedAreaSlicingDemo.vue'
 import TextbookAreaSlicingDemo from './TextbookAreaSlicingDemo.vue'
 import PolarAreaElementDemo from './PolarAreaElementDemo.vue'
+import ReflectionSubstitutionDemo from './ReflectionSubstitutionDemo.vue'
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
@@ -19,6 +20,7 @@ const scenes = [
   { id: 'area-slicing', label: '5 · 元素法与区域竖切', component: BoundedAreaSlicingDemo },
   { id: 'textbook-area-slicing', label: '6 · 同一区域的两种切法', component: TextbookAreaSlicingDemo },
   { id: 'polar-area', label: '7 · 极坐标与面积元', component: PolarAreaElementDemo },
+  { id: 'reflection-substitution', label: '8 · 反射代换与镜像积分', component: ReflectionSubstitutionDemo },
 ]
 const sceneIds = scenes.map(({ id }) => id)
 const normalizeScene = (value) => (sceneIds.includes(value) ? value : 'exhaustion')
@@ -80,7 +82,8 @@ function selectScene(value) {
 .definite-integral-demo :deep(.antiderivative-family-demo),
 .definite-integral-demo :deep(.bounded-area-slicing-demo),
 .definite-integral-demo :deep(.textbook-area-slicing-demo),
-.definite-integral-demo :deep(.polar-area-element-demo) {
+.definite-integral-demo :deep(.polar-area-element-demo),
+.definite-integral-demo :deep(.reflection-substitution-demo) {
   max-width: none;
   margin: 0;
   padding: 0;
@@ -90,10 +93,16 @@ function selectScene(value) {
 }
 .demo-scene-nav {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+@media (max-width: 900px) {
+  .demo-scene-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 680px) {
   .definite-integral-demo { padding: 22px 16px; }
   .demo-scene-nav button { padding-inline: 8px; }
+}
+@media (max-width: 460px) {
+  .demo-scene-nav { grid-template-columns: 1fr; }
 }
 </style>

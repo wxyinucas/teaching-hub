@@ -10,6 +10,7 @@ import AntiderivativeFamilyDemo from '../src/components/demos/AntiderivativeFami
 import BoundedAreaSlicingDemo from '../src/components/demos/BoundedAreaSlicingDemo.vue'
 import TextbookAreaSlicingDemo from '../src/components/demos/TextbookAreaSlicingDemo.vue'
 import PolarAreaElementDemo from '../src/components/demos/PolarAreaElementDemo.vue'
+import ReflectionSubstitutionDemo from '../src/components/demos/ReflectionSubstitutionDemo.vue'
 import {
   CIRCLE_SIDE_COUNTS,
   GOLDEN_ALPHA,
@@ -100,7 +101,7 @@ describe('definite integral approximation math', () => {
 })
 
 describe('definite integral topic demo', () => {
-  it('keeps the seven scenes behind one route-aware entry', async () => {
+  it('keeps the eight scenes behind one route-aware entry', async () => {
     const route = reactive({ query: { scene: 'local', from: 'runbook' } })
     const replace = vi.fn()
     wrapper = mount(DefiniteIntegralDemo, {
@@ -138,11 +139,43 @@ describe('definite integral topic demo', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.polar-area-element-demo').exists()).toBe(true)
 
+    await wrapper.get('[data-scene="reflection-substitution"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'reflection-substitution', from: 'runbook' } })
+    route.query = { scene: 'reflection-substitution', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.reflection-substitution-demo').exists()).toBe(true)
+
     await wrapper.get('[data-scene="exhaustion"]').trigger('click')
     expect(replace).toHaveBeenLastCalledWith({ query: { scene: undefined, from: 'runbook' } })
     route.query = { from: 'runbook' }
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.circle-exhaustion-demo').exists()).toBe(true)
+  })
+
+  it('shows the point reflection before comparing the two cumulative areas', async () => {
+    wrapper = mount(ReflectionSubstitutionDemo)
+
+    expect(wrapper.find('[data-reflection-point-view]').exists()).toBe(true)
+    await wrapper.get('[data-action="reflection-progress"]').setValue('0.35')
+    const sourcePoint = wrapper.get('[data-reflection-point="source"]')
+    const mirrorPoint = wrapper.get('[data-reflection-point="mirror"]')
+    expect(Number(sourcePoint.attributes('cy'))).toBeCloseTo(Number(mirrorPoint.attributes('cy')), 10)
+    const pointView = wrapper.get('[data-reflection-point-view]')
+    expect(Number(pointView.attributes('data-source-x'))
+      + Number(pointView.attributes('data-mirror-x'))).toBeCloseTo(Math.PI / 2, 3)
+
+    await wrapper.get('[data-reflection-view="integral"]').trigger('click')
+    await wrapper.get('[data-action="reflection-progress"]').setValue('0.35')
+    expect(number('[data-reflection-value="source-area"]'))
+      .toBeCloseTo(number('[data-reflection-value="mirror-area"]'), 10)
+
+    await wrapper.get('[data-reflection-example="generic"]').trigger('click')
+    await wrapper.get('[data-action="reflection-progress"]').setValue('0.73')
+    expect(number('[data-reflection-value="source-readout"]'))
+      .toBeCloseTo(number('[data-reflection-value="mirror-readout"]'), 10)
+    expect(wrapper.text()).toContain('不是两个函数分别轴对称')
+    expect(wrapper.html()).not.toMatch(/NaN|Infinity/)
+    expect(wrapper.findAll('.katex-error')).toHaveLength(0)
   })
 
   it('shows the polygon gap shrinking as the number of sides increases', async () => {
