@@ -1,0 +1,15 @@
+{
+  "id": "topic-00-space-and-projection",
+  "label": "T00",
+  "title": "课程预览 · 空间曲面与平面投影",
+  "summary": "旋转曲面，固定 x 或 y，在平面投影中观察截线，读出切线斜率。",
+  "order": 1,
+  "resources": {},
+  "demos": [
+    {
+      "id": "partial-derivatives",
+      "title": "曲面、截线与偏导数",
+      "summary": "在曲面上选定一点，沿两个坐标方向分别截取曲线，比较同一点处的两个偏导数。"
+    }
+  ]
+}

@@ -14,16 +14,14 @@ const route = useRoute()
 const content = ref(null)
 const theme = ref(getInitialTheme())
 let stopSystemTheme = () => {}
-const activeCourse = computed(() => (
-  route.params.termId && route.params.courseId
-    ? findCourse(route.params.termId, route.params.courseId)?.course
-    : null
-))
-const organizationNote = computed(() => (
-  activeCourse.value
-    ? `2026 秋 · ${activeCourse.value.organization === 'materials' ? '按材料学习' : activeCourse.value.organization === 'topics' ? '按专题准备' : '按周准备'}`
-    : '2026 秋 · 课程准备'
-))
+const organizationNote = computed(() => {
+  const { termId, courseId } = route.params
+  const context = termId && courseId && findCourse(termId, courseId)
+  if (!context) return '课程准备'
+  const { term, course } = context
+  const mode = course.organization === 'materials' ? '按材料学习' : course.organization === 'topics' ? '按专题准备' : '按周准备'
+  return `${term.shortTitle ?? term.title} · ${mode}`
+})
 const isSlideRoute = computed(() => ['slides', 'topic-slides'].includes(route.name)
   || (route.name === 'material-resource' && findMaterialResource(
     route.params.termId, route.params.courseId, route.params.authorId, route.params.materialId, route.params.resourceId,

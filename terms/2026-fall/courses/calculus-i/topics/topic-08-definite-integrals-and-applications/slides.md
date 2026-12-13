@@ -1195,22 +1195,29 @@ $$
 按定义分别考察 $\int_{-A}^0 x\,dx=-A^2/2$ 与 $\int_0^B x\,dx=B^2/2$，两侧都发散。
 
 ---
-# 教材第 198 页例 2
+<!-- layout: columns -->
+# 教材第 198 页例 2 · 尾部还剩多少面积？
 
 判断 $\displaystyle\int_0^{+\infty}\arctan x\,dx$ 的敛散性。
 
-当 $x\geq1$ 时，$\arctan x\geq\pi/4$。取 $b>1$，有
+<!-- column -->
+## 截取尾部的一段
+![从 R 到 b，曲线 y = arctan x 下方能放入一个高为 π/4、宽为 b − R 的矩形](assets/2026-fall/calculus-i/topic-08/improper-arctan-tail.svg)
+
+<!-- column -->
+## 收敛对尾部的要求
+
+从 $R$ 到 $+\infty$ 的部分称为**尾部**。对非负函数，若积分收敛，随着 $R$ 向右移动，尾部的总面积必趋于零。
+
+当 $x\ge R\ge 1$ 时，$\arctan x\ge \arctan 1=\pi/4$。
+因此对任意 $b>R$，
 
 $$
-\int_0^b\arctan x\,dx
-\geq
-\frac\pi4(b-1)
-\longrightarrow+\infty.
+\int_R^b \arctan x\,dx \ge \frac{\pi}{4}(b-R).
 $$
 
-$$
-\boxed{\text{原广义积分发散}.}
-$$
+<!-- footer -->
+固定任意 $R\ge 1$，让 $b\to+\infty$。矩形的高保持不变，宽无限增大，故原积分**发散**。
 
 ---
 # 教材第 198 页例 3 · 幂函数的衰减速度

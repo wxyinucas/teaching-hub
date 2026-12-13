@@ -9,6 +9,7 @@ import BoundedAreaSlicingDemo from './BoundedAreaSlicingDemo.vue'
 import TextbookAreaSlicingDemo from './TextbookAreaSlicingDemo.vue'
 import PolarAreaElementDemo from './PolarAreaElementDemo.vue'
 import ReflectionSubstitutionDemo from './ReflectionSubstitutionDemo.vue'
+import PumpingWorkDemo from './PumpingWorkDemo.vue'
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
@@ -21,6 +22,7 @@ const scenes = [
   { id: 'textbook-area-slicing', label: '6 · 同一区域的两种切法', component: TextbookAreaSlicingDemo },
   { id: 'polar-area', label: '7 · 极坐标与面积元', component: PolarAreaElementDemo },
   { id: 'reflection-substitution', label: '8 · 反射代换与镜像积分', component: ReflectionSubstitutionDemo },
+  { id: 'pumping-work', label: '9 · 抽水做功', component: PumpingWorkDemo },
 ]
 const sceneIds = scenes.map(({ id }) => id)
 const normalizeScene = (value) => (sceneIds.includes(value) ? value : 'exhaustion')
@@ -49,6 +51,9 @@ function selectScene(value) {
 <template>
   <section class="definite-integral-demo">
     <nav class="demo-scene-nav" aria-label="定积分概念演示">
+      <select aria-label="选择演示场景" :value="scene" @change="selectScene($event.target.value)">
+        <option v-for="item in scenes" :key="item.id" :value="item.id">{{ item.label }}</option>
+      </select>
       <button
         v-for="item in scenes"
         :key="item.id"
@@ -75,7 +80,6 @@ function selectScene(value) {
   border-radius: 8px;
   background: var(--surface);
 }
-.demo-scene-nav { margin-top: -6px; margin-bottom: 24px; }
 .definite-integral-demo :deep(.circle-exhaustion-demo),
 .definite-integral-demo :deep(.local-riemann-microscope-demo),
 .definite-integral-demo :deep(.riemann-approximation-demo),
@@ -93,16 +97,28 @@ function selectScene(value) {
 }
 .demo-scene-nav {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: -6px 0 20px;
 }
-@media (max-width: 900px) {
-  .demo-scene-nav { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.demo-scene-nav button { min-height: 34px; padding: 5px 8px; }
+.demo-scene-nav select {
+  display: none;
+  min-width: 0;
+  border: 1px solid var(--accent-border);
+  border-radius: 5px;
+  padding: 7px 10px;
+  background: var(--surface);
+  color: var(--accent-text);
+  font: inherit;
+  font-size: 14px;
+}
+@media (max-width: 780px), (max-height: 800px) {
+  .demo-scene-nav { grid-template-columns: minmax(0, 1fr); margin: 0 0 14px; border: 0; }
+  .demo-scene-nav button { display: none; }
+  .demo-scene-nav select { display: block; }
+  .definite-integral-demo { padding: 16px 20px; }
 }
 @media (max-width: 680px) {
-  .definite-integral-demo { padding: 22px 16px; }
-  .demo-scene-nav button { padding-inline: 8px; }
-}
-@media (max-width: 460px) {
-  .demo-scene-nav { grid-template-columns: 1fr; }
+  .definite-integral-demo { padding: 16px; }
 }
 </style>

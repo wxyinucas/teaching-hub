@@ -1,30 +1,17 @@
 <script setup>
-import { computed, ref, watch, watchEffect } from 'vue'
+import { ref, watch, watchEffect } from 'vue'
 import { RouterLink } from 'vue-router'
-import { findTopic, loadContent } from '../lib/catalog.js'
+import { loadContent } from '../lib/catalog.js'
+import { useResourceContext } from '../lib/useResourceContext.js'
 import { parseExamCollection, structureExamQuestion } from '../lib/exams.js'
 import { renderNotes } from '../lib/markdown.js'
 import NotFoundView from './NotFoundView.vue'
 
 const props = defineProps({ termId: String, courseId: String, topicId: String })
-const context = computed(() => findTopic(props.termId, props.courseId, props.topicId))
-const topic = computed(() => context.value?.topic)
-const sourcePath = computed(() => topic.value?.resources.exams)
+const { context, unit: topic, sourcePath, materialsLabel, tabs, tabLocation } = useResourceContext(props, 'exams')
 const collection = ref(null)
 const loading = ref(false)
 const error = ref('')
-
-function resourceLocation(kind, extraParams = {}) {
-  return {
-    name: `topic-${kind}`,
-    params: {
-      termId: props.termId,
-      courseId: props.courseId,
-      topicId: props.topicId,
-      ...extraParams,
-    },
-  }
-}
 
 function scrollToYear(year) {
   document.getElementById(`exam-year-${year}`)?.scrollIntoView({ block: 'start' })
@@ -97,11 +84,8 @@ watchEffect(() => {
       <RouterLink :to="{ name: 'course', params: { termId, courseId } }">{{ context.course.title }}</RouterLink><span aria-hidden="true">/</span>
       <span>{{ topic.label }}</span><span aria-hidden="true">/</span><span aria-current="page">真题</span>
     </nav>
-    <nav class="resource-tabs" aria-label="本专题材料">
-      <RouterLink v-if="topic.resources.runbook" :to="resourceLocation('runbook')">台本</RouterLink>
-      <RouterLink v-if="topic.resources.slides" :to="resourceLocation('slides', { page: 1 })">Slides</RouterLink>
-      <RouterLink v-if="topic.resources.guide" :to="resourceLocation('guide')">学生指南</RouterLink>
-      <RouterLink :to="resourceLocation('exams')">真题</RouterLink>
+    <nav class="resource-tabs" :aria-label="materialsLabel">
+      <RouterLink v-for="tab in tabs" :key="tab.id" :to="tabLocation(tab)">{{ tab.title }}</RouterLink>
     </nav>
 
     <p v-if="loading" class="reader-loading" role="status">正在打开真题…</p>

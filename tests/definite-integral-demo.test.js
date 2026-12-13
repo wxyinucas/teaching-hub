@@ -11,6 +11,7 @@ import BoundedAreaSlicingDemo from '../src/components/demos/BoundedAreaSlicingDe
 import TextbookAreaSlicingDemo from '../src/components/demos/TextbookAreaSlicingDemo.vue'
 import PolarAreaElementDemo from '../src/components/demos/PolarAreaElementDemo.vue'
 import ReflectionSubstitutionDemo from '../src/components/demos/ReflectionSubstitutionDemo.vue'
+import PumpingWorkDemo from '../src/components/demos/PumpingWorkDemo.vue'
 import {
   CIRCLE_SIDE_COUNTS,
   GOLDEN_ALPHA,
@@ -101,7 +102,7 @@ describe('definite integral approximation math', () => {
 })
 
 describe('definite integral topic demo', () => {
-  it('keeps the eight scenes behind one route-aware entry', async () => {
+  it('keeps the nine scenes behind one route-aware entry', async () => {
     const route = reactive({ query: { scene: 'local', from: 'runbook' } })
     const replace = vi.fn()
     wrapper = mount(DefiniteIntegralDemo, {
@@ -145,11 +146,43 @@ describe('definite integral topic demo', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.reflection-substitution-demo').exists()).toBe(true)
 
+    await wrapper.get('[data-scene="pumping-work"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'pumping-work', from: 'runbook' } })
+    route.query = { scene: 'pumping-work', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.findComponent(PumpingWorkDemo).exists()).toBe(true)
+
     await wrapper.get('[data-scene="exhaustion"]').trigger('click')
     expect(replace).toHaveBeenLastCalledWith({ query: { scene: undefined, from: 'runbook' } })
     route.query = { from: 'runbook' }
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.circle-exhaustion-demo').exists()).toBe(true)
+  })
+
+  it('links the top water layer to the work per unit drop as the tank drains', async () => {
+    wrapper = mount(PumpingWorkDemo)
+    const depth = wrapper.get('input[type="range"][data-action="pump-depth"]')
+    expect(depth.attributes()).toMatchObject({ min: '0', max: '1', step: '0.01' })
+
+    const points = []
+    for (const h of [0, 0.2, 0.5, 0.8, 1]) {
+      await depth.setValue(String(h))
+      expect(number('[data-pump-value="height"]')).toBeCloseTo(1 - h, 3)
+      expect(number('[data-pump-value="intensity"]')).toBeCloseTo(h * (1 - h), 3)
+      expect(wrapper.find('[data-pump-mark="layer"]').exists()).toBe(h < 1)
+      const point = wrapper.get('[data-pump-mark="point"]')
+      points.push({ x: Number(point.attributes('cx')), y: Number(point.attributes('cy')) })
+      expect(wrapper.html()).not.toMatch(/NaN|Infinity/)
+      expect(wrapper.findAll('.katex-error')).toHaveLength(0)
+    }
+
+    const [full, early, peak, late, empty] = points
+    expect(full.y).toBeCloseTo(empty.y, 3)
+    expect(early.y).toBeCloseTo(late.y, 3)
+    expect(early.y).toBeLessThan(full.y)
+    expect(peak.y).toBeLessThan(early.y)
+    expect(early.x).toBeLessThan(peak.x)
+    expect(peak.x).toBeLessThan(late.x)
   })
 
   it('shows the point reflection before comparing the two cumulative areas', async () => {

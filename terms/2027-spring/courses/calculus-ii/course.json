@@ -1,0 +1,9 @@
+{
+  "id": "calculus-ii",
+  "title": "高等数学（下）",
+  "description": "从一元函数走向多元函数，在空间图形与平面投影之间理解变化率。",
+  "order": 1,
+  "organization": "topics",
+  "courseLayout": "surface-study",
+  "runbookLayout": "calculus-topic"
+}

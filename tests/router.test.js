@@ -73,6 +73,29 @@ afterEach(() => {
 })
 
 describe('teaching hub navigation', () => {
+  it('links the spring calculus demo and follows the selected course term in the header', async () => {
+    const spring = '/terms/2027-spring/courses/calculus-ii'
+    await openPage('/')
+    expect(wrapper.get('.site-note').text()).toBe('课程准备')
+    const courseLink = wrapper.get(`.course-card[href="${spring}"]`)
+    expect(courseLink.text()).toContain('高等数学（下）')
+    await courseLink.trigger('click')
+    await settle()
+    expect(wrapper.get('.site-note').text()).toBe('2027 春 · 按专题准备')
+    expect(wrapper.get('.resource-demo').attributes('href'))
+      .toBe(`${spring}/topics/topic-00-space-and-projection/demos/partial-derivatives`)
+    await wrapper.get('.resource-demo').trigger('click')
+    await settle()
+    expect(wrapper.get('.partial-demo h1').text()).toBe('曲面、截线与偏导数')
+    expect(wrapper.get('.partial-demo .graph').attributes('aria-label')).toContain('切线斜率为 1')
+    await wrapper.findAll('.partial-demo .directions button')[1].trigger('click')
+    expect(wrapper.get('.partial-demo .graph').attributes('aria-label')).toContain('切线斜率为 -1')
+
+    await router.push('/terms/2026-fall/courses/calculus-i')
+    await settle()
+    expect(wrapper.get('.site-note').text()).toBe('2026 秋 · 按专题准备')
+  })
+
   it('opens material resources with their own names and keeps slides inside their declared identity', async () => {
     expect(materialBundle).toBeDefined()
     const item = materialBundle

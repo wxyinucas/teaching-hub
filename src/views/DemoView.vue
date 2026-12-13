@@ -1,5 +1,5 @@
 <script setup>
-import { computed, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
+import { computed, defineAsyncComponent, onBeforeUnmount, onMounted, ref, watchEffect } from 'vue'
 import { RouterLink } from 'vue-router'
 import { findTopic, findWeek } from '../lib/catalog.js'
 import DerivativesDemo from '../components/demos/DerivativesDemo.vue'
@@ -25,6 +25,7 @@ const demoComponents = {
   'mean-value': MvtTaylorDemo,
   'derivative-applications': DerivativeApplicationsDemo,
   'definite-integral': DefiniteIntegralDemo,
+  'partial-derivatives': defineAsyncComponent(() => import('../components/demos/PartialDerivativesDemo.vue')),
   'sequence-limit': SequenceLimitDemo,
   'rolle-lagrange': RolleLagrangeDemo,
 }

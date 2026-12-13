@@ -24,9 +24,16 @@ export function useResourceContext(props, kind) {
   const materialsLabel = computed(() => isMaterial.value ? '本材料内容' : isTopic.value ? '本专题材料' : '本周材料')
   const tabs = computed(() => {
     if (isMaterial.value) return unit.value?.resources.filter((item) => hasContent(item.path)) ?? []
-    return ['runbook', 'slides', 'guide', ...(isTopic.value ? ['exams'] : ['template'])]
+    const resources = ['runbook', 'slides', 'guide', ...(isTopic.value ? ['exams'] : ['template'])]
       .filter((id) => unit.value?.resources[id])
       .map((id) => ({ id, renderer: id === 'template' ? 'guide' : id, title: legacyTitles[id] }))
+    const demos = isTopic.value ? unit.value?.demos ?? [] : []
+    return resources.concat(demos.map((demo) => ({
+      id: `demo-${demo.id}`,
+      renderer: 'demo',
+      demoId: demo.id,
+      title: demos.length === 1 ? 'Demo' : `Demo · ${demo.title}`,
+    })))
   })
 
   function resourceLocation(id, extraParams = {}) {
@@ -49,6 +56,7 @@ export function useResourceContext(props, kind) {
   }
 
   function tabLocation(tab, page = 1) {
+    if (tab.demoId) return resourceLocation('demo', { demoId: tab.demoId })
     return resourceLocation(tab.id, tab.renderer === 'slides' ? { page } : {})
   }
 
