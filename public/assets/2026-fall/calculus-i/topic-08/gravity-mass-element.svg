@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="760" height="550" viewBox="0 0 760 550" role="img" aria-labelledby="title desc">
-  <title id="title">中垂线上的质点受到的引力</title>
-  <desc id="desc">细棒在纵轴上，质点 M 在原点右侧。上、下两个对称质量元把质点分别拉向左上、左下。两个力的竖直分量相消，合力水平向左。</desc>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1140 450" role="img" aria-labelledby="title desc">
+  <title id="title">水平细棒对中垂线上质点的引力</title>
+  <desc id="desc">细棒以原点 O 为中点，位于 x 轴上。质点 M 位于 y 轴正半轴，坐标为 (0,a)。位于 (−x,0) 和 (x,0) 的两个对称质量元距离 M 都为 r，水平分量抵消，合力竖直向下。</desc>
   <defs>
     <marker id="axis" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
       <path d="M0 0 10 5 0 10Z" fill="#64748b"/>
@@ -12,47 +12,44 @@
       <path d="M0 0 10 5 0 10Z" fill="#4c1d95"/>
     </marker>
     <style>
-      text { font: 600 29px "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #4c1d95; }
-      .math { font: italic 34px Georgia, "Times New Roman", serif; }
-      .axis { fill: #475569; }
+      text { font: 600 28px "PingFang SC", "Microsoft YaHei", sans-serif; fill: #4c1d95; text-anchor: middle }
+      .math { font: italic 34px Georgia, "Times New Roman", serif }
+      .axis { fill: #475569 }
     </style>
   </defs>
-  <rect width="760" height="550" rx="26" fill="#fbfaff"/>
-
-  <!-- The rod is centered on the origin. The two elements have ordinates ±y. -->
   <g fill="none" stroke="#64748b" stroke-width="3" marker-end="url(#axis)">
-    <path d="M162 520V25"/>
-    <path d="M46 275H715"/>
+    <path d="M565 400V17"/>
+    <path d="M42 360H1080"/>
   </g>
-  <text class="math axis" x="181" y="42">y</text>
-  <text class="math axis" x="725" y="285">x</text>
-  <path d="M162 107 602 275 162 443" fill="none" stroke="#998bb3" stroke-width="3" stroke-dasharray="9 8"/>
-  <rect x="150" y="61" width="24" height="428" rx="9" fill="#ddd6fe" stroke="#8b5cf6" stroke-width="3"/>
-  <g fill="#7c3aed" stroke="#5b21b6" stroke-width="2">
-    <rect x="143" y="94" width="38" height="26" rx="4"/>
-    <rect x="143" y="430" width="38" height="26" rx="4"/>
-  </g>
-  <circle cx="162" cy="275" r="6" fill="#4c1d95"/>
-  <g class="math" text-anchor="end">
-    <text class="math" x="123" y="118">(0, y)</text>
-    <text class="math" x="123" y="454">(0, −y)</text>
-    <text class="math axis" x="132" y="263">O</text>
-  </g>
-  <text class="math" x="299" y="143">r</text>
-  <text class="math" x="299" y="424">r</text>
+  <text class="math axis" x="533" y="34">y</text>
+  <text class="math axis" x="1103" y="370">x</text>
 
-  <!-- Vectors are drawn to scale. Their horizontal sum is twice either projection. -->
+  <!-- From M to each element: (±325,275). Each force vector is drawn at 2/5 of this displacement. -->
+  <path d="M240 360 565 85 890 360" fill="none" stroke="#998bb3" stroke-width="3" stroke-dasharray="9 8"/>
+  <rect x="130" y="348" width="870" height="24" rx="8" fill="#ddd6fe" stroke="#8b5cf6" stroke-width="3"/>
+  <g fill="#7c3aed" stroke="#5b21b6" stroke-width="2">
+    <rect x="224" y="341" width="32" height="38" rx="3"/>
+    <rect x="874" y="341" width="32" height="38" rx="3"/>
+  </g>
+  <circle cx="565" cy="360" r="6" fill="#4c1d95"/>
+  <text class="math axis" x="537" y="411">O</text>
+  <text class="math" x="240" y="421">(−x, 0)</text>
+  <text class="math" x="890" y="421">Q (x, 0)</text>
+  <text class="math" x="320" y="252">r</text>
+  <text class="math" x="810" y="252">r</text>
+
+  <!-- Opposite horizontal components, equal vertical components. -->
+  <path d="M435 195 565 305 695 195" fill="none" stroke="#ab94db" stroke-width="2.5" stroke-dasharray="7 6"/>
   <g fill="none" stroke="#64748b" stroke-width="3.5" marker-end="url(#axis)">
-    <path d="M437 275V219"/>
-    <path d="M437 275V331"/>
+    <path d="M565 195H466"/>
+    <path d="M565 195H664"/>
   </g>
   <g fill="none" stroke="#7c3aed" stroke-width="6" marker-end="url(#force)">
-    <path d="M602 275 437 212"/>
-    <path d="M602 275 437 338"/>
+    <path d="M565 85 435 195"/>
+    <path d="M565 85 695 195"/>
   </g>
-  <path d="M602 275H272" stroke="#4c1d95" stroke-width="8" marker-end="url(#sum)"/>
-  <text x="296" y="253">合力</text>
-  <circle cx="602" cy="275" r="17" fill="#4c1d95" stroke="#ede9fe" stroke-width="5"/>
-  <text class="math" x="637" y="238" text-anchor="middle">M (a, 0)</text>
-  <text class="math" x="610" y="330" text-anchor="middle">m</text>
+  <path d="M565 85V305" stroke="#4c1d95" stroke-width="8" marker-end="url(#sum)"/>
+  <text x="636" y="302">合力</text>
+  <circle cx="565" cy="85" r="16" fill="#4c1d95" stroke="#ede9fe" stroke-width="5"/>
+  <text class="math" x="670" y="69">M (0, a)</text>
 </svg>
