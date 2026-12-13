@@ -5,16 +5,16 @@
 - **备课先读** [本课程的授课设计契约](./course-design/teaching-contract.md)。
 - `course-design/`：课程定位、16 周蓝图、学生证据契约与平台决策。
 - [`template.md`](./template.md)：按 topic 整理 Agent 实验、问题与协作记录的交流模板；需要通过文件沟通时使用，不是周报告，也不要求上传。网站入口放在 W1 卡片，读取课程根目录的同一文件，全学期通用。
-- [课程代码仓库](https://github.com/wxyinucas/ai-agents)：唯一的当前代码入口。`week-02/`～`week-09/` 分别保存独立周任务、环境、测试与参考；`project/` 留给后续持续演化的项目，内部结构随任务确定。根目录只作导航。
+- [课程代码仓库](https://github.com/wxyinucas/ai-agents) 按 `week-XX/` 保存当周实验与 Notebook。`project/` 保存跨周复用的回测器等公共代码，`data/` 保存课程共用的固定输入。
 - 新克隆示例使用 `~/course/ai-agents`；已有 `~/course/w02-workbench` 可以继续使用，只替换材料中的仓库路径前缀。W2 的运行文件现位于 `week-02/`；已有签名和提交的迁移步骤见代码仓库 README。
 - 旧 `ai-agents-project` 退出当前教学流程；可复用的历史材料整理在代码仓库 `legacy/market-lab/`，不作为当周任务或新项目基线。
 - `weeks/`：按周冻结 `week.json`、`draft.md`、`runbook.md`、`slides.md` 与 `guide.md`；不再建立职责含混的 `resources/`。
 
-当前以[16 周课程蓝图](./course-design/16-week-blueprint.md)为准：W1～W3 建立工作台与 Agent；W4～W8 通过编程实验与综合项目建立基础；W9 完成 Longbridge 接入、行情批次、校验与描述性分析；W10～W15 依次占位目标持仓、历史回放、模拟执行、核对维护、单因素修改与再次运行，W16 核验个人证据。约 30 名学生，其中不少是数学专业研究生；课程仍按无编程基础、无助教设计。Longbridge 交易接口与授权路线须在对应周次前实测。旧版[蓝图](./course-design/16-week-blueprint-v1.md)仅供追溯。
+当前以[16 周课程蓝图](./course-design/16-week-blueprint.md)为准。W1～W3 建立工作台与 Agent，W4～W8 学习编程与综合开发，W9～W12 从行情走到回测与模拟委托，W13～W16 完成策略实验与交易汇报。约 30 名学生，其中不少是数学专业研究生，按无编程基础、无助教设计。
 
 编程阶段的概念、语言边界和探索任务契约见[W4～W10 专项设计](./course-design/w4-w9-progressive-programming-system.md)。学生需要掌握 Python、了解 R 与 Bash；Rust 和 C 只在特定场景由教师展示，不要求学生安装工具链或本地编译执行。跨语言对照围绕同一概念，比较形式、实际行为、共同结构与设计取舍。教师提供简单可恢复的环境、少量 Agent Prompt 和明确验收条件，学生与 Agent 先写能拒绝错误的测试，再实现或操作、核验证据并解释结果。测试从 W4 贯穿，不再以逐周给同一行情程序增加功能作为固定课表；练习是否接续及持续系统何时启用，由各周任务明确。
 
-`course.json.weekMap` 展示完整 16 周课程地图；地图条目不承担开放状态，也不登记资源。W1～W9 已有台本、Slides 与 Guide；W9 配套合成数据、公开测试与教师参考实现位于课程练习仓库 `week-09/`。W10～W15 只占位主题和产物，后续先敲定台本，再制作所需派生材料；不预先生成空目录。
+`course.json.weekMap` 展示 16 周课程地图。W13～W15 暂记大纲，W16 先提供[期末作业与评分说明](./weeks/week-16/guide.md)。代码仓库的 `week-16/final-report.ipynb` 可从 W13 开始填写。
 
 学生证据随任务阶段递进：W1 是环境状态与命令输出；项目出现后加入可复现命令、测试、diff 与 Git 记录；后续再接入数据契约、平台对账、版本冻结与个人责任核验。每一层只在课程真正需要它时引入。
 
