@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 510" role="img" aria-labelledby="title desc">
+  <title id="title">水池长边池壁的水压力</title>
+  <desc id="desc">正面看池壁，同一深度处取一条水平窄带。侧面看，水压垂直作用在墙上，越深压强越大。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse">
+      <path d="M0 0 7 3.5 0 7Z" fill="#6d28d9"/>
+    </marker>
+    <style>
+      text { font: 500 28px "PingFang SC","Microsoft YaHei",sans-serif; fill:#334155; text-anchor:middle }
+      .math { font: italic 36px "Times New Roman",serif; fill:#5b21b6 }
+      .edge { stroke:#334155; stroke-width:4; fill:none; stroke-linejoin:round }
+      .accent { stroke:#6d28d9; stroke-width:4; fill:none }
+      .dim { stroke:#6d28d9; stroke-width:3; fill:none; marker-start:url(#arrow); marker-end:url(#arrow) }
+      .guide { stroke:#9079bb; stroke-width:2; stroke-dasharray:7 6; fill:none }
+    </style>
+  </defs>
+  <text x="370" y="40">正面看池壁</text>
+  <text x="955" y="40">侧面看受力方向</text>
+  <rect x="112" y="100" width="516" height="320" fill="#f4f0ff"/>
+  <path class="edge" d="M112 100V420H628V100"/>
+  <path class="accent" d="M112 100H628"/>
+  <text x="162" y="87">水面</text>
+  <path class="dim" d="M71 102V298"/>
+  <text class="math" x="40" y="212">h</text>
+  <path class="guide" d="M64 100H112M64 300H112"/>
+  <rect x="114" y="288" width="512" height="24" fill="#8b5cf6"/>
+  <path class="accent" stroke-width="2" d="M648 288H670M659 288V312M648 312H670"/>
+  <text class="math" x="711" y="312">dh</text>
+  <path class="dim" d="M115 454H625"/>
+  <text class="math" x="370" y="495">L</text>
+  <rect x="810" y="100" width="278" height="320" fill="#f4f0ff"/>
+  <path class="accent" d="M810 100H1088"/>
+  <path class="edge" d="M810 420H1088V85"/>
+  <path class="guide" d="M761 300H1086"/>
+  <path class="accent" marker-end="url(#arrow)" d="M1041 150H1084"/>
+  <path class="accent" marker-end="url(#arrow)" d="M979 225H1084"/>
+  <path class="accent" marker-end="url(#arrow)" d="M918 300H1084"/>
+  <path class="accent" marker-end="url(#arrow)" d="M856 375H1084"/>
+  <text x="1141" y="241">池壁</text>
+  <text x="953" y="473">越深，压强越大</text>
+</svg>

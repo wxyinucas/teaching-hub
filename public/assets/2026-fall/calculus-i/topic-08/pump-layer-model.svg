@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 580" role="img" aria-labelledby="title desc">
+  <title id="title">满水泳池中一层水的提升距离</title>
+  <desc id="desc">泳池长 L、宽 B、深 H，水面与池口平齐。在水面下深度 h 处取厚度 dh 的水平薄水层，向上提升 h 即达池口。深紫色窄带为薄水层与长边池壁接触的部分。</desc>
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f5f3ff"/>
+      <stop offset="1" stop-color="#ddd6fe"/>
+    </linearGradient>
+    <marker id="lift" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#6d28d9"/>
+    </marker>
+    <marker id="down" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#475569"/>
+    </marker>
+  </defs>
+
+  <g stroke-linejoin="round" stroke-linecap="round">
+    <path d="M150 170H620V480H150Z" fill="url(#water)"/>
+    <path d="M620 170 750 64V374L620 480Z" fill="#e2dafe"/>
+    <path d="M150 480 280 374H750M280 64V374" stroke="#a298c7" stroke-width="3" stroke-dasharray="8 10" fill="none"/>
+    <path d="M150 170 280 64H750L620 170Z" fill="#ddd6fe" stroke="#6d28d9" stroke-width="4"/>
+    <path d="M150 364 280 258H750L620 364Z" fill="#bda4fc" stroke="#7c3aed" stroke-width="3"/>
+    <path d="M620 364 750 258V282L620 388Z" fill="#9061e8"/>
+    <path d="M150 364H620V388H150Z" fill="#6d28d9"/>
+    <path d="M150 170V480H620V170M620 480 750 374V64" fill="none" stroke="#433771" stroke-width="5"/>
+
+    <!-- The lower edge of the highlighted strip marks h + dh. -->
+    <path d="M82 170H143M82 364H143M82 388H143M756 64H822M756 374H822"
+      fill="none" stroke="#94a3b8" stroke-width="3" stroke-dasharray="6 6"/>
+    <path d="M85 170V359" stroke="#475569" stroke-width="4" marker-end="url(#down)"/>
+    <path d="M76 364H96M86 364V388M76 388H96M798 64V374M785 64H811M785 374H811"
+      stroke="#475569" stroke-width="3.5" fill="none"/>
+    <path d="M552 360V175" stroke="#6d28d9" stroke-width="6" marker-end="url(#lift)"/>
+    <path d="M150 516H620M150 506V526M620 506V526M127 148 257 42M119 139 135 157M249 33 265 51"
+      fill="none" stroke="#64748b" stroke-width="3.5"/>
+  </g>
+
+  <g font-family="PingFang SC, Microsoft YaHei, sans-serif" font-size="33" font-weight="600" fill="#4c1d95" text-anchor="middle">
+    <text x="450" y="128">水面与池口平齐</text>
+    <text x="368" y="335">水平薄水层</text>
+    <text x="483" y="246" fill="#6d28d9">提升 <tspan font-family="Georgia, serif" font-style="italic" font-size="40">h</tspan></text>
+  </g>
+  <g font-family="Georgia, Times New Roman, serif" font-style="italic" font-size="42" text-anchor="middle" fill="#334155">
+    <text x="385" y="561">L</text>
+    <text x="157" y="82">B</text>
+    <text x="844" y="234">H</text>
+    <text x="49" y="279">h</text>
+    <text x="40" y="391" font-size="39">dh</text>
+  </g>
+</svg>

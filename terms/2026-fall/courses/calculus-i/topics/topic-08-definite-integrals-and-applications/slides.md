@@ -770,3 +770,548 @@ $$
 $$
 \text{能否利用原函数，避免每次都从积分和重新计算？}
 $$
+
+---
+<!-- lesson: 第六次课 -->
+<!-- layout: cover -->
+# 从一池水到无限长的细棒
+> 第六次课
+
+高等数学（上） · T08
+
+---
+<!-- layout: agenda -->
+# 本次课的内容
+
+1. 同一池水，抽水做功与池壁受力
+2. 同一根细棒，距离与方向怎样影响引力
+3. 无穷区间上的广义积分
+
+---
+<!-- section: 抽水做功 -->
+
+---
+# 把整池水抽到池口，要做多少功
+
+![长方体游泳池中的水平水层，水面向下量深度，水层向上提升至池口](assets/2026-fall/calculus-i/topic-08/pump-layer-model.svg)
+
+<!-- footer -->
+游泳池装满水，忽略损耗。水面下深度为 $h$ 的一薄层要提升 $h$。
+
+---
+<!-- layout: columns -->
+# 从一层水到整池水
+
+在深度 $h$ 处，横取厚度为 $dh$ 的水层。
+
+<!-- column -->
+## 体积
+**底面积 × 厚度**
+
+$$
+dV=LB\,dh
+$$
+
+<!-- column -->
+## 重量
+**单位体积重量 × 体积**
+
+$$
+dG=\rho g\,dV
+$$
+
+<!-- column -->
+## 功
+**重量 × 提升距离**
+
+$$
+dW=h\,dG
+$$
+
+<!-- footer -->
+$\displaystyle W=\rho gLB\int_0^Hh\,dh=\rho gLBH\cdot\frac H2$
+
+---
+# 教材第 193 页例 2
+
+深 $4\,\mathrm m$、底面半径 $10\,\mathrm m$ 的圆柱形水池装满水。求把水全部抽到池口所需的功。
+
+从池口向下量深度 $x$，每层水的截面积都相同。
+
+$$
+A(x)=100\pi,\qquad D(x)=x,\qquad 0\le x\le4
+$$
+
+$$
+W=\rho g\int_0^4 100\pi x\,dx
+$$
+
+<!-- footer -->
+$\rho=10^3\,\mathrm{kg/m^3}\qquad g=10\,\mathrm{N/kg}$
+
+---
+# 换一个容器，截面积和提升距离怎样变
+
+![满水圆柱、满水旋转抛物面容器、半箱水的球形水箱，比较水层与出口位置](assets/2026-fall/calculus-i/topic-08/pump-comparison.svg)
+
+<!-- footer -->
+从下往上量高度 $y$，水层的功为 $dW=\rho g\,A(y)D(y)\,dy$。
+
+---
+# 2023 年选择题 5
+
+将 $y=x^2$（$0\le x\le1$）绕 $y$ 轴旋转。所得容器盛满水，求把水抽到顶部所需的功。
+
+$$
+x=\sqrt y\quad\Longrightarrow\quad A(y)=\pi x^2=\pi y
+$$
+
+$$
+D(y)=1-y,\qquad 0\le y\le1
+$$
+
+$$
+W=\rho g\int_0^1\pi y(1-y)\,dy
+$$
+
+<!-- footer -->
+从池底向上量 $y$，提升距离随高度增加而减小。
+
+---
+# 机动 · 教材第 196 页习题 5-7 第 5 题
+
+半径为 $3\,\mathrm m$ 的球形水箱装有半箱水。把水抽到水箱顶部上方 $7\,\mathrm m$ 处，求所需的功。
+
+以球心为原点，竖直向上量高度 $y$，出口高度为 $3+7=10$。
+
+$$
+-3\le y\le0,\qquad A(y)=\pi(9-y^2),\qquad D(y)=10-y
+$$
+
+$$
+W=\rho g\pi\int_{-3}^0(9-y^2)(10-y)\,dy
+$$
+
+---
+<!-- section: 水压力 -->
+
+---
+# 水留在池中，长边池壁受到多大的力
+
+![池壁正面显示深度和水平窄带，侧面显示水对池壁的压力垂直于池壁](assets/2026-fall/calculus-i/topic-08/hydrostatic-strip-model.svg)
+
+<!-- footer -->
+在深度 $h$ 处，压强 $p(h)=\rho gh$，窄带面积 $dA=L\,dh$。
+
+---
+<!-- layout: columns -->
+# 同一深度，两种作用
+
+<!-- column -->
+## 水平水层
+**抽水做功**
+
+$$
+dG=\rho g LB\,dh
+$$
+
+$$
+dW=h\,dG
+$$
+
+$h$ 是到池口的提升距离。
+
+<!-- column -->
+## 竖直池壁上的水平窄带
+**水对池壁的压力**
+
+$$
+dA=L\,dh
+$$
+
+$$
+dF=\rho gh\,dA
+$$
+
+$h$ 是决定压强的水深。
+
+<!-- footer -->
+同样一池水，若把出水口抬高 $2\,\mathrm m$，抽水的功和抽水前的池壁压力，哪一个会变？
+
+---
+# 竖直平板上的水压力
+
+从水面向下量深度 $h$。平板浸水部分的上、下沿分别在 $h_1$ 和 $h_2$ 处。
+
+$$
+dF=\underbrace{\rho gh}_{\text{压强}}
+\cdot\underbrace{w(h)\,dh}_{\text{窄带面积}}
+$$
+
+$$
+F=\rho g\int_{h_1}^{h_2}h\,w(h)\,dh
+$$
+
+<!-- footer -->
+同一块平板上，水的压力都垂直于板面，方向相同。
+
+---
+# 2022 年选择题 7
+
+宽 $a\,\mathrm m$、高 $h\,\mathrm m$ 的矩形闸门竖直放入水中，上沿与水面平齐。求一侧所受水压力。
+
+用 $x$ 表示深度。每条窄带的宽度都是 $a$。
+
+$$
+dF=\rho gx\cdot a\,dx,\qquad F=\rho g\int_0^h ax\,dx
+$$
+
+<!-- footer -->
+若把闸门整体下移 $2\,\mathrm m$，积分的上下限怎样变？
+
+---
+# 教材第 194—195 页例 4
+
+半径为 $R$ 的圆柱形水桶横放并盛有半桶水。求一个端面所受的水压力。
+
+水面经过圆心。向下量深度 $x$，水平弦长为 $w(x)$。
+
+$$
+\left(\frac{w(x)}2\right)^2+x^2=R^2
+\quad\Longrightarrow\quad w(x)=2\sqrt{R^2-x^2}
+$$
+
+$$
+F=2\rho g\int_0^R x\sqrt{R^2-x^2}\,dx
+$$
+
+---
+# 同一块三角形平板，哪种摆法受力更大
+
+![底边与顶点分别贴水面，同一深度处右图窄带更宽](assets/2026-fall/calculus-i/topic-08/triangle-pressure-flip.svg)
+
+<!-- footer -->
+两次都让平板最上端贴着水面。比较深度 $x=3a/4$ 处的条宽。
+
+---
+# 教材第 196 页习题 5-7 第 8 题
+高 $a$、底 $b$ 的三角板竖直放置。先让底边贴水面，再翻转成顶点贴水面，水压力变为原来的几倍？
+
+$$
+w_1(x)=b\left(1-\frac xa\right),
+\qquad
+w_2(x)=\frac ba x.
+$$
+
+$$
+F_1=\rho g\int_0^a xw_1(x)\,dx,
+\qquad
+F_2=\rho g\int_0^a xw_2(x)\,dx.
+$$
+
+$$
+\boxed{F_2=2F_1}.
+$$
+
+---
+# 2025 年应用题 1（2）
+
+长 $10\,\mathrm m$、宽 $4\,\mathrm m$、深 $2\,\mathrm m$ 的游泳池注满水，求游泳池四壁的压力。
+
+$$
+F_w=\rho g\int_0^2 wh\,dh=2w\rho g
+$$
+
+$$
+F_{10}=20\rho g,\qquad F_4=8\rho g
+$$
+
+$$
+2F_{10}+2F_4=56\rho g
+$$
+
+<!-- footer -->
+各量取国际单位制数值，四个力的大小之和为 $56\rho g\,\mathrm N$。这些力的合力是多少？
+
+---
+<!-- section: 细棒的引力 -->
+
+---
+# 教材第 195 页例 5 · 细棒怎样吸引质点
+
+![质点在细棒中垂线右侧，引力向左上、左下，竖直分量抵消](assets/2026-fall/calculus-i/topic-08/gravity-mass-element.svg)
+
+<!-- footer -->
+均匀细棒长 $l$，线密度为 $\mu$。质点 $M$ 在中垂线上，距中点 $a$。
+
+---
+# 相反的竖直分量抵消，水平分量都向左
+
+质量为 $m$ 的质点位于 $(a,0)$，取细棒上 $(0,y)$ 附近的一小段。
+
+$$
+dm=\mu\,dy,\qquad r=\sqrt{a^2+y^2}
+$$
+
+$$
+dF_x=\underbrace{\frac{Km\,dm}{r^2}}_{\text{引力大小}}
+\cdot\underbrace{\frac{-a}{r}}_{\text{水平方向的投影系数}}
+$$
+
+$$
+F_x=-Kma\mu\int_{-l/2}^{l/2}\frac{dy}{(a^2+y^2)^{3/2}},\qquad F_y=0
+$$
+
+---
+# 每一小份对总量贡献多少
+
+| 问题 | 从图上读什么 | 怎样累加 |
+| --- | --- | --- |
+| 抽水做功 | 水层截面积、提升距离 | 重量 $\times$ 提升距离 |
+| 池壁受力 | 水深、窄带宽度 | 压强 $\times$ 窄带面积 |
+| 细棒引力 | 质量、距离、方向 | 分别累加各方向的分量 |
+
+---
+<!-- section: 反常积分 -->
+
+---
+<!-- layout: cover -->
+# 无穷区间上的广义积分
+> 反常积分
+
+把细棒的远端一直向右延长
+
+---
+# 习题 5-7 第 10 题 · 质点移到延长线上
+
+![质点在左端外，质量元与质点相距 a+x，细棒沿水平方向向右延长](assets/2026-fall/calculus-i/topic-08/gravity-extension.svg)
+
+<!-- footer -->
+每段引力都向右。近端不动，远端不断右移，引力会无限增大吗？
+
+---
+# 先算有限长的棒，再让远端移走
+
+$$
+dm=\mu\,dx,\qquad r=a+x,\qquad 0\le x\le l
+$$
+
+$$
+F(l)=Km\mu\int_0^l\frac{dx}{(a+x)^2}
+=Km\mu\left(\frac1a-\frac1{a+l}\right)
+$$
+
+$$
+\lim_{l\to+\infty} F(l)=\frac{Km\mu}{a}
+$$
+
+<!-- footer -->
+近端距离 $a>0$、线密度 $\mu$ 固定。细棒的质量无限增大，引力趋向有限值。
+
+---
+# 用距离作变量，远端就在上限处
+
+![反平方曲线下从固定起点 a 到三个不同有限端点的面积](assets/2026-fall/calculus-i/topic-08/improper-moving-endpoint.svg)
+
+<!-- footer -->
+$\displaystyle r=a+x,\quad b=a+l,\quad y=\frac1{r^2},\qquad \lim_{b\to+\infty}\int_a^b\frac{dr}{r^2}=\frac1a$
+
+---
+# 单侧无穷区间的定义
+
+设 $f$ 在每一段有限闭区间上都可积。把有限端点移向无穷远。
+
+$$
+\int_a^{+\infty}f(x)\,dx=\lim_{b\to+\infty}\int_a^bf(x)\,dx
+$$
+
+$$
+\int_{-\infty}^bf(x)\,dx=\lim_{\alpha\to-\infty}\int_\alpha^bf(x)\,dx
+$$
+
+<!-- footer -->
+相应极限存在且有限时称为收敛，否则称为发散。
+
+---
+# 双侧无穷区间必须拆开
+
+任选有限点 $c$，分别考察两端。
+
+$$
+\int_{-\infty}^{+\infty}f(x)\,dx
+=\int_{-\infty}^cf(x)\,dx+\int_c^{+\infty}f(x)\,dx
+$$
+
+$$
+\lim_{\alpha\to-\infty}\int_\alpha^cf(x)\,dx
+\qquad
+\lim_{\beta\to+\infty}\int_c^\beta f(x)\,dx
+$$
+
+<!-- footer -->
+两个单侧极限都存在且有限，整个广义积分才收敛。
+
+---
+# 教材第 197 页例 1
+
+计算 $\displaystyle\int_{-\infty}^{+\infty}\frac{dx}{1+x^2}$。在 $0$ 处分开，原函数取 $\arctan x$。
+
+$$
+\lim_{\alpha\to-\infty}[\arctan x]_\alpha^0=\frac\pi2
+$$
+
+$$
+\lim_{\beta\to+\infty}[\arctan x]_0^\beta=\frac\pi2
+$$
+
+<!-- footer -->
+两个单侧积分分别收敛，相加得到 $\pi$。
+
+---
+<!-- layout: columns -->
+# 把右端点多移一个单位
+
+同一个函数 $f(x)=x$，两端都向无穷远移动。
+
+<!-- column -->
+## 对称截取
+
+$$
+\int_{-R}^{R}x\,dx=0
+$$
+
+左右两部分恰好抵消。
+
+<!-- column -->
+## 右端多取一个单位
+
+$$
+\int_{-R}^{R+1}x\,dx=R+\frac12
+$$
+
+随 $R$ 增大，结果趋向 $+\infty$。
+
+<!-- footer -->
+按定义分别考察 $\int_{-A}^0 x\,dx=-A^2/2$ 与 $\int_0^B x\,dx=B^2/2$，两侧都发散。
+
+---
+# 教材第 198 页例 2
+
+判断 $\displaystyle\int_0^{+\infty}\arctan x\,dx$ 的敛散性。
+
+当 $x\geq1$ 时，$\arctan x\geq\pi/4$。取 $b>1$，有
+
+$$
+\int_0^b\arctan x\,dx
+\geq
+\frac\pi4(b-1)
+\longrightarrow+\infty.
+$$
+
+$$
+\boxed{\text{原广义积分发散}.}
+$$
+
+---
+# 教材第 198 页例 3 · 幂函数的衰减速度
+
+设 $a>0$，先取有限上限 $b>a$。
+
+$$
+\int_a^b\frac{dx}{x^p}
+=\begin{cases}
+\ln b-\ln a,&p=1,\\[6pt]
+\displaystyle\frac{b^{1-p}-a^{1-p}}{1-p},&p\ne1.
+\end{cases}
+$$
+
+$$
+\int_a^{+\infty}\frac{dx}{x^p}\ \text{收敛}
+\quad\Longleftrightarrow\quad p>1
+$$
+
+<!-- footer -->
+当 $p>1$ 时，$b^{1-p}\to0$，积分值为 $\displaystyle\frac{a^{1-p}}{p-1}$。
+
+---
+# 教材第 200 页习题 5-8 第 1 题
+
+判断下列积分的敛散性，若收敛，求出积分值。
+
+$$
+\int_1^{+\infty}\frac{dx}{x^4}
+\qquad\qquad
+\int_1^{+\infty}\frac{dx}{\sqrt{x}}
+$$
+
+<!-- footer -->
+两条曲线都趋于零。各自的幂指数是多少？
+
+---
+# 2023 年填空题 3
+
+计算 $\displaystyle\int_2^{+\infty}\frac{dx}{x(\ln x)^2}$。先把上限换成有限的 $b>2$。
+
+$$
+u=\ln x,\qquad du=\frac{dx}{x},\qquad [2,b]\ \longrightarrow\ [\ln2,\ln b]
+$$
+
+$$
+\int_2^b\frac{dx}{x(\ln x)^2}
+=\int_{\ln2}^{\ln b}\frac{du}{u^2}
+=\frac1{\ln2}-\frac1{\ln b}
+$$
+
+<!-- footer -->
+令 $b\to+\infty$，得到 $\displaystyle\frac1{\ln2}$。
+
+---
+# 2024 年选择题 4
+
+下限换成 $e$，求积分值。
+
+$$
+\int_e^{+\infty}\frac{dx}{x\ln^2x}
+$$
+
+<!-- footer -->
+令 $u=\ln x$，新下限是多少？
+
+---
+# 机动 · 教材第 200 页习题 5-8 第 1 题（3）
+
+设 $a>0$，计算 $\displaystyle\int_0^{+\infty}e^{-ax}\,dx$。
+
+$$
+\int_0^b e^{-ax}\,dx=\frac{1-e^{-ab}}a
+$$
+
+<!-- footer -->
+当 $b\to+\infty$ 时，哪一项趋于零？
+
+---
+# 机动 · 2020 年计算题 6
+
+已知
+
+$$
+\lim_{x\to0}\left(\frac{1-ax}{1+ax}\right)^{2/x}
+=\int_a^{+\infty}xe^{-4x}\,dx
+$$
+
+求常数 $a$。
+
+<!-- footer -->
+左侧作指数对数变换，右侧在有限区间上分部积分，再让上限趋于无穷。
+
+---
+# 细棒无限延长，引力为什么有极限
+
+引力按距离的平方衰减。由于 $p=2>1$，细棒无限延长时，引力仍有有限的极限。
+
+$$
+F=Km\mu\int_a^{+\infty}\frac{dr}{r^2}=\frac{Km\mu}{a},\qquad a>0
+$$
+
+<!-- footer -->
+一个无穷端点对应一个极限。两端都无限延伸时，两个极限要分别检查。

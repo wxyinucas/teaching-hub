@@ -59,6 +59,14 @@ const slide = computed(() => props.deck.slides[props.page - 1])
 const canPrevious = computed(() => props.page > 1)
 const canNext = computed(() => props.page < props.deck.count)
 const slideFontStyle = computed(() => ({ '--slide-font-scale': fontScale.value / 100 }))
+const sectionGridStyle = computed(() => {
+  const count = Math.max(1, slide.value?.sections?.length ?? 1)
+  const columns = count > 5 ? 2 : 1
+  return {
+    '--section-column-count': String(columns),
+    '--section-row-count': String(Math.ceil(count / columns)),
+  }
+})
 const exerciseTimeLabel = computed(() => {
   const minutes = Math.floor(exerciseTimeRemaining.value / 60)
   const seconds = exerciseTimeRemaining.value % 60
@@ -270,7 +278,13 @@ onBeforeUnmount(() => {
 
       <article v-else-if="slide.layout === 'section'" ref="slideCanvas" class="slide-canvas slide-section">
         <header><span>WEEKLY ROUTE</span><h1>全局目录</h1></header>
-        <ol>
+        <ol
+          :class="{
+            'is-multicolumn': slide.sections.length > 5,
+            'is-compact': slide.sections.length > 10,
+          }"
+          :style="sectionGridStyle"
+        >
           <li v-for="(section, index) in slide.sections" :key="section" :class="{ active: index === slide.sectionIndex }">
             <span>{{ String(index + 1).padStart(2, '0') }}</span><strong>{{ section }}</strong>
           </li>

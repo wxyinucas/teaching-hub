@@ -1,0 +1,71 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1350 560" role="img" aria-labelledby="title desc">
+  <title id="title">三种容器的竖直截面</title>
+  <desc id="desc">从左到右，满水的圆柱水池和旋转抛物面容器都抽到口沿。半径三米的球形水箱装半箱水，出口在箱顶上方七米。深紫色标出水平水层，箭头从水层指向目标高度。</desc>
+  <defs>
+    <linearGradient id="water" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ece8ff"/>
+      <stop offset="1" stop-color="#d7ccfe"/>
+    </linearGradient>
+    <marker id="lift" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#6d28d9"/>
+    </marker>
+    <path id="bowl" d="M42 158Q189 710 336 158"/>
+    <clipPath id="bowl-slice"><use href="#bowl"/></clipPath>
+    <clipPath id="tank-slice"><circle cx="206" cy="368" r="78"/></clipPath>
+    <style>
+      text { font-family: "PingFang SC", "Microsoft YaHei", sans-serif; font-size: 29px; fill: #475569; text-anchor: middle; }
+      .label { font-size: 34px; font-weight: 650; fill: #312e81; }
+      .edge { stroke: #433771; stroke-width: 5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+      .surface { stroke: #8b5cf6; stroke-width: 4; }
+      .slice { fill: #6d28d9; }
+      .guide { stroke: #9c86cb; stroke-width: 2.5; stroke-dasharray: 7 7; fill: none; }
+      .arrow { stroke: #6d28d9; stroke-width: 5; marker-end: url(#lift); }
+      .note { font-size: 30px; fill: #5b21b6; font-weight: 600; }
+    </style>
+  </defs>
+
+  <path d="M450 18V538M900 18V538" stroke="#ded7ee" stroke-width="2"/>
+  <g>
+    <text x="225" y="49" class="label">圆柱形水池</text>
+    <text x="190" y="132">水面与池口平齐</text>
+    <rect x="43" y="158" width="294" height="276" fill="url(#water)"/>
+    <path d="M43 158H337" class="surface"/>
+    <rect x="43" y="318" width="294" height="18" class="slice"/>
+    <path d="M43 158V434H337V158" class="edge"/>
+    <path d="M344 158H408M344 327H408" class="guide"/>
+    <path d="M385 327V160" class="arrow"/>
+    <text x="225" y="517" class="note">各层截面积相同</text>
+  </g>
+
+  <g transform="translate(450 0)">
+    <text x="225" y="49" class="label">旋转抛物面容器</text>
+    <text x="189" y="132">水面与口沿平齐</text>
+    <use href="#bowl" fill="url(#water)"/>
+    <path d="M42 158H336" class="surface"/>
+    <rect x="42" y="318" width="294" height="18" class="slice" clip-path="url(#bowl-slice)"/>
+    <use href="#bowl" class="edge"/>
+    <path d="M343 158H408M287 327H408" class="guide"/>
+    <path d="M385 327V160" class="arrow"/>
+    <text x="225" y="517" class="note">越靠近底部，截面积越小</text>
+  </g>
+
+  <g transform="translate(900 0)">
+    <text x="225" y="49" class="label">半箱水的球形水箱</text>
+    <!-- With 26 units per metre, the outlet is 7 m above the tank. -->
+    <path d="M206 290V108H274" class="edge"/>
+    <text x="329" y="116">出口</text>
+    <path d="M76 108H198M76 290H195M76 368H126" class="guide"/>
+    <path d="M79 108V368M69 108H89M69 290H89M69 368H89" stroke="#64748b" stroke-width="3" fill="none"/>
+    <text x="37" y="209">7 m</text>
+    <text x="37" y="338">3 m</text>
+    <rect x="128" y="368" width="156" height="78" fill="url(#water)" clip-path="url(#tank-slice)"/>
+    <rect x="128" y="401" width="156" height="18" class="slice" clip-path="url(#tank-slice)"/>
+    <path d="M128 368H284" class="surface"/>
+    <circle cx="206" cy="368" r="78" class="edge"/>
+    <circle cx="206" cy="368" r="5" fill="#433771"/>
+    <text x="206" y="349">水面</text>
+    <path d="M367 108H408M278 410H408" class="guide"/>
+    <path d="M385 410V110" class="arrow"/>
+    <text x="225" y="517" class="note">水面过球心，出口高于箱顶</text>
+  </g>
+</svg>

@@ -434,6 +434,20 @@ describe('runbook disclosure', () => {
 })
 
 describe('slides reader', () => {
+  it('switches a dense global directory to two columns in reading order', () => {
+    const source = Array.from(
+      { length: 8 },
+      (_, index) => `<!-- section: 第 ${index + 1} 部分 -->`,
+    ).join('\n---\n')
+    const deck = parseSlides(source)
+    wrapper = mount(SlidesReader, { props: { deck, page: 1 } })
+
+    const directory = wrapper.find('.slide-section ol')
+    expect(directory.classes()).toContain('is-multicolumn')
+    expect(directory.attributes('style')).toContain('--section-column-count: 2')
+    expect(directory.attributes('style')).toContain('--section-row-count: 4')
+  })
+
   it('runs, pauses, adjusts and resets an exercise timer when slides change', async () => {
     vi.useFakeTimers()
     vi.setSystemTime(new Date('2026-11-10T08:00:00Z'))

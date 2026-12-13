@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="400" viewBox="0 0 1120 400" role="img" aria-labelledby="title desc">
+  <title id="title">质点在细棒延长线上</title>
+  <desc id="desc">质点 M 距右侧细棒的近端为 a，取距近端 x 的质量元，它距 M 为 a 加 x。每个质量元都把 M 向右拉。近端固定，远端可继续向右延伸。</desc>
+  <defs>
+    <marker id="force" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="4" markerHeight="4" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#7c3aed"/>
+    </marker>
+    <marker id="extend" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="5" markerHeight="5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#8b5cf6"/>
+    </marker>
+    <style>
+      text { font: 600 28px "PingFang SC", "Noto Sans CJK SC", "Microsoft YaHei", sans-serif; fill: #4c1d95; text-anchor: middle; }
+      .math { font: italic 34px Georgia, "Times New Roman", serif; }
+    </style>
+  </defs>
+  <rect width="1120" height="400" rx="26" fill="#fbfaff"/>
+
+  <!-- The two top spans add to the source-to-element distance below. -->
+  <g stroke="#c4b5fd" stroke-width="2.5" stroke-dasharray="6 6" fill="none">
+    <path d="M75 75V269 M310 75V180 M310 212V339 M635 75V269 M905 205V339"/>
+  </g>
+  <g stroke="#64748b" stroke-width="2.8" fill="none">
+    <path d="M75 75H635 M75 64V86 M310 64V86 M635 64V86"/>
+    <path d="M310 339H905 M310 328V350 M905 328V350"/>
+  </g>
+  <path d="M75 269H635 M75 258V280 M635 258V280" fill="none" stroke="#7c3aed" stroke-width="3"/>
+  <text class="math" x="192.5" y="54">a</text>
+  <text class="math" x="472.5" y="54">x</text>
+  <text class="math" x="355" y="313">a + x</text>
+  <text class="math" x="607.5" y="382">l</text>
+
+  <path d="M75 196H310" stroke="#a78bfa" stroke-width="3"/>
+  <path d="M75 196H237" stroke="#7c3aed" stroke-width="8" marker-end="url(#force)"/>
+  <circle cx="75" cy="196" r="18" fill="#4c1d95" stroke="#ede9fe" stroke-width="5"/>
+  <text class="math" x="42" y="156">M</text>
+  <text x="166" y="163">引力</text>
+
+  <rect x="310" y="180" width="595" height="32" rx="7" fill="#ddd6fe" stroke="#8b5cf6" stroke-width="3"/>
+  <rect x="621" y="173" width="28" height="46" rx="4" fill="#7c3aed" stroke="#5b21b6" stroke-width="2"/>
+  <path d="M915 196H1081" fill="none" stroke="#8b5cf6" stroke-width="5" stroke-dasharray="12 8" marker-end="url(#extend)"/>
+  <text x="310" y="155" stroke="#fbfaff" stroke-width="8" paint-order="stroke">近端</text>
+  <text class="math" x="635" y="151" stroke="#fbfaff" stroke-width="8" paint-order="stroke">dm</text>
+  <text x="945" y="155">远端向右延伸</text>
+</svg>
