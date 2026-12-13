@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="446" viewBox="0 0 1440 446" role="img" aria-labelledby="title desc">
+  <title id="title">从申请撤单到收到确认</title>
+  <desc id="desc">一万股的买单申请撤单时已成交五千股。确认前又成交一千股，最后四千股被撤销，等待量归零。</desc>
+  <defs>
+    <pattern id="hatch" width="18" height="18" patternUnits="userSpaceOnUse" patternTransform="rotate(35)">
+      <rect width="18" height="18" fill="#fcfaff"/>
+      <path d="M0 0V18" stroke="#c5bad6" stroke-width="6"/>
+    </pattern>
+    <style>
+      text { fill: #211a29; font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-weight: 650; }
+      .step { font-size: 43px; }
+      .legend { font-size: 37px; }
+      .quantity { font-size: 46px; text-anchor: middle; }
+      .filled { fill: #3c2169; }
+      .waiting { fill: #ece9ef; }
+      .canceled { fill: url(#hatch); }
+      .edge { stroke: #9b90a8; stroke-width: 3px; }
+      .on-purple { fill: #fff; }
+    </style>
+  </defs>
+  <rect class="filled" x="456" y="24" width="48" height="28" rx="4"/>
+  <text class="legend" x="520" y="51">累计成交</text>
+  <rect class="waiting edge" x="772" y="24" width="48" height="28" rx="4"/>
+  <text class="legend" x="836" y="51">仍在等待</text>
+  <rect class="canceled edge" x="1088" y="24" width="48" height="28" rx="4"/>
+  <text class="legend" x="1152" y="51">已经撤销</text>
+
+  <text class="step" x="30" y="155">申请撤单</text>
+  <rect class="waiting edge" x="456" y="100" width="960" height="80"/>
+  <rect class="filled" x="456" y="100" width="480" height="80"/>
+  <text class="quantity on-purple" x="696" y="156">5,000 股</text>
+  <text class="quantity" x="1176" y="156">5,000 股</text>
+
+  <text class="step" x="30" y="271">又成交 1,000 股</text>
+  <rect class="waiting edge" x="456" y="216" width="960" height="80"/>
+  <rect class="filled" x="456" y="216" width="576" height="80"/>
+  <text class="quantity on-purple" x="744" y="272">6,000 股</text>
+  <text class="quantity" x="1224" y="272">4,000 股</text>
+
+  <text class="step" x="30" y="387">收到撤单确认</text>
+  <rect class="canceled edge" x="456" y="332" width="960" height="80"/>
+  <rect class="filled" x="456" y="332" width="576" height="80"/>
+  <text class="quantity on-purple" x="744" y="388">6,000 股</text>
+  <text class="quantity" x="1224" y="388">4,000 股</text>
+</svg>
