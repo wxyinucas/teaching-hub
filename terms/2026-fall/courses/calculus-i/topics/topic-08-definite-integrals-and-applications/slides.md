@@ -791,18 +791,18 @@ $$
 <!-- section: 抽水做功 -->
 
 ---
-# 把整池水抽到池口，要做多少功
+# 进水口在池底，水泵要补上多大的高度差？
 
-![长方体游泳池中的水平水层，水面向下量深度，水层向上提升至池口](assets/2026-fall/calculus-i/topic-08/pump-layer-model.svg)
+![池底接通开口竖管，管内水面与池内水面齐平。池深 H，水深 H−h，当前水面到池口的高度差为 h](assets/2026-fall/calculus-i/topic-08/pump-layer-model.svg)
 
 <!-- footer -->
-游泳池装满水，忽略损耗。水面下深度为 $h$ 的一薄层要提升 $h$。
+水压能把水推到当前水面。两端都通大气，忽略损耗和动能变化，水泵只需补上 $H-(H-h)=h$。
 
 ---
 <!-- layout: columns -->
 # 从一层水到整池水
 
-在深度 $h$ 处，横取厚度为 $dh$ 的水层。
+长方体水池长 $L$、宽 $B$、深 $H$。把满池水抽到池口，水面每下降 $dh$ 要做多少功？
 
 <!-- column -->
 ## 体积
@@ -875,7 +875,7 @@ W=\rho g\int_0^1\pi y(1-y)\,dy
 $$
 
 <!-- footer -->
-从池底向上量 $y$，提升距离随高度增加而减小。
+水面每下降相同的微小高度，水层越来越轻，提升距离 $h=1-y$ 越来越大。　[打开抽水做功 Demo](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=pumping-work)
 
 ---
 # 机动 · 教材第 196 页习题 5-7 第 5 题
@@ -1039,28 +1039,37 @@ $$
 ---
 # 教材第 195 页例 5 · 细棒怎样吸引质点
 
-![质点在细棒中垂线右侧，引力向左上、左下，竖直分量抵消](assets/2026-fall/calculus-i/topic-08/gravity-mass-element.svg)
+![细棒沿 x 轴放置，质点 M 位于 y 轴上。左右对称的两段细棒把质点分别拉向左下和右下，合力竖直向下](assets/2026-fall/calculus-i/topic-08/gravity-mass-element.svg)
 
 <!-- footer -->
-均匀细棒长 $l$，线密度为 $\mu$。质点 $M$ 在中垂线上，距中点 $a$。
+均匀细棒长 $l$，线密度为 $\mu$。质量为 $m$ 的质点 $M$ 在中垂线上，距中点 $a$。求细棒对它的引力。
 
 ---
-# 相反的竖直分量抵消，水平分量都向左
+<!-- layout: columns -->
+# 水平分量抵消，竖直分量都向下
 
-质量为 $m$ 的质点位于 $(a,0)$，取细棒上 $(0,y)$ 附近的一小段。
+取 $Q=(x,0)$ 附近的一小段，$dm=\mu\,dx$，$r=\sqrt{x^2+a^2}$，$dF=Km\,dm/r^2$。
 
-$$
-dm=\mu\,dy,\qquad r=\sqrt{a^2+y^2}
-$$
-
-$$
-dF_x=\underbrace{\frac{Km\,dm}{r^2}}_{\text{引力大小}}
-\cdot\underbrace{\frac{-a}{r}}_{\text{水平方向的投影系数}}
-$$
+<!-- column -->
+## 水平分量
 
 $$
-F_x=-Kma\mu\int_{-l/2}^{l/2}\frac{dy}{(a^2+y^2)^{3/2}},\qquad F_y=0
+dF_x=\frac{x}{r}\,dF
 $$
+
+把 $x$ 换成 $-x$，分量变号。
+
+<!-- column -->
+## 竖直分量
+
+$$
+dF_y=-\frac{a}{r}\,dF
+$$
+
+把 $x$ 换成 $-x$，分量不变。
+
+<!-- footer -->
+$\displaystyle F_x=0,\qquad F_y=-2Kma\mu\int_0^{l/2}\frac{dx}{(x^2+a^2)^{3/2}}$
 
 ---
 # 每一小份对总量贡献多少
@@ -1133,54 +1142,19 @@ $$
 相应极限存在且有限时称为收敛，否则称为发散。
 
 ---
-# 双侧无穷区间必须拆开
-
-任选有限点 $c$，分别考察两端。
-
-$$
-\int_{-\infty}^{+\infty}f(x)\,dx
-=\int_{-\infty}^cf(x)\,dx+\int_c^{+\infty}f(x)\,dx
-$$
-
-$$
-\lim_{\alpha\to-\infty}\int_\alpha^cf(x)\,dx
-\qquad
-\lim_{\beta\to+\infty}\int_c^\beta f(x)\,dx
-$$
-
-<!-- footer -->
-两个单侧极限都存在且有限，整个广义积分才收敛。
-
----
-# 教材第 197 页例 1
-
-计算 $\displaystyle\int_{-\infty}^{+\infty}\frac{dx}{1+x^2}$。在 $0$ 处分开，原函数取 $\arctan x$。
-
-$$
-\lim_{\alpha\to-\infty}[\arctan x]_\alpha^0=\frac\pi2
-$$
-
-$$
-\lim_{\beta\to+\infty}[\arctan x]_0^\beta=\frac\pi2
-$$
-
-<!-- footer -->
-两个单侧积分分别收敛，相加得到 $\pi$。
-
----
 <!-- layout: columns -->
-# 把右端点多移一个单位
+# 对称截取得到零，能说明积分收敛吗？
 
-同一个函数 $f(x)=x$，两端都向无穷远移动。
+$\displaystyle \int_{-R}^{0}x\,dx=-\frac{R^2}{2}\to-\infty,\qquad \int_0^R x\,dx=\frac{R^2}{2}\to+\infty$
 
 <!-- column -->
 ## 对称截取
 
 $$
-\int_{-R}^{R}x\,dx=0
+\int_{-R}^R x\,dx=0
 $$
 
-左右两部分恰好抵消。
+两个三角形面积相等，符号相反。
 
 <!-- column -->
 ## 右端多取一个单位
@@ -1189,10 +1163,91 @@ $$
 \int_{-R}^{R+1}x\,dx=R+\frac12
 $$
 
-随 $R$ 增大，结果趋向 $+\infty$。
+多出的梯形宽为 $1$，面积却趋于 $+\infty$。
 
 <!-- footer -->
-按定义分别考察 $\int_{-A}^0 x\,dx=-A^2/2$ 与 $\int_0^B x\,dx=B^2/2$，两侧都发散。
+两种取法都让左端趋于 $-\infty$、右端趋于 $+\infty$，结果却不同。
+
+---
+# 双侧广义积分要看两个独立的极限
+
+固定一个有限点 $c$，取 $\alpha<c<\beta$。
+
+$$
+\int_\alpha^\beta f(x)\,dx
+=\int_\alpha^c f(x)\,dx+\int_c^\beta f(x)\,dx
+$$
+
+当左右两个极限都存在且有限时，定义
+
+$$
+\int_{-\infty}^{+\infty} f(x)\,dx
+=\lim_{\alpha\to-\infty}\int_\alpha^c f(x)\,dx
++\lim_{\beta\to+\infty}\int_c^\beta f(x)\,dx.
+$$
+
+<!-- footer -->
+只要有一侧发散，整个积分就发散。因此 $\displaystyle\int_{-\infty}^{+\infty}x\,dx$ 发散。
+
+---
+<!-- layout: columns -->
+# 教材第 197 页例 1 · 两侧为什么都收敛？
+
+计算 $\displaystyle\int_{-\infty}^{+\infty}\frac{dx}{1+x^2}$。
+
+<!-- column -->
+## 看原函数的两个极限
+
+$$
+\begin{aligned}
+\lim_{x\to-\infty}\arctan x&=-\frac{\pi}{2},\\
+\lim_{x\to+\infty}\arctan x&=\frac{\pi}{2}.
+\end{aligned}
+$$
+
+两个极限都有限，可以直接作差。
+
+<!-- column -->
+## 利用偶函数的对称性
+
+$$
+\int_{-R}^0\frac{1}{1+x^2}\,dx
+=\int_0^R\frac{1}{1+x^2}\,dx
+$$
+
+两侧的积分都等于 $\arctan R$，都趋于 $\pi/2$。
+
+<!-- footer -->
+$\displaystyle \left[\arctan x\right]_{-\infty}^{+\infty}=\frac{\pi}{2}-\left(-\frac{\pi}{2}\right)=2\int_0^{+\infty}\frac{dx}{1+x^2}=\pi$
+
+---
+<!-- layout: columns -->
+# 对称截取也得到 π，积分就收敛吗？
+
+把前两个例子的被积函数相加，得到 $\displaystyle f(x)=x+\frac{1}{1+x^2}$。
+
+<!-- column -->
+## 对称截取
+
+$$
+\int_{-R}^R f(x)\,dx
+=0+2\arctan R
+$$
+
+$x$ 这一项恰好抵消，结果仍趋于 $\pi$。
+
+<!-- column -->
+## 单看右侧
+
+$$
+\int_0^R f(x)\,dx
+=\frac{R^2}{2}+\arctan R
+$$
+
+右侧积分趋于 $+\infty$，原积分发散。
+
+<!-- footer -->
+这个函数既非奇函数也非偶函数。对称截取仍能掩盖发散，判断收敛要分别看左右两侧。
 
 ---
 <!-- layout: columns -->
