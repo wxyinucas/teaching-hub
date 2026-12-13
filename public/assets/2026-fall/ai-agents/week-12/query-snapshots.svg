@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="450" viewBox="0 0 1440 450" role="img" aria-labelledby="title desc">
+  <title id="title">同一订单的两次查询</title>
+  <desc id="desc">从左到右是间隔六秒的 Q1 和 Q2。每列上方是汇总，下方是逐笔明细。Q1 报 5,000 股，包含 A 和 B。Q2 报 6,000 股，包含 C、B 和 A。</desc>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; text-anchor: middle; font-weight: 600; fill: #251936; font-variant-numeric: tabular-nums; }
+    .head { font-size: 39px; font-weight: 700; fill: #3c2169; }
+    .batch { font-size: 42px; fill: #fff; }
+    .sum { font-size: 53px; fill: #3c2169; font-weight: 700; }
+    .fill { font-size: 39px; }
+    .small { font-size: 34px; }
+    .line { stroke: #c3b6d2; stroke-width: 3; }
+    .chip { fill: #f3eff9; stroke: #c5b9d5; stroke-width: 2; }
+    .key { font-weight: 750; fill: #3c2169; }
+    .arrow { stroke: #543581; stroke-width: 5; fill: none; stroke-linejoin: round; stroke-linecap: round; }
+  </style>
+  <text x="157" y="67" class="head">订单 W12-B</text>
+  <rect x="369" y="9" width="384" height="83" rx="9" fill="#3c2169"/>
+  <text class="batch" x="561" y="66">Q1　13:47:06</text>
+  <path d="M775 68H940M922 52L940 68L922 84" class="arrow"/>
+  <text class="small" x="855" y="43">6 秒后</text>
+  <rect x="959" y="9" width="384" height="83" rx="9" fill="#3c2169"/>
+  <text class="batch" x="1151" y="66">Q2　13:47:12</text>
+  <path d="M15 117H1425 M293 122V430 M856 122V430" class="line"/>
+  <text x="157" y="194" class="head">委托详情</text>
+  <text x="157" y="242" class="small">累计成交量</text>
+  <text class="sum" x="561" y="222">5,000 股</text>
+  <text class="sum" x="1151" y="222">6,000 股</text>
+  <path d="M561 259V303M547 273L561 259L575 273M547 289L561 303L575 289 M1151 259V303M1137 273L1151 259L1165 273M1137 289L1151 303L1165 289" class="arrow"/>
+  <text x="157" y="363" class="head">成交明细</text>
+  <text x="157" y="411" class="small">编号与股数</text>
+  <rect class="chip" x="375" y="326" width="178" height="95" rx="9"/>
+  <text class="fill" x="464" y="388"><tspan class="key">A</tspan> 3,000</text>
+  <rect class="chip" x="569" y="326" width="178" height="95" rx="9"/>
+  <text class="fill" x="658" y="388"><tspan class="key">B</tspan> 2,000</text>
+  <rect class="chip" x="875" y="326" width="176" height="95" rx="9"/>
+  <text class="fill" x="963" y="388"><tspan class="key">C</tspan> 1,000</text>
+  <rect class="chip" x="1063" y="326" width="176" height="95" rx="9"/>
+  <text class="fill" x="1151" y="388"><tspan class="key">B</tspan> 2,000</text>
+  <rect class="chip" x="1251" y="326" width="176" height="95" rx="9"/>
+  <text class="fill" x="1339" y="388"><tspan class="key">A</tspan> 3,000</text>
+</svg>

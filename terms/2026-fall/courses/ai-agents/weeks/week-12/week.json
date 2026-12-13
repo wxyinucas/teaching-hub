@@ -1,0 +1,13 @@
+{
+  "id": "week-12",
+  "runbookLayout": "lesson-cards",
+  "label": "W12 · 从一笔委托到可验证的程序",
+  "title": "从一笔委托到可验证的程序",
+  "summary": "追踪一张 10,000 股的模拟买单，查明程序为何算出 11,000 股，再用两次查询检验何时能报告最终成交量。",
+  "order": 12,
+  "resources": {
+    "runbook": "runbook.md",
+    "slides": "slides.md",
+    "guide": "guide.md"
+  }
+}

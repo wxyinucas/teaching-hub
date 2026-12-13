@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1440" height="432" viewBox="0 0 1440 432" role="img" aria-labelledby="title desc">
+  <title id="title">第一次查询，核对 W12-B 的汇总与流水</title>
+  <desc id="desc">长桥报告累计成交 5,000 股。流水里 A 买入 3,000 股，每股 5.830 港元，B 买入 2,000 股，每股 5.835 港元。用两笔股数之和核对累计量。</desc>
+  <style>
+    text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; font-weight: 600; fill: #251936; text-anchor: middle; }
+    .head { font-size: 42px; fill: #3c2169; font-weight: 700; }
+    .label { font-size: 37px; }
+    .total { font-size: 55px; fill: #3c2169; font-weight: 700; }
+    .qty { font-size: 44px; }
+    .id { font-size: 39px; fill: white; }
+    .line { stroke: #bdb0d0; stroke-width: 3; }
+  </style>
+  <rect x="426" y="2" width="588" height="73" rx="10" fill="#3c2169"/>
+  <text x="720" y="52" class="id">订单 W12-B　第一次查询 Q1</text>
+  <path d="M720 75V104H335V129M720 104H1085V129" stroke="#3c2169" stroke-width="4" fill="none"/>
+  <text x="335" y="183" class="head">委托详情 · 汇总</text>
+  <text x="1085" y="183" class="head">成交明细 · 流水</text>
+  <path d="M42 211H628M772 211H1398" class="line"/>
+  <text x="335" y="285" class="label">长桥报告的累计成交量</text>
+  <text x="335" y="380" class="total">5,000 股</text>
+  <circle cx="804" cy="275" r="34" fill="#3c2169"/>
+  <text x="804" y="289" class="id">A</text>
+  <text x="1144" y="292" class="qty">3,000 股 × 5.830 港元/股</text>
+  <circle cx="804" cy="369" r="34" fill="#3c2169"/>
+  <text x="804" y="383" class="id">B</text>
+  <text x="1144" y="386" class="qty">2,000 股 × 5.835 港元/股</text>
+</svg>
