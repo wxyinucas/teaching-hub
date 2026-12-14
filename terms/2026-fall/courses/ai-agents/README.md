@@ -14,7 +14,7 @@
 
 编程阶段的概念、语言边界和探索任务契约见[W4～W10 专项设计](./course-design/w4-w9-progressive-programming-system.md)。学生需要掌握 Python、了解 R 与 Bash；Rust 和 C 只在特定场景由教师展示，不要求学生安装工具链或本地编译执行。跨语言对照围绕同一概念，比较形式、实际行为、共同结构与设计取舍。教师提供简单可恢复的环境、少量 Agent Prompt 和明确验收条件，学生与 Agent 先写能拒绝错误的测试，再实现或操作、核验证据并解释结果。测试从 W4 贯穿，不再以逐周给同一行情程序增加功能作为固定课表；练习是否接续及持续系统何时启用，由各周任务明确。
 
-`course.json.weekMap` 展示 16 周课程地图。W13～W15 暂记大纲，W16 先提供[期末作业与评分说明](./weeks/week-16/guide.md)。代码仓库的 `week-16/final-report.ipynb` 可从 W13 开始填写。
+`course.json.weekMap` 展示 16 周课程地图。W13～W16 正常授课。[期末大作业与评分标准](./weeks/week-16/guide.md)在 W16 学生指南。可从 W13 起使用[报告模板](https://github.com/wxyinucas/ai-agents/blob/main/week-16/final-report.ipynb)，W16 课后通过指定非公开渠道提交 ZIP。
 
 学生证据随任务阶段递进：W1 是环境状态与命令输出；项目出现后加入可复现命令、测试、diff 与 Git 记录；后续再接入数据契约、平台对账、版本冻结与个人责任核验。每一层只在课程真正需要它时引入。
 
