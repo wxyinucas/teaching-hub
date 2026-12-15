@@ -14,6 +14,7 @@ import ReflectionSubstitutionDemo from '../src/components/demos/ReflectionSubsti
 import PumpingWorkDemo from '../src/components/demos/PumpingWorkDemo.vue'
 import WaterPressureDemo from '../src/components/demos/WaterPressureDemo.vue'
 import LiftingWorkDemo from '../src/components/demos/LiftingWorkDemo.vue'
+import PowerReflectionDemo from '../src/components/demos/PowerReflectionDemo.vue'
 import {
   CIRCLE_SIDE_COUNTS,
   GOLDEN_ALPHA,
@@ -104,7 +105,7 @@ describe('definite integral approximation math', () => {
 })
 
 describe('definite integral topic demo', () => {
-  it('keeps the eleven scenes behind one route-aware entry', async () => {
+  it('keeps the integral scenes behind one route-aware entry', async () => {
     const route = reactive({ query: { scene: 'local', from: 'runbook' } })
     const replace = vi.fn()
     wrapper = mount(DefiniteIntegralDemo, {
@@ -166,11 +167,45 @@ describe('definite integral topic demo', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.findComponent(LiftingWorkDemo).exists()).toBe(true)
 
+    await wrapper.get('[data-scene="power-reflection"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'power-reflection', from: 'runbook' } })
+    route.query = { scene: 'power-reflection', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.power-reflection-demo').exists()).toBe(true)
+
     await wrapper.get('[data-scene="exhaustion"]').trigger('click')
     expect(replace).toHaveBeenLastCalledWith({ query: { scene: undefined, from: 'runbook' } })
     route.query = { from: 'runbook' }
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.circle-exhaustion-demo').exists()).toBe(true)
+  })
+
+  it('keeps the unit square fixed and reflects the horizontal slice of each power curve', async () => {
+    wrapper = mount(PowerReflectionDemo)
+    const cut = i => wrapper.get('[data-cut="' + i + '"]').trigger('click')
+    const square = wrapper.get('[data-mark="square"]')
+    const unit = Number(square.attributes('width'))
+    const tail = wrapper.get('[data-mark="tail"]')
+    const position = () => ['cx', 'cy'].map(a => Number(tail.get('circle').attributes(a)) / unit)
+    expect(position()).toEqual([0.25, 2])
+    expect(tail.get('line').attributes('y1')).toBe('0')
+    for (const p of [0.5, 1, 2]) {
+      await wrapper.get('[data-power="' + p + '"]').trigger('click')
+      await cut(1)
+      await wrapper.get('input').setValue('3')
+      const [width, height] = position()
+      expect(width).toBeCloseTo(3 ** (-1 / p), 9)
+      expect(height).toBe(3)
+      expect(tail.get('line').attributes('x1')).toBe('0')
+      expect(tail.get('line').attributes('y1')).toBe(tail.get('line').attributes('y2'))
+      expect(tail.classes()).not.toContain('reflected')
+      await cut(2)
+      expect(tail.classes()).toContain('reflected')
+      expect(tail.find('[data-mark="square"]').exists()).toBe(false)
+      expect(square.attributes('width')).toBe(square.attributes('height'))
+      expect(wrapper.get('[data-mark="verdict"]').text()).toContain(p === 0.5 ? '总面积为 2' : '发散')
+      expect(wrapper.find('.katex-error').exists()).toBe(false)
+    }
   })
 
   it('regroups the same work cells and keeps the progress when switching lifting methods', async () => {

@@ -12,6 +12,7 @@ import ReflectionSubstitutionDemo from './ReflectionSubstitutionDemo.vue'
 import PumpingWorkDemo from './PumpingWorkDemo.vue'
 import WaterPressureDemo from './WaterPressureDemo.vue'
 import LiftingWorkDemo from './LiftingWorkDemo.vue'
+import PowerReflectionDemo from './PowerReflectionDemo.vue'
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
@@ -27,6 +28,7 @@ const scenes = [
   { id: 'pumping-work', label: '9 · 抽水做功', component: PumpingWorkDemo },
   { id: 'water-pressure', label: '10 · 半圆端面的水压力', component: WaterPressureDemo },
   { id: 'lifting-work', label: '11 · 两桶水与一池水', component: LiftingWorkDemo },
+  { id: 'power-reflection', label: '12 · 幂函数与反函数', component: PowerReflectionDemo },
 ]
 const sceneIds = scenes.map(({ id }) => id)
 const normalizeScene = (value) => (sceneIds.includes(value) ? value : 'exhaustion')
@@ -104,7 +106,6 @@ function selectScene(value) {
   margin: -6px 0 20px;
 }
 .demo-scene-nav button { flex-basis: 15%; min-height: 34px; padding: 5px 4px; }
-.demo-scene-nav button:nth-of-type(-n+5) { flex-basis: 19%; }
 .demo-scene-nav select {
   display: none;
   min-width: 0;

@@ -6021,46 +6021,111 @@ $$
 
   原积分发散。**证明收敛要查全，证明发散找到一处就够了。**
 
-#### 标尺：靠近瑕点时，幂函数增长多快才会发散
+#### 标尺：把零点附近的面积翻到无穷远处
 
 > page 198、200，例 3 与例 6
 
-- **比较刚才的两个答案**。当 $x\to0^+$ 时，$1/\sqrt{x}$ 和 $1/x^2$ 都趋于正无穷。从 $0$ 积到 $1$，前者的积分等于 $2$，后者发散。把指数换成 $q$，能不能找出分界？
-- **教材例 6**。设 $a<b$，讨论
+- **同一块面积，换个方向切**。设 $p>0$，画出 $y=1/x^p$ 在 $0<x\le1$ 上的图像。竖着切，曲线下方的面积是 $\displaystyle\int_0^1\frac{dx}{x^p}$。这块区域向上无限延伸。如果改成横切，让高度 $y$ 走向无穷远，就回到了例 3 的情形。
+  - 打开[幂函数与反函数 Demo](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=power-reflection)，从“竖切”切换到“横切”。在 $y=1$ 处画一条水平线，下方恰好是一个**单位正方形**。
+  - 在 $y>1$ 处，水平线段从 $y$ 轴出发，右端落在曲线上。由 $y=x^{-p}$ 解出 $x=y^{-1/p}$，这就是线段的长度。竖切时让左边界趋于 $0$，横切时让上边界趋于 $+\infty$，两种切法都逐渐铺满同一块区域。
+
+    $$
+    \underbrace{\int_0^1\frac{dx}{x^p}}_{\text{竖切}}
+    =\underbrace{1}_{\text{单位正方形}}
+    +\underbrace{\int_1^{+\infty}\frac{dy}{y^{1/p}}}_{\text{上方的区域横切}}.
+    $$
+
+  - **沿 $y=x$ 翻折**。保留正方形，只把上方的区域翻到右边。原来向上无限延伸的部分变成了向右无限延伸的尾部，水平线段变成等长的竖直线段。两块区域面积相同，可能都有限，也可能都无限大。
+
+- **反函数把指数变成了倒数**。正方形的面积有限，只需判断翻折后的尾部。由例 3，
 
   $$
-  \int_a^b\frac{dx}{(x-a)^q}
+  \int_0^1\frac{dx}{x^p}\ \text{收敛}
+  \iff \int_1^{+\infty}\frac{dy}{y^{1/p}}\ \text{收敛}
+  \iff \frac1p>1
+  \iff \boxed{p<1}.
   $$
 
-  的敛散性。这里 $x-a$ 就是到左端点的距离。取 $0<\varepsilon<b-a$，从 $a+\varepsilon$ 开始积。
+  - 当 $0<p<1$ 时，由例 3 还能直接读出总面积 $\displaystyle 1+\frac{1}{1/p-1}=\frac{1}{1-p}$。
+  - 分界处 $p=1$，$y=1/x$ 的反函数就是它自己。无穷远处每把右端点翻倍，零点附近每把左端点减半，新增的面积都是 $\ln 2$，两端都发散。
+
+- **直接判断刚才的两个例子**。
+  - $p=\tfrac12<1$，所以 $\displaystyle\int_0^1\frac{dx}{\sqrt{x}}$ 收敛。翻折后指数为 $2$，总面积为 $1+1=2$。
+  - $p=2>1$，所以 $\displaystyle\int_0^1\frac{dx}{x^2}$ 发散。翻折后指数为 $\tfrac12$，正是开场时看过的 $1/\sqrt{x}$ 的右侧尾部。
+
+- **教材例 6，瑕点移到 $a$**。设 $a<b$。令 $t=\dfrac{x-a}{b-a}$，把区间缩放到 $[0,1]$，则
 
   $$
-  \int_{a+\varepsilon}^{b}\frac{dx}{(x-a)^q}
-  =
-  \begin{cases}
-  \ln(b-a)-\ln\varepsilon,&q=1,\\[5pt]
-  \dfrac{(b-a)^{1-q}-\varepsilon^{1-q}}{1-q},&q\ne1.
-  \end{cases}
+  \int_a^b\frac{dx}{(x-a)^p}
+  =(b-a)^{1-p}\int_0^1\frac{dt}{t^p}.
   $$
 
-  - $q=1$ 时，$-\ln\varepsilon\to+\infty$。即使已经很靠近瑕点，把距离再缩短一半，仍会多算出 $\displaystyle\int_{\varepsilon/2}^{\varepsilon}\frac{dt}{t}=\ln2$。
-  - $q<1$ 时，$\varepsilon^{1-q}\to0$，积分收敛，值为 $\dfrac{(b-a)^{1-q}}{1-q}$。其中 $q=0$ 时在 $a$ 处补值 $1$，$q<0$ 时补值 $0$，就可按普通定积分处理。
-  - $q>1$ 时，$\varepsilon^{1-q}\to+\infty$，分子趋于 $-\infty$，分母为负，积分发散。
+  前面的正常数不影响敛散性。$p<1$ 时积分收敛，值为 $\dfrac{(b-a)^{1-p}}{1-p}$。$p\ge1$ 时发散。这里 $p\le0$ 的情形在端点补值后就是普通定积分。
 
-- **把上下限写全再记结论**。沿用同一个字母 $p$，把例 3 和例 6 的结论并排写。
+- **把上下限写全再记结论**。靠近零点，指数越大，曲线越高。走向无穷远，指数越大，曲线越低。
+
+  $$
+  \boxed{\begin{aligned}
+  \int_0^1\frac{dx}{x^p}\ \text{收敛}&\iff p<1,\\[4pt]
+  \int_1^{+\infty}\frac{dx}{x^p}\ \text{收敛}&\iff p>1.
+  \end{aligned}}
+  $$
+
+- **课堂检查（自拟）**。有没有实数 $p$ 能使 $\displaystyle\int_0^{+\infty}x^{-p}\,dx$ 收敛？在 $1$ 处分开，左边要求 $p<1$，右边要求 $p>1$，所以不存在这样的 $p$。
+
+- **比较：直接换元，能看见那个单位正方形吗？** 取已经知道收敛的情形 $0<p<1$。先把左端截在 $x=\varepsilon$，其中 $0<\varepsilon<1$，记对应的高度为 $Y=\varepsilon^{-p}$。
+  - **普通换元，仍然竖着切**。令 $y=x^{-p}$，则 $x=y^{-1/p}$，$dx=-\dfrac1p y^{-1/p-1}\,dy$。当 $x$ 从 $\varepsilon$ 走到 $1$ 时，$y$ 从 $Y$ 降到 $1$。
+
+    $$
+    \begin{aligned}
+    \int_\varepsilon^1 y\,dx
+    &=\int_Y^1 y\left(-\frac1p y^{-1/p-1}\right)dy\\
+    &=\frac1p\int_1^Y y^{-1/p}\,dy.
+    \end{aligned}
+    $$
+
+    换元后，用竖条顶端的高度 $y$ 来确定它的位置。每根竖条仍从 $x$ 轴量到曲线，底下高度为 $1$ 的那一段已经算在里面了，所以没有单独的 $+1$。
+
+  - **分部积分，把竖条换成横条**。横条的宽度是 $x$，厚度是 $dy$。要把 $y\,dx$ 换成 $x\,dy$，正好用乘积的微分公式 $d(xy)=y\,dx+x\,dy$。
+
+    $$
+    \begin{aligned}
+    \int_\varepsilon^1 y\,dx
+    &=\bigl[xy\bigr]_\varepsilon^1-\int_\varepsilon^1 x\,y'(x)\,dx\\
+    &=\bigl[xy\bigr]_\varepsilon^1-\int_Y^1 y^{-1/p}\,dy\\
+    &=\underbrace{1\times1}_{\text{单位正方形}}
+      -\underbrace{\varepsilon Y}_{\text{左侧截去的长方形}}
+      +\underbrace{\int_1^Y y^{-1/p}\,dy}_{\text{正方形上方的横条}}.
+    \end{aligned}
+    $$
+
+    在图上补画 $x=\varepsilon$ 和 $y=Y$。横着切时，从 $y$ 轴一直量到曲线，比原来竖切的区域多算了左侧宽 $\varepsilon$、高 $Y$ 的长方形，所以要减去它。令 $\varepsilon\to0^+$，由 $0<p<1$ 得 $\varepsilon Y=\varepsilon^{1-p}\to0$，边界项就只剩下单位正方形的面积 $1$。
+
+  - **把两种结果并排看**。取刚才的 $p=\tfrac12$，同一块面积可以写成
+
+    $$
+    \int_0^1\frac{dx}{\sqrt{x}}
+    =\underbrace{2\int_1^{+\infty}\frac{dy}{y^2}}_{\text{普通换元}}
+    =\underbrace{1+\int_1^{+\infty}\frac{dy}{y^2}}_{\text{分部积分}}
+    =2.
+    $$
+
+- **回到开场的抽水做功**。按水层算，每一层要走多远？按路程算，每一段路有多重的水要经过？把 $h$ 和 $m(h)$ 放进同一个乘积微分公式，
 
   $$
   \begin{aligned}
-  \int_0^1\frac{dx}{x^p}\ \text{收敛}
-  &\iff p<1,\\[4pt]
-  \int_1^{+\infty}\frac{dx}{x^p}\ \text{收敛}
-  &\iff p>1.
+  y\,dx&=d(xy)-x\,dy,\\
+  h\,dm&=d(hm)-m\,dh.
   \end{aligned}
   $$
 
-  在 $0<x<1$ 上，指数越大，$1/x^p$ 越高。在 $x>1$ 上，指数越大，$1/x^p$ 越低。在同一张图上画 $p=1/2$ 和 $p=2$ 的曲线，它们在 $(1,1)$ 相交。分界处 $p=1$ 两边都发散。
+  算面积时，边界项留下了单位正方形。算功时，乘上 $g$，边界项 $gHM$ 相当于先让全部的水走完全程，再扣掉多算的功，就得到了按路程的算法。
 
-- **课堂检查（自拟）**。有没有实数 $p$ 能使 $\displaystyle\int_0^{+\infty}x^{-p}\,dx$ 收敛？在 $1$ 处分开，左边要求 $p<1$，右边要求 $p>1$，所以不存在这样的 $p$。
+  $$
+  \underbrace{g\int_0^H h\,m'(h)\,dh}_{\text{按水层算}}
+  =gHM-g\int_0^H m(h)\,dh
+  =\underbrace{g\int_0^H[M-m(h)]\,dh}_{\text{按路程算}}.
+  $$
 
 #### 题型：找全瑕点，分别判断每一段的敛散性
 
