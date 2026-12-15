@@ -10,6 +10,8 @@ import TextbookAreaSlicingDemo from './TextbookAreaSlicingDemo.vue'
 import PolarAreaElementDemo from './PolarAreaElementDemo.vue'
 import ReflectionSubstitutionDemo from './ReflectionSubstitutionDemo.vue'
 import PumpingWorkDemo from './PumpingWorkDemo.vue'
+import WaterPressureDemo from './WaterPressureDemo.vue'
+import LiftingWorkDemo from './LiftingWorkDemo.vue'
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
@@ -23,6 +25,8 @@ const scenes = [
   { id: 'polar-area', label: '7 · 极坐标与面积元', component: PolarAreaElementDemo },
   { id: 'reflection-substitution', label: '8 · 反射代换与镜像积分', component: ReflectionSubstitutionDemo },
   { id: 'pumping-work', label: '9 · 抽水做功', component: PumpingWorkDemo },
+  { id: 'water-pressure', label: '10 · 半圆端面的水压力', component: WaterPressureDemo },
+  { id: 'lifting-work', label: '11 · 两桶水与一池水', component: LiftingWorkDemo },
 ]
 const sceneIds = scenes.map(({ id }) => id)
 const normalizeScene = (value) => (sceneIds.includes(value) ? value : 'exhaustion')
@@ -96,11 +100,11 @@ function selectScene(value) {
   background: transparent;
 }
 .demo-scene-nav {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  flex-wrap: wrap;
   margin: -6px 0 20px;
 }
-.demo-scene-nav button { min-height: 34px; padding: 5px 8px; }
+.demo-scene-nav button { flex-basis: 15%; min-height: 34px; padding: 5px 4px; }
+.demo-scene-nav button:nth-of-type(-n+5) { flex-basis: 19%; }
 .demo-scene-nav select {
   display: none;
   min-width: 0;
@@ -112,8 +116,8 @@ function selectScene(value) {
   font: inherit;
   font-size: 14px;
 }
-@media (max-width: 780px), (max-height: 800px) {
-  .demo-scene-nav { grid-template-columns: minmax(0, 1fr); margin: 0 0 14px; border: 0; }
+@media (max-width: 1119px), (max-height: 800px) {
+  .demo-scene-nav { display: grid; grid-template-columns: minmax(0, 1fr); margin: 0 0 14px; border: 0; }
   .demo-scene-nav button { display: none; }
   .demo-scene-nav select { display: block; }
   .definite-integral-demo { padding: 16px 20px; }

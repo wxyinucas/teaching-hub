@@ -12,6 +12,8 @@ import TextbookAreaSlicingDemo from '../src/components/demos/TextbookAreaSlicing
 import PolarAreaElementDemo from '../src/components/demos/PolarAreaElementDemo.vue'
 import ReflectionSubstitutionDemo from '../src/components/demos/ReflectionSubstitutionDemo.vue'
 import PumpingWorkDemo from '../src/components/demos/PumpingWorkDemo.vue'
+import WaterPressureDemo from '../src/components/demos/WaterPressureDemo.vue'
+import LiftingWorkDemo from '../src/components/demos/LiftingWorkDemo.vue'
 import {
   CIRCLE_SIDE_COUNTS,
   GOLDEN_ALPHA,
@@ -102,7 +104,7 @@ describe('definite integral approximation math', () => {
 })
 
 describe('definite integral topic demo', () => {
-  it('keeps the nine scenes behind one route-aware entry', async () => {
+  it('keeps the eleven scenes behind one route-aware entry', async () => {
     const route = reactive({ query: { scene: 'local', from: 'runbook' } })
     const replace = vi.fn()
     wrapper = mount(DefiniteIntegralDemo, {
@@ -152,11 +154,199 @@ describe('definite integral topic demo', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.findComponent(PumpingWorkDemo).exists()).toBe(true)
 
+    await wrapper.get('[data-scene="water-pressure"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'water-pressure', from: 'runbook' } })
+    route.query = { scene: 'water-pressure', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.findComponent(WaterPressureDemo).exists()).toBe(true)
+
+    await wrapper.get('[data-scene="lifting-work"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'lifting-work', from: 'runbook' } })
+    route.query = { scene: 'lifting-work', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.findComponent(LiftingWorkDemo).exists()).toBe(true)
+
     await wrapper.get('[data-scene="exhaustion"]').trigger('click')
     expect(replace).toHaveBeenLastCalledWith({ query: { scene: undefined, from: 'runbook' } })
     route.query = { from: 'runbook' }
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.circle-exhaustion-demo').exists()).toBe(true)
+  })
+
+  it('regroups the same work cells and keeps the progress when switching lifting methods', async () => {
+    wrapper = mount(LiftingWorkDemo)
+    const progress = wrapper.get('input[type="range"]')
+    const switchView = i => wrapper.get('[data-lift-view="' + i + '"]').trigger('click')
+    const check = (view, parts, total, lit) => {
+      expect(wrapper.get('[data-lift-view="' + view + '"]').attributes('aria-pressed')).toBe('true')
+      expect(wrapper.findAll('[data-lift-total] button').map(b => Number(b.text()))).toEqual(parts)
+      expect(wrapper.get('[data-lift-total] b').text()).toBe(total)
+      expect(wrapper.findAll('td.lit').map(cell => cell.text())).toEqual(lit)
+      expect(wrapper.find('.katex-error').exists()).toBe(false)
+    }
+
+    await wrapper.get('[data-lift-column="1"]').trigger('click')
+    check(0, [10, 60], '70 J', ['20', '40'])
+    await progress.setValue('0.5')
+    expect(wrapper.findAll('td.passing').map(cell => cell.text())).toEqual(['40'])
+    await switchView(1)
+    expect(progress.element.value).toBe('0.5')
+    expect(wrapper.get('[data-lift-row="1"]').attributes('aria-pressed')).toBe('true')
+    await wrapper.get('[data-lift-row="0"]').trigger('click')
+    check(1, [30, 40], '70 J', ['10', '20'])
+
+    await switchView(2)
+    expect(progress.element.value).toBe('0')
+    await wrapper.get('[data-lift-column="1"]').trigger('click')
+    check(2, [10, 40], '50 kJ', ['20', '20'])
+    await progress.setValue('0.25')
+    expect(wrapper.findAll('td.passing').map(cell => cell.text())).toEqual(['10', '20', '20'])
+    await switchView(3)
+    expect(progress.element.value).toBe('0.25')
+    expect(wrapper.get('[data-lift-row="1"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.get('.amount annotation').text()).toBe('10\\times 2=20')
+    await wrapper.get('[data-lift-row="0"]').trigger('click')
+    check(3, [30, 20], '50 kJ', ['10', '20'])
+    expect(wrapper.get('.amount annotation').text()).toBe('30\\times 1=30')
+    await switchView(0)
+    expect(progress.element.value).toBe('0')
+  })
+
+  it('holds the shallow bucket at one metre until the deeper bucket catches up', async () => {
+    wrapper = mount(LiftingWorkDemo)
+    await wrapper.get('[data-lift-view="1"]').trigger('click')
+    const progress = wrapper.get('input[type="range"]')
+    const buckets = () => wrapper.findAll('[data-mark="bucket"]').map(b => b.attributes('transform'))
+    const passing = () => wrapper.findAll('td.passing').map(cell => cell.text())
+    const initial = buckets()
+    await progress.setValue('0.5')
+    expect(buckets()[0]).toBe(initial[0])
+    expect(buckets()).toEqual(['translate(194 154)', 'translate(365 194)'])
+    expect(passing()).toEqual(['40'])
+    expect(wrapper.get('[data-lift-row="1"]').attributes('aria-pressed')).toBe('true')
+    await progress.setValue('0.75')
+    expect(buckets()).toEqual(['translate(194 134)', 'translate(365 134)'])
+    expect(passing()).toEqual(['10', '20'])
+    expect(wrapper.get('[data-lift-row="0"]').attributes('aria-pressed')).toBe('true')
+  })
+
+  it('picks up water from the stepped pool bottom up and highlights the corresponding path segment', async () => {
+    wrapper = mount(LiftingWorkDemo)
+    await wrapper.get('[data-lift-view="3"]').trigger('click')
+    for (const [progress, row, weight, passing] of [
+      ['0.25', 1, 7.5, ['20']],
+      ['0.5', 1, 15, ['20']],
+      ['0.75', 0, 25, ['10', '20']],
+    ]) {
+      await wrapper.get('input[type="range"]').setValue(progress)
+      expect(Number(wrapper.get('[data-mark="lift-front"]').attributes('data-weight'))).toBeCloseTo(weight)
+      expect(wrapper.get('[data-lift-row="' + row + '"]').attributes('aria-pressed')).toBe('true')
+      expect(wrapper.findAll('td.passing').map(cell => cell.text())).toEqual(passing)
+    }
+  })
+
+  it('pauses at the step and preserves that depth when comparing the two path views', async () => {
+    wrapper = mount(LiftingWorkDemo)
+    let tick
+    vi.spyOn(performance, 'now').mockReturnValue(0)
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(fn => { tick = fn; return 42 })
+    const switchView = i => wrapper.get('[data-lift-view="' + i + '"]').trigger('click')
+    const buckets = () => wrapper.findAll('[data-mark="bucket"]').map(b => b.attributes('transform'))
+    const level = ['translate(194 154)', 'translate(365 154)']
+    await switchView(1)
+    await wrapper.get('[data-lift-action="play"]').trigger('click')
+    for (const time of [6000, 6800]) {
+      tick(time)
+      await wrapper.vm.$nextTick()
+      expect(buckets()).toEqual(level)
+    }
+    await switchView(3)
+    expect(wrapper.get('[data-mark="lift-front"]').attributes('data-weight')).toBe('20')
+    tick(8350)
+    await wrapper.vm.$nextTick()
+    expect(wrapper.get('[data-mark="lift-front"]').attributes('data-weight')).toBe('30')
+    await wrapper.get('[data-lift-action="step"]').trigger('click')
+    await switchView(1)
+    expect(buckets()).toEqual(level)
+    expect(wrapper.get('[data-lift-action="play"]').text()).toBe('继续')
+  })
+
+  it('plays the lift to the rim and cancels replay on reset', async () => {
+    wrapper = mount(LiftingWorkDemo)
+    let tick
+    vi.spyOn(performance, 'now').mockReturnValue(0)
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(fn => { tick = fn; return 42 })
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+    const play = wrapper.get('[data-lift-action="play"]')
+    const progress = wrapper.get('input[type="range"]')
+    await play.trigger('click')
+    tick(4500)
+    await wrapper.vm.$nextTick()
+    expect(progress.element.value).toBe('0.5')
+    tick(9000)
+    await wrapper.vm.$nextTick()
+    expect(progress.element.value).toBe('1')
+    expect(play.text()).toBe('重播')
+    await play.trigger('click')
+    tick(1000)
+    await wrapper.vm.$nextTick()
+    cancel.mockClear()
+    await wrapper.get('[data-lift-action="reset"]').trigger('click')
+    expect(cancel).toHaveBeenCalledWith(42)
+    expect(progress.element.value).toBe('0')
+    expect(play.text()).toBe('向上提')
+  })
+
+  it('keeps the same chord while changing the coordinate, limits and pressure factor', async () => {
+    wrapper = mount(WaterPressureDemo)
+    const slider = () => wrapper.get('[data-action="pressure-coordinate"]')
+    const strip = () => wrapper.get('[data-mark="pressure-strip"] line').attributes()
+    const width = () => Number(strip().x2) - Number(strip().x1)
+    const formula = () => wrapper.get('.equation annotation').text()
+    const [surface, bottom] = wrapper.findAll('.ends button')
+    await surface.trigger('click')
+    const diameter = width()
+    expect(diameter).toBeGreaterThan(0)
+    await bottom.trigger('click')
+    expect(width()).toBe(0)
+    await slider().setValue('0.8')
+    const chord = strip()
+    expect(width()).toBeCloseTo(0.6 * diameter)
+    expect(formula()).toBe('\\int_0^R 1\\,dh=R')
+    await wrapper.get('[data-axis="y"]').trigger('click')
+    expect(strip()).toEqual(chord)
+    expect(slider().attributes()).toMatchObject({ min: '-1', max: '0' })
+    expect(slider().element.value).toBe('-0.8')
+    expect(formula()).toBe('\\int_{-R}^0 1\\,dy=R')
+    await wrapper.findAll('footer button')[1].trigger('click')
+    expect(formula()).toBe('F=\\int_{-R}^0 \\gamma(-y)\\cdot 2\\sqrt{R^2-y^2}\\,dy')
+    await wrapper.get('[data-axis="h"]').trigger('click')
+    expect(formula()).toBe('F=\\int_0^R \\gamma h\\cdot 2\\sqrt{R^2-h^2}\\,dh')
+    expect(wrapper.find('.katex-error').exists()).toBe(false)
+  })
+
+  it('sweeps in increasing coordinate order and stops when the coordinate changes', async () => {
+    wrapper = mount(WaterPressureDemo)
+    let advance
+    vi.spyOn(performance, 'now').mockReturnValue(10)
+    vi.spyOn(window, 'requestAnimationFrame').mockImplementation(fn => { advance = fn; return 42 })
+    const cancel = vi.spyOn(window, 'cancelAnimationFrame').mockImplementation(() => {})
+    const play = wrapper.get('[data-action="pressure-play"]')
+    const coordinate = () => Number(wrapper.get('[data-action="pressure-coordinate"]').element.value)
+    await play.trigger('click')
+    expect(coordinate()).toBe(0)
+    advance(4510)
+    await wrapper.vm.$nextTick()
+    expect(coordinate()).toBeCloseTo(0.5)
+    await wrapper.get('[data-axis="y"]').trigger('click')
+    expect(cancel).toHaveBeenCalledWith(42)
+    expect(coordinate()).toBeCloseTo(-0.5)
+    await play.trigger('click')
+    expect(coordinate()).toBe(-1)
+    advance(9010)
+    await wrapper.vm.$nextTick()
+    expect(coordinate()).toBe(0)
+    expect(play.text()).toBe('扫描端面')
   })
 
   it('links the top water layer to the work per unit drop as the tank drains', async () => {

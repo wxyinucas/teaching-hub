@@ -1,8 +1,7 @@
 import {
-  DoubleSide, Matrix4, Mesh, OrthographicCamera, PlaneGeometry, Scene,
-  ShaderMaterial, Vector3, WebGLRenderer,
+  DoubleSide, Mesh, PlaneGeometry, Scene, ShaderMaterial, WebGLRenderer,
 } from 'three'
-import { OrbitControls } from 'three/addons/controls/OrbitControls.js'
+import { createProjectionView } from './projectionView.js'
 
 // z is vertical. Each slice, tangent and label is projected through the same
 // camera as the mesh, so the SVG annotations stay sharp at any zoom.
@@ -81,110 +80,41 @@ function softwareSurface(canvas, extent, heightAt) {
 }
 
 export function createSurfaceScene(canvas, heightAt, extent, onProject) {
-  const camera = new OrthographicCamera(-1, 1, 1, -1, 0.1, 100)
-  camera.up.set(0, 0, 1)
-  const defaultPosition = new Vector3(5, -8, 4.8)
-  camera.position.copy(defaultPosition)
-  const controls = new OrbitControls(camera, canvas)
-  controls.enablePan = false
-  controls.minZoom = 0.7
-  controls.maxZoom = 2.6
-  controls.rotateSpeed = 0.7
-  controls.zoomSpeed = 0.7
-
   const context = canvas.getContext('webgl2', { antialias: true, alpha: true })
   const renderer = context && new WebGLRenderer({ canvas, context, alpha: true, antialias: true })
   const scene = new Scene()
   const mesh = renderer && surfaceMesh(heightAt, extent)
   if (mesh) scene.add(mesh)
   const fallback = !renderer && softwareSurface(canvas, extent, heightAt)
-  let width, height, ratio, frame
-
-  function render() {
-    camera.updateMatrixWorld()
-    const matrix = new Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse)
-    const p = new Vector3()
-    const project = (x, y, z) => {
-      p.set(x, y, z).applyMatrix4(matrix)
-      return [(p.x + 1) * width / 2, (1 - p.y) * height / 2, p.z]
-    }
-    if (renderer) renderer.render(scene, camera)
-    else fallback(project, width, height, ratio)
-    onProject(project)
-  }
-
-  function resize() {
-    width = canvas.clientWidth
-    height = canvas.clientHeight
-    if (!width || !height) return
-    ratio = Math.min(2, window.devicePixelRatio || 1)
-    if (renderer) {
-      renderer.setPixelRatio(ratio)
-      renderer.setSize(width, height, false)
-    } else {
-      canvas.width = width * ratio
-      canvas.height = height * ratio
-    }
-    const scale = Math.min(width / 6.5, height / 6.15) * (2 / extent)
-    camera.right = width / (2 * scale)
-    camera.left = -camera.right
-    camera.top = height / (2 * scale)
-    camera.bottom = -camera.top
-    camera.updateProjectionMatrix()
-    render()
-  }
-
-  function stop() {
-    cancelAnimationFrame(frame)
-  }
-
-  // An xz projection looks along +y; a yz projection looks along -x.
-  // Interpolate azimuth along the shorter arc to avoid crossing the origin.
-  function setView(axis) {
-    stop()
-    const target = axis === 'x' ? new Vector3(0, -1, 0)
-      : axis === 'y' ? new Vector3(1, 0, 0) : defaultPosition
-    const start = camera.position.clone()
-    const angle = Math.atan2(start.y, start.x)
-    const delta = Math.atan2(target.y, target.x) - angle
-    const turn = Math.atan2(Math.sin(delta), Math.cos(delta))
-    const elevation = v => Math.atan2(v.z, Math.hypot(v.x, v.y))
-    const zoom = camera.zoom
-    const startTime = performance.now()
-    const reduced = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
-    const tick = time => {
-      const fraction = reduced ? 1 : Math.min(1, (time - startTime) / 550)
-      const t = fraction * fraction * (3 - 2 * fraction)
-      const a = angle + turn * t
-      const b = (1 - t) * elevation(start) + t * elevation(target)
-      const r = defaultPosition.length()
-      camera.position.set(r * Math.cos(a) * Math.cos(b), r * Math.sin(a) * Math.cos(b), r * Math.sin(b))
-      camera.zoom = zoom + ((axis ? 1.18 : 1) - zoom) * t
-      camera.updateProjectionMatrix()
-      controls.update()
-      if (fraction < 1) frame = requestAnimationFrame(tick)
-    }
-    tick(startTime)
-  }
-
-  const observer = new ResizeObserver(resize)
-  observer.observe(canvas)
-  resize()
-  controls.addEventListener('change', render)
-  controls.addEventListener('start', stop)
-  canvas.addEventListener('webglcontextrestored', render)
+  let ratio
+  const view = createProjectionView(canvas, {
+    position: [5, -8, 4.8],
+    span: [6.5 * extent / 2, 6.15 * extent / 2],
+    onResize(width, height, pixelRatio) {
+      ratio = pixelRatio
+      if (renderer) {
+        renderer.setPixelRatio(ratio)
+        renderer.setSize(width, height, false)
+      } else {
+        canvas.width = width * ratio
+        canvas.height = height * ratio
+      }
+    },
+    onProject(project, width, height, camera) {
+      if (renderer) renderer.render(scene, camera)
+      else fallback(project, width, height, ratio)
+      onProject(project)
+    },
+  })
+  canvas.addEventListener('webglcontextrestored', view.render)
   return {
-    setView,
+    setView: view.setView,
     dispose() {
-      stop()
-      observer.disconnect()
-      controls.removeEventListener('change', render)
-      controls.removeEventListener('start', stop)
-      controls.dispose()
+      canvas.removeEventListener('webglcontextrestored', view.render)
+      view.dispose()
       mesh?.geometry.dispose()
       mesh?.material.dispose()
       renderer?.dispose()
-      canvas.removeEventListener('webglcontextrestored', render)
     },
   }
 }
