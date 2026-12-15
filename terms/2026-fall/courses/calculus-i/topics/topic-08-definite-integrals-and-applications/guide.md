@@ -4802,17 +4802,36 @@ $$
 
 两个端点 $0,2$ 都是瑕点。把 $x$ 换成 $2-x$，根号内的乘积不变，因此在 $1$ 处分开后，两段可以通过反射代换相互对应。
 
-由 $x(2-x)=1-(x-1)^2$，左半段令 $u=1-x$，则 $dx=-du$。当 $x$ 从 $\varepsilon$ 走到 $1$ 时，$u$ 从 $1-\varepsilon$ 走到 $0$。这就回到了例 4 中 $a=1$ 的情形。
+**在左半段认出例 4。** 由 $x(2-x)=1-(x-1)^2$，令 $u=1-x$，则 $dx=-du$。取 $0<\varepsilon<1$。当 $x$ 从 $\varepsilon$ 走到 $1$ 时，$u$ 从 $1-\varepsilon$ 走到 $0$。交换积分上下限，恰好消去负号。
 
 $$
 \int_0^1\frac{dx}{\sqrt{x(2-x)}}
 =\lim_{\varepsilon\to0^+}\int_0^{1-\varepsilon}
-\frac{du}{\sqrt{1-u^2}}=\frac\pi2.
+\frac{du}{\sqrt{1-u^2}}.
+$$
+
+**再令 $u=\sin t$ 消去根式。** 当 $u$ 从 $0$ 增至 $1-\varepsilon$ 时，$t$ 从 $0$ 增至 $\arcsin(1-\varepsilon)<\pi/2$。在这段区间上 $\cos t>0$，所以
+
+$$
+du=\cos t\,dt,\qquad
+\sqrt{1-u^2}=\sqrt{1-\sin^2 t}=|\cos t|=\cos t.
+$$
+
+微元中的 $\cos t$ 恰好与分母约去，得到
+
+$$
+\begin{aligned}
+\int_0^1\frac{dx}{\sqrt{x(2-x)}}
+&=\lim_{\varepsilon\to0^+}\int_0^{\arcsin(1-\varepsilon)}
+\frac{\cos t}{\cos t}\,dt\\
+&=\lim_{\varepsilon\to0^+}\arcsin(1-\varepsilon)
+=\frac{\pi}{2}.
+\end{aligned}
 $$
 
 右半段由反射代换也收敛且等于 $\pi/2$，原积分为 $\boxed{\pi}$。
 
-#### 2025 年选择题 5：直接代入端点也可能得到一个看似合理的数
+#### 2025 年选择题 5：裂项后识别发散的 $p$ 型积分
 
 计算 $\displaystyle\int_0^4\frac{dx}{x^2-x-6}$，或判断它是否发散。
 
@@ -4823,18 +4842,45 @@ $$
 \mathrm D.\ \frac15\ln\frac37
 $$
 
-由 $x^2-x-6=(x-3)(x+2)$，区间内有一个瑕点 $3$。在它的左侧，取 $0<u<3$，先裂项再积分。
+**先找瑕点。** 由 $x^2-x-6=(x-3)(x+2)$，分母的两个零点中只有 $3$ 在积分区间内，必须在这里分开。
+
+**用待定系数法裂项。** 这是有理真分式，分母有两个不同的一次因式，每个因式对应一个常数分子。设
 
 $$
-\begin{aligned}
-\int_0^u\frac{dx}{x^2-x-6}
-&=\frac15\int_0^u\left(\frac1{x-3}-\frac1{x+2}\right)dx\\
-&=\frac15\left(\ln\frac{3-u}{u+2}-\ln\frac32\right)
-\longrightarrow-\infty\qquad(u\to3^-).
-\end{aligned}
+\frac1{(x-3)(x+2)}
+=\frac{A}{x-3}+\frac{B}{x+2}.
 $$
 
-左侧已经发散，选 $\boxed{\mathrm C}$。若直接将 $0,4$ 代入 $\frac15\ln\left|\frac{x-3}{x+2}\right|$ 作差，会得到有限值 $\frac15\ln\frac19$。这里被积函数有正有负，单凭答案的符号看不出错误。
+通分后比较分子，得到多项式恒等式 $1=A(x+2)+B(x-3)$。在这个恒等式中分别取 $x=3$ 和 $x=-2$，每次都能消去一项。
+
+$$
+\begin{cases}
+x=3 &\Rightarrow 1=5A\Rightarrow A=\tfrac15,\\[3pt]
+x=-2 &\Rightarrow 1=-5B\Rightarrow B=-\tfrac15.
+\end{cases}
+$$
+
+因此
+
+$$
+\frac1{x^2-x-6}
+=\frac15\left(\frac1{x-3}-\frac1{x+2}\right).
+$$
+
+**先查右侧。** 在 $(3,4]$ 上，$x-3$ 正好是到瑕点的距离。取 $0<\varepsilon<1$，有
+
+$$
+\int_{3+\varepsilon}^4\frac{dx}{x^2-x-6}
+=\frac15\left(
+\int_{3+\varepsilon}^4\frac{dx}{x-3}
+-\int_{3+\varepsilon}^4\frac{dx}{x+2}
+\right).
+$$
+
+- 第一项是例 6 中 $p=1$ 的情形，$\varepsilon\to0^+$ 时趋于 $+\infty$。
+- 第二项的被积函数在 $[3,4]$ 上连续，没有瑕点，积分趋于有限值。
+
+右侧积分发散，原积分就发散，选 $\boxed{\mathrm C}$。
 
 #### 2022 年选择题 5：相同区间内的瑕点可能在不同位置
 

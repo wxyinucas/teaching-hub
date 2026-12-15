@@ -6106,13 +6106,31 @@ $$
   $$
   \int_0^1\frac{dx}{\sqrt{x(2-x)}}
   =\lim_{\varepsilon\to0^+}\int_0^{1-\varepsilon}
-    \frac{du}{\sqrt{1-u^2}}
-  =\frac{\pi}{2}.
+    \frac{du}{\sqrt{1-u^2}}.
   $$
 
-  反射代换保证右半段也收敛且同值，原积分为 $\boxed{\pi}$。这里能少算一次，因为一侧的收敛性已经保证了另一侧的收敛性。
+- **再令 $u=\sin t$ 消去根式**。取 $0<\varepsilon<1$。当 $u$ 从 $0$ 增至 $1-\varepsilon$ 时，$t$ 从 $0$ 增至 $\arcsin(1-\varepsilon)<\pi/2$。在这段区间上 $\cos t>0$，所以
 
-##### 2025 年选择题 5（3 分）｜跨过瑕点也可能算出一个看似合理的数
+  $$
+  du=\cos t\,dt,\qquad
+  \sqrt{1-u^2}=\sqrt{1-\sin^2 t}=|\cos t|=\cos t.
+  $$
+
+  微元中的 $\cos t$ 恰好与分母约去，得到
+
+  $$
+  \begin{aligned}
+  \int_0^1\frac{dx}{\sqrt{x(2-x)}}
+  &=\lim_{\varepsilon\to0^+}\int_0^{\arcsin(1-\varepsilon)}
+    \frac{\cos t}{\cos t}\,dt\\
+  &=\lim_{\varepsilon\to0^+}\arcsin(1-\varepsilon)
+  =\frac{\pi}{2}.
+  \end{aligned}
+  $$
+
+- **由对称性得到右半段**。反射代换保证右半段也收敛且同值，原积分为 $\boxed{\pi}$。
+
+##### 2025 年选择题 5（3 分）｜裂项后识别发散的 $p$ 型积分
 
 - **题目**。积分 $\displaystyle\int_0^4\frac{dx}{x^2-x-6}$（　）。
 
@@ -6123,25 +6141,44 @@ $$
   \mathrm D.\ \frac15\ln\frac37
   $$
 
-- **标位置**。$x^2-x-6=(x-3)(x+2)$。$-2$ 在区间外，$3$ 在区间内。这里被积函数有正有负，例 5 的符号检查已经帮不上忙。
-- **分段后先查左边**。由部分分式分解，
+- **标位置**。$x^2-x-6=(x-3)(x+2)$。只有 $x=3$ 在积分区间内，必须在这里分开。
+- **用待定系数法裂项**。这是有理真分式，分母有两个不同的一次因式，每个因式对应一个常数分子。设
 
   $$
   \frac1{(x-3)(x+2)}
+  =\frac{A}{x-3}+\frac{B}{x+2}.
+  $$
+
+  通分后比较分子，得到多项式恒等式 $1=A(x+2)+B(x-3)$。分别取 $x=3$ 和 $x=-2$，让其中一项为零，
+
+  $$
+  \begin{cases}
+  x=3 &\Rightarrow 1=5A\Rightarrow A=\tfrac15,\\[3pt]
+  x=-2 &\Rightarrow 1=-5B\Rightarrow B=-\tfrac15.
+  \end{cases}
+  $$
+
+  因此
+
+  $$
+  \frac1{x^2-x-6}
   =\frac15\left(\frac1{x-3}-\frac1{x+2}\right).
   $$
 
-  取 $0<u<3$，有
+- **先查右侧**。在 $(3,4]$ 上，$x-3$ 正好是到瑕点的距离。取 $0<\varepsilon<1$，有
 
   $$
-  \int_0^u\frac{dx}{x^2-x-6}
-  =\frac15\left(\ln\frac{3-u}{u+2}-\ln\frac32\right)
-  \longrightarrow-\infty\qquad(u\to3^-).
+  \int_{3+\varepsilon}^4\frac{dx}{x^2-x-6}
+  =\frac15\left(
+  \int_{3+\varepsilon}^4\frac{dx}{x-3}
+  -\int_{3+\varepsilon}^4\frac{dx}{x+2}
+  \right).
   $$
 
-  左侧已经发散，选 $\boxed{\mathrm C}$。
+  - 第一项是例 6 中 $p=1$ 的情形，$\varepsilon\to0^+$ 时趋于 $+\infty$。
+  - 第二项的被积函数在 $[3,4]$ 上连续，没有瑕点，积分趋于有限值。
 
-- **对照误算**。若直接把 $0,4$ 代入 $\dfrac15\ln\left|\dfrac{x-3}{x+2}\right|$ 作差，会得到有限值 $\dfrac15\ln\dfrac19$。这一步漏掉了 $3$ 左右两侧的极限。
+  右侧积分发散，原积分就发散，选 $\boxed{\mathrm C}$。
 
 ##### 2022 年选择题 5（3 分）｜先标出每个选项要考察的位置
 
