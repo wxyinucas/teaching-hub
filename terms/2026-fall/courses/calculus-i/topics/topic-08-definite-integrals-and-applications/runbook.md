@@ -5837,7 +5837,7 @@ $$
 
 - **题目原型**。被积函数在每个有限闭子区间上可积，积分限含有一个或两个无穷端点。判断积分是否收敛，若收敛，求出积分值。
 - **算法步骤**
-  1. **标端点**。两端都是无穷时，选一个固定点分开。若被积函数是奇函数或偶函数，就在原点分开，由一侧的结果推出另一侧的敛散性。
+  1. **标端点**。若积分区间是 $(-\infty,+\infty)$，选一个固定点分开。此时若被积函数具有奇偶性，取分点 $0$，由一侧的结果判断另一侧的敛散性。
   2. **判断每一侧**。原函数容易求，就先在有限区间上积分，再取极限。只问敛散性且被积函数在尾部非负时，也可以和已知敛散性的幂函数比较。
   3. **合并结果**。任何一侧发散，原积分就发散。各侧都收敛，才能相加或用原函数在两端的极限作差。
 
@@ -6025,33 +6025,44 @@ $$
 
 > page 198、200，例 3 与例 6
 
-- **同一块面积，换个方向切**。设 $p>0$，画出 $y=1/x^p$ 在 $0<x\le1$ 上的图像。竖着切，曲线下方的面积是 $\displaystyle\int_0^1\frac{dx}{x^p}$。这块区域向上无限延伸。如果改成横切，让高度 $y$ 走向无穷远，就回到了例 3 的情形。
-  - 打开[幂函数与反函数 Demo](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=power-reflection)，从“竖切”切换到“横切”。在 $y=1$ 处画一条水平线，下方恰好是一个**单位正方形**。
-  - 在 $y>1$ 处，水平线段从 $y$ 轴出发，右端落在曲线上。由 $y=x^{-p}$ 解出 $x=y^{-1/p}$，这就是线段的长度。竖切时让左边界趋于 $0$，横切时让上边界趋于 $+\infty$，两种切法都逐渐铺满同一块区域。
-
-    $$
-    \underbrace{\int_0^1\frac{dx}{x^p}}_{\text{竖切}}
-    =\underbrace{1}_{\text{单位正方形}}
-    +\underbrace{\int_1^{+\infty}\frac{dy}{y^{1/p}}}_{\text{上方的区域横切}}.
-    $$
-
-  - **沿 $y=x$ 翻折**。保留正方形，只把上方的区域翻到右边。原来向上无限延伸的部分变成了向右无限延伸的尾部，水平线段变成等长的竖直线段。两块区域面积相同，可能都有限，也可能都无限大。
-
-- **反函数把指数变成了倒数**。正方形的面积有限，只需判断翻折后的尾部。由例 3，
+- **从零点回到无穷远**。刚才的 $1/\sqrt{x}$ 和 $1/x^2$ 在零点附近都无界，前者的积分收敛，后者却发散。把它们写成同一种形式，设 $p>0$，讨论
 
   $$
-  \int_0^1\frac{dx}{x^p}\ \text{收敛}
-  \iff \int_1^{+\infty}\frac{dy}{y^{1/p}}\ \text{收敛}
-  \iff \frac1p>1
-  \iff \boxed{p<1}.
+  \int_0^1\frac{dx}{x^p}.
   $$
 
-  - 当 $0<p<1$ 时，由例 3 还能直接读出总面积 $\displaystyle 1+\frac{1}{1/p-1}=\frac{1}{1-p}$。
-  - 分界处 $p=1$，$y=1/x$ 的反函数就是它自己。无穷远处每把右端点翻倍，零点附近每把左端点减半，新增的面积都是 $\ln 2$，两端都发散。
+  打开[幂函数与反函数 Demo](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=power-reflection)，选“竖切”。把竖条向左移，$x\to0^+$ 时，竖条的高度 $y=x^{-p}\to+\infty$。例 3 已经解决了无穷远处的幂函数积分，正好试着用高度 $y$ 换掉 $x$。
+
+- **普通换元：用高度给竖条标位置**。先把左端截在 $x=\varepsilon$，其中 $0<\varepsilon<1$，记对应的高度为 $Y=\varepsilon^{-p}$。
+  - 由 $y=x^{-p}$ 解出 $x=y^{-1/p}$，于是 $dx=-\dfrac1p y^{-1/p-1}\,dy$。
+  - 当 $x$ 从 $\varepsilon$ 走到 $1$ 时，$y$ 从 $Y$ 降到 $1$。因此
+
+    $$
+    \begin{aligned}
+    \int_\varepsilon^1\frac{dx}{x^p}
+    &=\int_Y^1 y\left(-\frac1p y^{-1/p-1}\right)dy\\
+    &=\frac1p\int_1^Y\frac{dy}{y^{1/p}}.
+    \end{aligned}
+    $$
+
+  - **反函数把指数变成了倒数**。令 $\varepsilon\to0^+$，则 $Y\to+\infty$。前面的正常数 $1/p$ 不影响敛散性，由例 3，
+
+    $$
+    \int_0^1\frac{dx}{x^p}\ \text{收敛}
+    \iff \int_1^{+\infty}\frac{dy}{y^{1/p}}\ \text{收敛}
+    \iff \frac1p>1
+    \iff \boxed{p<1}.
+    $$
+
+- **同一块面积，改成横切**。在 Demo 中切到“横切”，再选“沿 $y=x$ 翻折”。
+  - 在 $y=1$ 处画一条水平线。下方是一个面积为 $1$ 的正方形，**总面积是否有限，只看上方那一块**。
+  - 在 $y>1$ 处，横条从 $y$ 轴伸到曲线，宽度为 $x=y^{-1/p}$。沿 $y=x$ 翻折后，横条变成等长的竖条，正方形上方的区域就变成了曲线 $y=x^{-1/p}$ 从 $x=1$ 开始的尾部。
 
 - **直接判断刚才的两个例子**。
-  - $p=\tfrac12<1$，所以 $\displaystyle\int_0^1\frac{dx}{\sqrt{x}}$ 收敛。翻折后指数为 $2$，总面积为 $1+1=2$。
-  - $p=2>1$，所以 $\displaystyle\int_0^1\frac{dx}{x^2}$ 发散。翻折后指数为 $\tfrac12$，正是开场时看过的 $1/\sqrt{x}$ 的右侧尾部。
+  - $p=\tfrac12<1$，所以 $\displaystyle\int_0^1\frac{dx}{\sqrt{x}}$ 收敛。
+  - $p=2>1$，所以 $\displaystyle\int_0^1\frac{dx}{x^2}$ 发散。
+
+- **回到开场的抽水做功**。抽同一池水，可以按水层算功，也可以按路程算功。求同一块面积，可以竖着加，也可以横着加。
 
 - **教材例 6，瑕点移到 $a$**。设 $a<b$。令 $t=\dfrac{x-a}{b-a}$，把区间缩放到 $[0,1]$，则
 
@@ -6071,61 +6082,9 @@ $$
   \end{aligned}}
   $$
 
+  分界处 $p=1$，$y=1/x$ 的反函数就是它自己。无穷远处每把右端点翻倍，零点附近每把左端点减半，新增的面积都是 $\ln 2$，两端都发散。
+
 - **课堂检查（自拟）**。有没有实数 $p$ 能使 $\displaystyle\int_0^{+\infty}x^{-p}\,dx$ 收敛？在 $1$ 处分开，左边要求 $p<1$，右边要求 $p>1$，所以不存在这样的 $p$。
-
-- **比较：直接换元，能看见那个单位正方形吗？** 取已经知道收敛的情形 $0<p<1$。先把左端截在 $x=\varepsilon$，其中 $0<\varepsilon<1$，记对应的高度为 $Y=\varepsilon^{-p}$。
-  - **普通换元，仍然竖着切**。令 $y=x^{-p}$，则 $x=y^{-1/p}$，$dx=-\dfrac1p y^{-1/p-1}\,dy$。当 $x$ 从 $\varepsilon$ 走到 $1$ 时，$y$ 从 $Y$ 降到 $1$。
-
-    $$
-    \begin{aligned}
-    \int_\varepsilon^1 y\,dx
-    &=\int_Y^1 y\left(-\frac1p y^{-1/p-1}\right)dy\\
-    &=\frac1p\int_1^Y y^{-1/p}\,dy.
-    \end{aligned}
-    $$
-
-    换元后，用竖条顶端的高度 $y$ 来确定它的位置。每根竖条仍从 $x$ 轴量到曲线，底下高度为 $1$ 的那一段已经算在里面了，所以没有单独的 $+1$。
-
-  - **分部积分，把竖条换成横条**。横条的宽度是 $x$，厚度是 $dy$。要把 $y\,dx$ 换成 $x\,dy$，正好用乘积的微分公式 $d(xy)=y\,dx+x\,dy$。
-
-    $$
-    \begin{aligned}
-    \int_\varepsilon^1 y\,dx
-    &=\bigl[xy\bigr]_\varepsilon^1-\int_\varepsilon^1 x\,y'(x)\,dx\\
-    &=\bigl[xy\bigr]_\varepsilon^1-\int_Y^1 y^{-1/p}\,dy\\
-    &=\underbrace{1\times1}_{\text{单位正方形}}
-      -\underbrace{\varepsilon Y}_{\text{左侧截去的长方形}}
-      +\underbrace{\int_1^Y y^{-1/p}\,dy}_{\text{正方形上方的横条}}.
-    \end{aligned}
-    $$
-
-    在图上补画 $x=\varepsilon$ 和 $y=Y$。横着切时，从 $y$ 轴一直量到曲线，比原来竖切的区域多算了左侧宽 $\varepsilon$、高 $Y$ 的长方形，所以要减去它。令 $\varepsilon\to0^+$，由 $0<p<1$ 得 $\varepsilon Y=\varepsilon^{1-p}\to0$，边界项就只剩下单位正方形的面积 $1$。
-
-  - **把两种结果并排看**。取刚才的 $p=\tfrac12$，同一块面积可以写成
-
-    $$
-    \int_0^1\frac{dx}{\sqrt{x}}
-    =\underbrace{2\int_1^{+\infty}\frac{dy}{y^2}}_{\text{普通换元}}
-    =\underbrace{1+\int_1^{+\infty}\frac{dy}{y^2}}_{\text{分部积分}}
-    =2.
-    $$
-
-- **回到开场的抽水做功**。按水层算，每一层要走多远？按路程算，每一段路有多重的水要经过？把 $h$ 和 $m(h)$ 放进同一个乘积微分公式，
-
-  $$
-  \begin{aligned}
-  y\,dx&=d(xy)-x\,dy,\\
-  h\,dm&=d(hm)-m\,dh.
-  \end{aligned}
-  $$
-
-  算面积时，边界项留下了单位正方形。算功时，乘上 $g$，边界项 $gHM$ 相当于先让全部的水走完全程，再扣掉多算的功，就得到了按路程的算法。
-
-  $$
-  \underbrace{g\int_0^H h\,m'(h)\,dh}_{\text{按水层算}}
-  =gHM-g\int_0^H m(h)\,dh
-  =\underbrace{g\int_0^H[M-m(h)]\,dh}_{\text{按路程算}}.
-  $$
 
 #### 题型：找全瑕点，分别判断每一段的敛散性
 
@@ -6224,24 +6183,34 @@ $$
     \longrightarrow\frac12\ln2.
     $$
 
-##### 机动：教材第 200 页习题 5-8 第 3 题｜一个有限瑕点和一个无穷端点
+##### 教材第 200 页习题 5-8 第 3 题｜一个有限瑕点和一个无穷端点
 
 - **题目**。计算 $\displaystyle\int_1^{+\infty}\frac{dx}{x\sqrt{x-1}}$。
-- **识别**。在 $1$ 处根号为零，右端又是 $+\infty$。取 $x=2$ 分段，正好使 $\sqrt{x-1}=1$。
-- **同一个换元，两个独立极限**。在 $x>1$ 时令 $t=\sqrt{x-1}$，则 $x=1+t^2$，$dx=2t\,dt$。分别在截短后的区间上换元，
+- **先标出两端**。左端 $x=1$ 处根号为零，被积函数趋于正无穷。右端又要让 $x\to+\infty$。在 $x=2$ 处分开，左段只让下限趋于 $1$，右段只让上限趋于 $+\infty$。
+- **同一个换元**。分母里有 $\sqrt{x-1}$，令 $t=\sqrt{x-1}$，则 $x=1+t^2$，$dx=2t\,dt$。在截短后的区间上，$t>0$，微元中的 $t$ 恰好消去分母中的根式。
+
+  $$
+  \frac{dx}{x\sqrt{x-1}}
+  =\frac{2t\,dt}{(1+t^2)t}
+  =\frac{2\,dt}{1+t^2}.
+  $$
+
+- **两个独立的极限**。分点 $x=2$ 对应 $t=1$。左段从 $x=1+\varepsilon$ 积到 $2$，右段从 $2$ 积到 $b$。分别换元，
 
   $$
   \begin{aligned}
   \int_1^2\frac{dx}{x\sqrt{x-1}}
-  &=\lim_{\varepsilon\to0^+}\int_{\sqrt{\varepsilon}}^1\frac{2\,dt}{1+t^2}
+  &=\lim_{\varepsilon\to0^+}\int_{\sqrt{\varepsilon}}^1\frac{2\,dt}{1+t^2}\\
+  &=\lim_{\varepsilon\to0^+}2\left(\frac\pi4-\arctan\sqrt{\varepsilon}\right)
   =\frac{\pi}{2},\\
   \int_2^{+\infty}\frac{dx}{x\sqrt{x-1}}
-  &=\lim_{b\to+\infty}\int_1^{\sqrt{b-1}}\frac{2\,dt}{1+t^2}
+  &=\lim_{b\to+\infty}\int_1^{\sqrt{b-1}}\frac{2\,dt}{1+t^2}\\
+  &=\lim_{b\to+\infty}2\left(\arctan\sqrt{b-1}-\frac\pi4\right)
   =\frac{\pi}{2}.
   \end{aligned}
   $$
 
-  两段都收敛，原积分为 $\boxed{\pi}$。
+  换元后，左端的 $t=0$ 已经是普通端点，右端仍须考察无穷远处的尾部。两段都收敛，原积分为 $\boxed{\pi}$。
 
 #### P2 收束：先找要取极限的位置，再判断能否相加
 
