@@ -1434,3 +1434,193 @@ $$
 雪堆的初始半径为 $r_0$，开始融化的 $3$ 小时内，融化了原体积的 $\dfrac78$。
 
 从开始到全部融化需要多少时间？
+
+---
+<!-- layout: question -->
+# 专题一 · 反射与周期平移
+> 抽象函数与具体函数相乘的定积分
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 复习例题
+
+设 $f$ 在 $[0,1]$ 上连续。证明
+
+$$
+\int_0^\pi x f(\sin x)\,\mathrm{d}x
+=\frac{\pi}{2}\int_0^\pi f(\sin x)\,\mathrm{d}x.
+$$
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 2022 年证明题 2（7 分）
+
+设 $f$ 是以 $\pi$ 为周期的连续函数。证明
+
+$$
+\int_0^{2\pi}(\sin x+x)f(x)\,\mathrm{d}x
+=\int_0^\pi(2x+\pi)f(x)\,\mathrm{d}x.
+$$
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 综合练习（自拟）
+
+设 $f$ 在 $[0,1]$ 上连续。证明
+
+$$
+\int_0^{2\pi}(\cos x+x)f(|\sin x|)\,\mathrm{d}x
+=\pi\int_0^{2\pi}f(|\sin x|)\,\mathrm{d}x.
+$$
+
+---
+<!-- layout: question -->
+# 专题二 · 积分上限函数与微分学
+> 可导性、极限、拐点与最值
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 2021 年证明题 1（9 分）
+
+已知
+
+$$
+f(x)=\begin{cases}
+x,& x<0,\\
+x+1,& x\ge 0,
+\end{cases}
+\qquad F(x)=\int_{-1}^x f(t)\,\mathrm{d}t.
+$$
+
+求 $F(x)$ 在 $[-1,1]$ 上的表达式，并证明它在 $x=0$ 处不可导。
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 2023 年填空题 4（3 分）
+
+设 $g$ 连续，且
+
+$$
+f(x)=\int_0^1 g(xt)\,\mathrm{d}t,\qquad
+\lim_{x\to0}\frac{g(x)}{\sin x}=6.
+$$
+
+求 $f'(0)$。
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 2021 年选择题 5（3 分）
+
+设 $f(x)=\displaystyle x^2-\int_0^{x^2}\cos t\,\mathrm{d}t$，$g(x)=\sin^6 x$。
+
+当 $x\to0$ 时，$f(x)$ 是 $g(x)$ 的（　　）。
+
+A. 高阶无穷小　　　B. 低阶无穷小
+
+C. 等价无穷小　　　D. 同阶但非等价无穷小
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 2020 年计算题 1（8 分）
+
+求极限
+
+$$
+\lim_{x\to0}
+\frac{\displaystyle\int_0^{\sin^2 x}\ln(1+t^2)\,\mathrm{d}t}
+{x^2(\mathrm{e}^{2x}-1)}.
+$$
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 2024 年选择题 3（3 分）
+
+极限 $\displaystyle\lim_{x\to\infty}\frac{\displaystyle\int_0^{x^2}\arctan t\,\mathrm{d}t}{x^2}$ 的值为（　　）。
+
+A. $0$　　　　B. $1$　　　　C. $\dfrac{\pi}{2}$　　　　D. $\infty$
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 2021 年计算题 5 第（1）问
+
+设
+
+$$
+F(x)=\int_0^{x^2}\mathrm{e}^{-t^2}\,\mathrm{d}t.
+$$
+
+求曲线 $y=F(x)$ 的拐点。
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 2023 年应用与证明题 1（7 分）
+
+设曲线 $y=f(x)$（$x>0$）经过点 $(1,2)$，$f$ 可导且满足
+
+$$
+f'(\mathrm{e}^t)=1-t,\qquad t\in\mathbb R.
+$$
+
+1. 求 $f(x)$。
+2. 求 $F(x)=\displaystyle\int_1^x f(t)\,\mathrm{d}t$ 在 $(0,+\infty)$ 上的最大值。
+
+---
+<!-- layout: question -->
+# 机动练习
+> 黎曼和、微元法与旋转体最值
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 机动一 · 黎曼和（自拟）
+
+求极限
+
+$$
+\lim_{n\to\infty}\sum_{k=1}^n\frac{n}{n^2+(2k-1)^2}.
+$$
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 机动二 · 2023 年选择题 5 拓展
+
+区域 $D$ 由 $y=x^2$ 和 $y=1$ 围成，长度以米计。设水的密度为 $\rho$，重力加速度为 $g$。
+
+1. 求 $D$ 的面积。
+2. 求 $D$ 绕 $y$ 轴旋转一周所得立体的体积。
+3. 将该立体视为敞口容器，装满水。忽略损耗，求把水全部抽到容器口所做的功。
+4. 平板 $D$ 竖直放置，上沿与水面齐平。求一侧的水压力。
+
+---
+<!-- layout: exercise -->
+<!-- timer: 60 -->
+<!-- formulas: none -->
+# 机动三 · 2022 年应用题（9 分）
+
+设 $0<a<2$。直线 $x=a$ 将曲线 $y=2x^2$ 与 $x$ 轴在 $[0,2]$ 上围成的区域分成两部分，右侧记为 $D_1$，左侧记为 $D_2$。
+
+1. 求 $D_1$ 绕 $x$ 轴、$D_2$ 绕 $y$ 轴旋转一周所得的体积 $V_1$、$V_2$。
+2. $a$ 为何值时，$V_1+V_2$ 取得最大值？求该最大值。

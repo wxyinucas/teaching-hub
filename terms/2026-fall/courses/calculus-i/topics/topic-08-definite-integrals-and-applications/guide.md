@@ -4964,6 +4964,547 @@ $$
 - **广义积分判敛**。先找无穷端点和瑕点，每个需要逼近的位置都要从相应的一侧单独检查。对称性可以减少计算，但不能用正负抵消代替判敛。
 - **幂函数比较**。$\int_0^1 x^{-p}\,dx$ 收敛当且仅当 $p<1$，$\int_1^{+\infty}x^{-p}\,dx$ 收敛当且仅当 $p>1$。比较非负函数时，较大的收敛能推出较小的收敛，较小的发散能推出较大的发散。
 
+## 第八次课：学生答疑与第五章专题复习
+
+可以先打开[学生习题](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/85)独立作答，再对照下面的解法。复习时，试着在动笔计算前说清楚两件事。换元以后，哪些量保持不变？积分上限移动以后，哪个函数的值在变？
+
+### 答疑一：反射代换与完整周期
+
+#### 已知积分等式，求另一个定积分
+
+设连续函数 $f$ 满足
+
+$$
+\int_0^x f(x-t)\,dt=e^{-2x}-1.
+$$
+
+求 $\displaystyle\int_0^1 f(x)\,dx$。
+
+**先对齐区间。** 所求的积分上限为 $1$。把已知等式中的 $x$ 取为 $1$，得到
+
+$$
+\int_0^1 f(1-t)\,dt=e^{-2}-1.
+$$
+
+**再对齐被积函数。** 当 $t$ 从 $0$ 走到 $1$ 时，$u=1-t$ 从 $1$ 走到 $0$。由 $dt=-du$，
+
+$$
+\int_0^1 f(1-t)\,dt
+=-\int_1^0 f(u)\,du
+=\int_0^1 f(u)\,du.
+$$
+
+积分变量换个名字不改变积分值，所以 $\displaystyle\int_0^1 f(x)\,dx=\boxed{e^{-2}-1}$。这里只用到了区间上的反射代换，$f$ 本身可以没有对称性。
+
+#### 例 7｜根号与绝对值
+
+设 $n$ 为正整数，求 $\displaystyle I_n=\int_0^{n\pi}\sqrt{1+\sin 2x}\,dx$。
+
+被积函数以 $\pi$ 为周期，因而 $I_n=nI_1$。利用 $1=\sin^2x+\cos^2x$，
+
+$$
+\begin{aligned}
+\sqrt{1+\sin 2x}
+&=\sqrt{(\sin x+\cos x)^2}\\
+&=|\sin x+\cos x|
+=\sqrt2\left|\sin\left(x+\frac\pi4\right)\right|.
+\end{aligned}
+$$
+
+在 $x=\pi$ 处，$\sin x+\cos x=-1$，所以不能直接去掉绝对值。若保留原来的变量，要在 $x=3\pi/4$ 处分段。还可以令 $u=x+\pi/4$，利用 $|\sin u|$ 在任一完整周期上的积分都相等，把积分区间移到正弦非负的 $[0,\pi]$，
+
+$$
+\begin{aligned}
+I_n&=n\sqrt2\int_{\pi/4}^{5\pi/4}|\sin u|\,du\\
+&=n\sqrt2\int_0^\pi\sin u\,du
+=\boxed{2\sqrt2\,n}.
+\end{aligned}
+$$
+
+### 答疑二：极坐标下两个区域的公共面积
+
+回看[极坐标与面积元演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=polar-area)，想象从极点向外画一条射线。下面两问里，在两个区域共同覆盖的方向上，每个区域都从极点一直延伸到自己的边界。因此，**先离开哪个区域，公共部分就在哪里结束**。
+
+1. 取 $\rho\ge0$，确定两个区域共同覆盖的角度。能否只算一半，要看公共部分保留了哪条对称轴。
+2. 令两个极径相等，找到可能切换边界的角度，再分段比较。
+3. 每段选较小的极径，用 $dS=\tfrac12\rho^2\,d\theta$ 累加，最后补回对称的部分。
+
+#### 第 9 题（1）｜圆与心形线
+
+求 $\rho=3\cos\theta$ 和 $\rho=1+\cos\theta$ 各自所围区域的公共面积。
+
+![圆与心形线的公共部分](assets/2026-fall/calculus-i/topic-08/circle-cardioid.svg)
+
+圆的方程为 $(x-\tfrac32)^2+y^2=\tfrac94$。它在 $y$ 轴右侧，公共部分关于 $x$ 轴对称。只看上半部分，角度为 $0\le\theta\le\pi/2$。
+
+在 $\theta=0$ 时，圆的极径为 $3$，心形线的极径为 $2$，先到心形线。随着角度增大，两个极径之差 $2\cos\theta-1$ 在 $\theta=\pi/3$ 处变号，此后先到圆。上下对称带来的系数 $2$ 恰好抵消面积公式中的 $1/2$，
+
+$$
+\begin{aligned}
+S_1
+&=\int_0^{\pi/3}(1+\cos\theta)^2\,d\theta
+  +\int_{\pi/3}^{\pi/2}9\cos^2\theta\,d\theta\\
+&=\left[\frac32\theta+2\sin\theta+\frac14\sin2\theta\right]_0^{\pi/3}
+  +9\left[\frac\theta2+\frac{\sin2\theta}4\right]_{\pi/3}^{\pi/2}\\
+&=\left(\frac\pi2+\frac{9\sqrt3}{8}\right)
+  +\left(\frac{3\pi}4-\frac{9\sqrt3}{8}\right)
+  =\boxed{\frac{5\pi}{4}}.
+\end{aligned}
+$$
+
+#### 第 9 题（2）｜圆与双纽线
+
+求 $\rho=\sqrt2\sin\theta$ 和 $\rho^2=\cos2\theta$ 各自所围区域的公共面积。
+
+![圆与双纽线的公共部分](assets/2026-fall/calculus-i/topic-08/circle-lemniscate.svg)
+
+圆的方程为 $x^2+(y-1/\sqrt2)^2=1/2$，整个圆位于上半平面。双纽线虽有左右两瓣，公共部分只在上方，关于 $y$ 轴对称。**第一象限的面积乘 $2$ 就够了。**
+
+在第一象限内，双纽线要求 $\cos2\theta\ge0$，所以只看 $0\le\theta\le\pi/4$。圆的极径平方 $2\sin^2\theta=1-\cos2\theta$ 从 $0$ 增至 $1$，双纽线的极径平方 $\cos2\theta$ 从 $1$ 减至 $0$。两者在 $\theta=\pi/6$ 处相等。先取圆，再取双纽线，
+
+$$
+\begin{aligned}
+S_2
+&=\int_0^{\pi/6}(1-\cos2\theta)\,d\theta
+  +\int_{\pi/6}^{\pi/4}\cos2\theta\,d\theta\\
+&=\left[\theta-\frac{\sin2\theta}{2}\right]_0^{\pi/6}
+  +\left[\frac{\sin2\theta}{2}\right]_{\pi/6}^{\pi/4}\\
+&=\frac\pi6-\frac{\sqrt3}{4}+\frac12-\frac{\sqrt3}{4}
+=\boxed{\frac{\pi+3-3\sqrt3}{6}}.
+\end{aligned}
+$$
+
+两问中的极点都是公共点。在极点处，极角并不唯一。令两个极径相等，主要是为了找出沿同一条射线前进时，公共部分的边界在哪里切换。
+
+### 答疑三：同一区域绕不同的轴旋转
+
+求 $y=2\sin x$（$0\le x\le\pi$）与 $x$ 轴所围区域分别绕 $x$ 轴、$y$ 轴旋转一周所得的体积。
+
+打开[旋转体与动态截面演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=revolution)，把转角调回 $0^\circ$，先看垂直于旋转轴的线段是否碰到轴，再观察它转一周扫出的截面。
+
+**绕 $x$ 轴。** 竖线段的一端在轴上，截面是半径为 $2\sin x$ 的圆盘，
+
+$$
+V_x=\pi\int_0^\pi(2\sin x)^2\,dx
+=2\pi\int_0^\pi(1-\cos2x)\,dx
+=\boxed{2\pi^2}.
+$$
+
+**绕 $y$ 轴。** 取 $y=1$，横线段从 $x=\pi/6$ 到 $x=5\pi/6$，与旋转轴之间留有空隙。截面是圆环。俯视时整个立体的投影可以是实心的，单独取出这一层仍有孔。
+
+在任意高度 $0<y<2$，设左右端点的横坐标为 $r(y)<R(y)$。两个端点关于 $x=\pi/2$ 对称，所以 $R+r=\pi$。而 $R-r$ 恰好是横线段的长度。于是
+
+$$
+A(y)=\pi(R^2-r^2)=\pi(R+r)(R-r)=\pi^2(R-r).
+$$
+
+把所有横条的面积加起来，就得到原平面区域的面积 $S$。用竖条算这个面积更方便，
+
+$$
+\begin{aligned}
+S&=\int_0^2(R-r)\,dy=\int_0^\pi2\sin x\,dx=4,\\
+V_y&=\int_0^2 A(y)\,dy=\pi^2S=\boxed{4\pi^2}.
+\end{aligned}
+$$
+
+这也解释了把 $y=\sin x$ 拉高为 $y=2\sin x$ 的效果。绕 $x$ 轴时圆盘半径加倍，体积变成四倍。绕 $y$ 轴时对应的圆环半径不变，高度加倍，体积也加倍。
+
+### 答疑四：半球形雪堆的融化
+
+**例 4。** 半球形雪堆的体积融化率与半球面面积成正比，比例系数 $k>0$。雪堆始终保持半球形，初始半径为 $r_0$，前三小时融化了原体积的 $7/8$。从开始到全部融化需要多少时间？
+
+设 $t$ 小时后剩余体积为 $V(t)$，半径为 $r(t)$。由 $V=\tfrac23\pi r^3$ 得
+
+$$
+\left(\frac{r(3)}{r_0}\right)^3
+=\frac{V(3)}{V(0)}=\frac18,
+\qquad r(3)=\frac{r_0}{2}.
+$$
+
+**半径减半，为什么剩下一半还需要同样长的时间？** 先检查半径减小的速率。剩余体积在减少，题目中的融化速率为 $-V'(t)$。把同一个导数写两遍，
+
+$$
+\begin{aligned}
+\text{由融化规律}\quad V'(t)&=-k\cdot 2\pi r^2(t),\\
+\text{由体积公式}\quad V'(t)&=2\pi r^2(t)\,r'(t).
+\end{aligned}
+$$
+
+雪还没有融尽时 $r(t)>0$，约去 $2\pi r^2(t)$ 得 $r'(t)=-k$，于是 $r(t)=r_0-kt$。代入 $r(3)=r_0/2$ 得 $k=r_0/6$，所以全部融化需要
+
+$$
+T=\frac{r_0}{k}=\boxed{6\,\mathrm h}.
+$$
+
+前三小时末，半球面面积和体积融化速率都只剩起初的 $1/4$，两者的比值保持不变。这就是半径能匀速缩小的原因。
+
+### 专题一：抽象函数与具体函数相乘
+
+[专题一题面](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/91) · [反射与镜像积分演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=reflection-substitution)
+
+遇到 $\displaystyle I=\int_a^b\varphi(x)g(x)\,dx$，即使不知道 $g$ 的具体表达式，只要能找到两处相同的函数值，就有机会提出公因子 $g(x)$。接下来只需比较已知因子 $\varphi$ 在这两处的值。
+
+| 已知条件 | 配对的横坐标 | 相加得到什么 |
+| --- | --- | --- |
+| $g(a+b-x)=g(x)$ | $x$ 与 $a+b-x$ | 把整个积分反射后和原式相加，得到 $2I$ |
+| $g(x+T)=g(x)$，且 $b-a=2T$ | $x$ 与 $x+T$ | 把后半段平移到前半段再相加，得到 $I$ |
+
+#### 反射后，两个横坐标的和是常数
+
+设 $f$ 在 $[0,1]$ 上连续。证明
+
+$$
+\int_0^\pi x f(\sin x)\,dx
+=\frac\pi2\int_0^\pi f(\sin x)\,dx.
+$$
+
+这里 $g(x)=f(\sin x)$。由 $\sin(\pi-x)=\sin x$ 知 $g(\pi-x)=g(x)$。这个对称性来自内层的正弦函数，对 $f$ 本身没有对称性要求。
+
+记左端为 $I$。令 $x=\pi-t$，再把积分变量写回 $x$，
+
+$$
+\begin{aligned}
+I&=\int_0^\pi x f(\sin x)\,dx,\\
+I&=\int_0^\pi(\pi-x)f(\sin x)\,dx.
+\end{aligned}
+$$
+
+相加时，$x+(\pi-x)=\pi$。两式左边都是 $I$，所以 $2I=\pi\int_0^\pi f(\sin x)\,dx$，除以 $2$ 即得结论。
+
+#### 2022 年证明题 2｜平移一个周期
+
+设 $f$ 是以 $\pi$ 为周期的连续函数。证明
+
+$$
+\int_0^{2\pi}(\sin x+x)f(x)\,dx
+=\int_0^\pi(2x+\pi)f(x)\,dx.
+$$
+
+已知 $f(x+\pi)=f(x)$，但乘上的因子会变成 $\sin(x+\pi)+x+\pi=-\sin x+x+\pi$。因此平移时还要跟踪这个因子的变化。先在 $\pi$ 处分段，在后一段令 $x=t+\pi$，再统一积分变量，
+
+$$
+\begin{aligned}
+I&=\int_0^\pi(\sin x+x)f(x)\,dx
+  +\int_\pi^{2\pi}(\sin x+x)f(x)\,dx\\
+ &=\int_0^\pi\big[(\sin x+x)+(-\sin x+x+\pi)\big]f(x)\,dx\\
+ &=\int_0^\pi(2x+\pi)f(x)\,dx.
+\end{aligned}
+$$
+
+这次相加的是原积分的两段，合起来就是 $I$，不再除以 $2$。
+
+#### 综合练习（自拟）｜先平移，再反射
+
+设 $f$ 在 $[0,1]$ 上连续。证明
+
+$$
+\int_0^{2\pi}(\cos x+x)f(|\sin x|)\,dx
+=\pi\int_0^{2\pi}f(|\sin x|)\,dx.
+$$
+
+**怎样选第一次变换？** 若沿整个区间反射，$\cos(2\pi-x)=\cos x$，余弦项相加会翻倍。平移 $\pi$ 时，$|\sin x|$ 不变，$\cos x$ 恰好变号，先用平移就能消去余弦。
+
+记左端为 $I$，将后一段向左平移 $\pi$。在 $[0,\pi]$ 上有 $|\sin x|=\sin x$，于是
+
+$$
+\begin{aligned}
+I&=\int_0^\pi[(\cos x+x)+(-\cos x+x+\pi)]f(\sin x)\,dx\\
+ &=2\int_0^\pi x f(\sin x)\,dx+\pi\int_0^\pi f(\sin x)\,dx.
+\end{aligned}
+$$
+
+第一项正好能用本专题第一题的反射公式，故
+
+$$
+I=2\pi\int_0^\pi f(\sin x)\,dx
+=\pi\int_0^{2\pi} f(|\sin x|)\,dx.
+$$
+
+最后一步只把 $f(|\sin x|)$ 的两个完整周期拼了回去。
+
+### 专题二：用微分学研究积分上限函数
+
+[专题二题面](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/95)
+
+把积分上限改成变量 $x$，就定义了函数 $F(x)=\int_a^x f(t)\,dt$。求差商时，两个积分重合的部分消去，
+
+$$
+\frac{F(x+\Delta x)-F(x)}{\Delta x}
+=\frac1{\Delta x}\int_x^{x+\Delta x} f(t)\,dt.
+$$
+
+左边是 $F$ 的差商，右边是 $f$ 在两个端点之间的平均值。即使 $\Delta x<0$，交换积分限后，分母也会同时变成正的区间长度。$f$ 在 $x$ 处连续时，这个平均值趋于 $f(x)$，于是 $F'(x)=f(x)$。
+
+#### 2021 年证明题 1｜跳跃间断点处的左右导数
+
+已知
+
+$$
+f(x)=
+\begin{cases}
+x,&x<0,\\
+x+1,&x\ge0,
+\end{cases}
+\qquad F(x)=\int_{-1}^x f(t)\,dt.
+$$
+
+求 $F$ 在 $[-1,1]$ 上的表达式，并证明它在 $0$ 处不可导。
+
+**先判断能否按普通定积分计算。** $f$ 有界且只有一个跳跃间断点，普通定积分存在。与第七次课的 $1/x^2$ 在零点附近无界的情形不同，这里分段只为选对表达式。
+
+$$
+F(x)=
+\begin{cases}
+\displaystyle\int_{-1}^x t\,dt=\frac{x^2-1}{2},&-1\le x<0,\\[6pt]
+\displaystyle\int_{-1}^0 t\,dt+\int_0^x(t+1)\,dt
+=\frac{x^2-1}{2}+x,&0\le x\le1.
+\end{cases}
+$$
+
+两段在 $(0,-1/2)$ 接上了。$f$ 在 $0$ 处不连续，求导公式的条件不满足，是否可导还要检查差商。由 $F(0)=-1/2$，
+
+$$
+\frac{F(\Delta x)-F(0)}{\Delta x}
+=\begin{cases}
+\Delta x/2,&\Delta x<0,\\
+1+\Delta x/2,&\Delta x>0.
+\end{cases}
+$$
+
+左导数为 $0$，右导数为 $1$，所以 $F$ 在 $0$ 处不可导。把 $f(0)$ 改成别的有限值，也无法改变这两个数，因为改变单点的函数值不影响任何一段的积分。
+
+#### 2023 年填空题 4｜固定的积分限里藏着一个平均值
+
+设 $g$ 连续，$f(x)=\displaystyle\int_0^1 g(xt)\,dt$，且 $\displaystyle\lim_{x\to0}g(x)/\sin x=6$，求 $f'(0)$。
+
+**先看 $xt$ 走过哪一段。** 当 $x\ne0$ 时，令 $u=xt$。由 $dt=du/x$ 得
+
+$$
+f(x)=\frac1x\int_0^x g(u)\,du.
+$$
+
+当 $x=0$ 时，上面的换元不能用。由连续性与已知极限得 $g(0)=0$，代入原式得 $f(0)=0$。
+
+**为什么要除两次 $x$？** 上一题的差商是平均值，这一题的 $f(x)$ 本身就是平均值。换元得到一个 $1/x$，求平均值的变化率还要再除以 $x$。用洛必达法则，
+
+$$
+\begin{aligned}
+f'(0)
+&=\lim_{x\to0}\frac{f(x)-f(0)}x
+=\lim_{x\to0}\frac{\int_0^x g(u)\,du}{x^2}\\
+&=\lim_{x\to0}\frac{g(x)}{2x}
+=\frac12\lim_{x\to0}\frac{g(x)}{\sin x}\frac{\sin x}{x}
+=\boxed{3}.
+\end{aligned}
+$$
+
+从图上也能解释这个 $1/2$。由 $g(0)=0$ 和 $\lim_{u\to0}g(u)/u=6$，知 $g'(0)=6$，原点处的切线为 $y=6u$。对 $x>0$，这条直线在 $[0,x]$ 上的平均高度是三角形面积除以底边长，恰好等于 $3x$。
+
+#### 2021 年选择题 5｜首项抵消后还剩几阶
+
+设 $f(x)=x^2-\displaystyle\int_0^{x^2}\cos t\,dt$，$g(x)=\sin^6x$。当 $x\to0$ 时，判断 $f(x)$ 相对于 $g(x)$ 的阶。
+
+积分的首项为 $x^2$，与前面的 $x^2$ 相减后消失。此时要多保留一项。令 $u=x^2$，由 $\sin u=u-u^3/6+o(u^3)$ 得
+
+$$
+f(x)=x^2-\sin(x^2)
+=x^2-\left(x^2-\frac{x^6}{6}+o(x^6)\right)
+=\frac{x^6}{6}+o(x^6).
+$$
+
+所以 $\displaystyle\lim_{x\to0}\frac{f(x)}{g(x)}=\lim_{x\to0}\frac{f(x)}{x^6}\left(\frac{x}{\sin x}\right)^6=\frac16$。极限非零且不等于 $1$，故选 **D，同阶但非等价无穷小**。
+
+#### 2020 年计算题 1｜上限为复合函数的极限
+
+求 $\displaystyle\lim_{x\to0}\frac{\int_0^{\sin^2 x}\ln(1+t^2)\,dt}{x^2(e^{2x}-1)}$。
+
+这是 $0/0$ 型。对分子求导时，把 $\sin^2 x$ 代入 $\ln(1+t^2)$，再乘 $(\sin^2x)'=\sin 2x$。由洛必达法则，原极限等于
+
+$$
+\begin{aligned}
+&\lim_{x\to0}\frac{\ln(1+\sin^4 x)\sin2x}
+{2x(e^{2x}-1)+2x^2e^{2x}}\\
+&=\lim_{x\to0}\frac{2x^5+o(x^5)}{4x^2+2x^2+o(x^2)}
+=\boxed{0}.
+\end{aligned}
+$$
+
+这里分母两项的主项同号，相加后仍是二阶无穷小。
+
+#### 2024 年选择题 3｜面积与平均高度
+
+求 $\displaystyle\lim_{x\to\infty}\frac{\int_0^{x^2}\arctan t\,dt}{x^2}$。
+
+令 $b=x^2\to+\infty$。当 $b\ge1$ 时，
+
+$$
+\int_0^b\arctan t\,dt
+\ge\int_1^b\frac\pi4\,dt=\frac\pi4(b-1).
+$$
+
+面积趋于正无穷，但题目还除以了区间长度 $b$。这是 $\infty/\infty$ 型，由洛必达法则得
+
+$$
+\lim_{b\to+\infty}\frac{\int_0^b\arctan t\,dt}{b}
+=\lim_{b\to+\infty}\arctan b=\boxed{\frac\pi2}.
+$$
+
+选 **C**。面积可以无限增大，平均高度却趋于有限值。
+
+#### 2021 年计算题 5 第（1）问｜不先算出积分，也能找拐点
+
+设 $F(x)=\displaystyle\int_0^{x^2}e^{-t^2}\,dt$，求曲线 $y=F(x)$ 的拐点。
+
+由积分上限函数求导公式和链式法则，
+
+$$
+\begin{aligned}
+F'(x)&=2xe^{-x^4},\\
+F''(x)&=2e^{-x^4}+2xe^{-x^4}(-4x^3)
+=2(1-4x^4)e^{-x^4}.
+\end{aligned}
+$$
+
+指数因子恒正。$|x|<1/\sqrt2$ 时 $F''>0$，$|x|>1/\sqrt2$ 时 $F''<0$，所以两个零点处凹凸性都改变。横坐标的平方都等于 $1/2$，两个拐点等高，可直接写成
+
+$$
+\boxed{\left(\pm\frac1{\sqrt2},\ \int_0^{1/2}e^{-t^2}\,dt\right)}.
+$$
+
+#### 2023 年应用与证明题 1｜函数与积分上限函数的最大值
+
+设曲线 $y=f(x)$（$x>0$）经过点 $(1,2)$，$f$ 可导，且对任意 $t\in\mathbb R$ 有 $f'(e^t)=1-t$。求 $f(x)$ 以及 $F(x)=\int_1^x f(u)\,du$ 在 $(0,+\infty)$ 上的最大值。
+
+**先恢复 $f$。** 令 $u=e^t$，则 $u$ 取遍正实数，$t=\ln u$。因此 $f'(u)=1-\ln u$。由 $\int\ln u\,du=u\ln u-u+C$ 得 $f(u)=2u-u\ln u+C$。再由 $f(1)=2$ 确定 $C=0$，所以
+
+$$
+\boxed{f(x)=x(2-\ln x)}.
+$$
+
+**再看谁在取最大值。** 对照两个导数，
+
+$$
+\begin{aligned}
+f'(x)&=1-\ln x,&f'(e)&=0,\\
+F'(x)&=f(x)=x(2-\ln x),&F'(e^2)&=0.
+\end{aligned}
+$$
+
+在 $x=e$ 处，$f$ 由增转减，但 $F'(e)=f(e)=e>0$。只要 $f$ 仍为正，积分就继续增加。到 $x=e^2$ 处，$f$ 才由正变负，所以 $F$ 在这里取得最大值。
+
+用分部积分 $\int u\ln u\,du=\tfrac12u^2\ln u-\tfrac14u^2+C$，得到
+
+$$
+\begin{aligned}
+F(e^2)&=\int_1^{e^2}(2u-u\ln u)\,du\\
+&=\left[\frac54u^2-\frac{u^2}{2}\ln u\right]_1^{e^2}
+=\boxed{\frac{e^4-5}{4}}.
+\end{aligned}
+$$
+
+### 补充练习：黎曼和、微元法与旋转体最值
+
+[三道练习的题面](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/103)
+
+#### 黎曼和（自拟）｜代表点的间距与求和式中的系数
+
+求 $\displaystyle\lim_{n\to\infty}\sum_{k=1}^n\frac{n}{n^2+(2k-1)^2}$。
+
+从分母中提出 $n^2$，第 $k$ 项变为
+
+$$
+\frac{n}{n^2+(2k-1)^2}
+=\frac1n\frac1{1+\xi_k^2},\qquad \xi_k=\frac{2k-1}{n}.
+$$
+
+先看代表点 $1/n,3/n,\ldots,2-1/n$。相邻两点间距为 $2/n$，它们恰好是把 $[0,2]$ 等分为 $n$ 段后各段的中点。每项前面的系数却只有 $1/n$，因此
+
+$$
+\begin{aligned}
+\sum_{k=1}^n\frac1n\frac1{1+\xi_k^2}
+&=\frac12\sum_{k=1}^n\frac2n\frac1{1+\xi_k^2}\\
+&\longrightarrow\frac12\int_0^2\frac{dx}{1+x^2}
+=\boxed{\frac12\arctan 2}.
+\end{aligned}
+$$
+
+也可以在 $[0,1]$ 上取中点 $t_k=(2k-1)/(2n)$。此时 $\xi_k=2t_k$，对应的积分为 $\displaystyle\int_0^1\frac{dt}{1+4t^2}$。令 $x=2t$，即得上面的结果。
+
+#### 2023 年选择题 5 拓展｜同一条水平窄带能算什么
+
+区域 $D$ 由 $y=x^2$ 与 $y=1$ 围成，长度以米计。水的密度为 $\rho$，重力加速度为 $g$。求下列四个量。
+
+1. $D$ 的面积。
+2. $D$ 绕 $y$ 轴旋转一周所得立体的体积。
+3. 将该立体作为敞口容器并装满水，忽略损耗，把水全部抽到容器口所做的功。
+4. 把 $D$ 做成竖直平板，上沿与水面齐平，平板一侧所受的水压力。
+
+在高度 $y$ 处，水平窄带的左右端点分别为 $-\sqrt y$ 和 $\sqrt y$。窄带全宽为 $2\sqrt y$，绕 $y$ 轴旋转一周得到的圆盘半径为 $\sqrt y$。左右两半扫过同一个圆盘，只算一次。
+
+$$
+\begin{aligned}
+S&=\int_0^1 2\sqrt y\,dy=\frac43\,\mathrm{m^2},\\
+V&=\int_0^1\pi y\,dy=\frac{\pi}{2}\,\mathrm{m^3}.
+\end{aligned}
+$$
+
+**抽水时看水层的体积。** 薄层水重 $\rho g\pi y\,dy$，要提升 $1-y$ 米，故
+
+$$
+W=\rho g\int_0^1\pi y(1-y)\,dy
+=\frac{\pi\rho g}{6}\,\mathrm J.
+$$
+
+**求压力时看平板的受力面积。** 窄带面积为 $2\sqrt y\,dy$，所在深度的压强为 $\rho g(1-y)$，故
+
+$$
+F=\rho g\int_0^1 2\sqrt y(1-y)\,dy
+=2\rho g\left(\frac23-\frac25\right)
+=\frac{8\rho g}{15}\,\mathrm N.
+$$
+
+四个积分都从 $0$ 积到 $1$。同一个 $1-y$，在做功时表示提升距离，在求压力时表示决定压强的水深。
+
+#### 2022 年应用题｜移动分界线，两个旋转体的总体积何时最大
+
+设 $0<a<2$。在 $0\le x\le2$ 上，直线 $x=a$ 将 $y=2x^2$ 与 $x$ 轴之间的区域分成右侧的 $D_1$ 和左侧的 $D_2$。求 $D_1$ 绕 $x$ 轴、$D_2$ 绕 $y$ 轴旋转一周所得的体积 $V_1,V_2$，并求 $V_1+V_2$ 的最大值及对应的 $a$。
+
+**右侧取竖条。** 横坐标从 $a$ 到 $2$，旋转后得到半径为 $2x^2$ 的圆盘，
+
+$$
+V_1(a)=\pi\int_a^2 (2x^2)^2\,dx
+=\frac{4\pi}{5}(32-a^5).
+$$
+
+**左侧取横条。** 取 $0<y<2a^2$，从 $y$ 轴向右走，先到 $x=\sqrt{y/2}$ 才进入 $D_2$，走到 $x=a$ 就离开。旋转后圆环的外半径为 $a$，内半径为 $\sqrt{y/2}$，
+
+$$
+V_2(a)=\pi\int_0^{2a^2}\left(a^2-\frac y2\right)\,dy
+=\pi\left[a^2y-\frac{y^2}{4}\right]_0^{2a^2}
+=\pi a^4.
+$$
+
+**移动分界线。** $a$ 增大时，右侧体积减少，左侧体积增加。令 $V=V_1+V_2$，比较两边的变化率，
+
+$$
+V'(a)=-4\pi a^4+4\pi a^3=4\pi a^3(1-a).
+$$
+
+在 $(0,1)$ 上 $V'>0$，在 $(1,2)$ 上 $V'<0$，所以 $a=1$ 时总体积最大，
+
+$$
+\boxed{V(1)=\frac{124\pi}{5}+\pi=\frac{129\pi}{5}}.
+$$
+
+此时 $V_1$ 和 $V_2$ 相差很大，相等的是 $|V_1'(1)|$ 和 $|V_2'(1)|$。
+
+### 本课结论
+
+- **化简定积分**。先找哪两个位置的函数值相同，再看反射或平移后其余因子怎样相加。记清相加的是同一积分的两种写法，还是同一积分的两段。
+- **研究积分上限函数**。差商可以读作短区间上的平均值。若 $F(x)=\int_a^x f(t)\,dt$ 且 $f$ 连续，$f$ 的正负决定 $F$ 的增减。若 $f$ 还可导，$f'$ 的正负可用来判断 $F$ 的凹凸。
+- **从图形列式**。求公共面积时，先沿射线确定公共部分的起点和终点。求旋转体体积时，沿垂直于轴的方向截取线段，检查它是否碰到旋转轴。
+- **从变化率恢复函数**。融雪题把体积和半径的关系转化为 $r'(t)=-k$，再利用初始半径求出 $r(t)$。下一章将继续研究怎样从含有未知函数及其导数的方程中求出这个函数。
+
 ## 补充题目
 
 ### 2020 年计算题 6：幂指函数极限与广义积分

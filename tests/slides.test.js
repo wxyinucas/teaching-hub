@@ -132,6 +132,19 @@ describe('static slides Markdown parser', () => {
     expect(slide.formulaHtml).not.toContain('formulas-title')
   })
 
+  it('allows an explicit standalone exercise while requiring its timer and problem', () => {
+    const header = '<!-- layout: exercise -->\n<!-- formulas: none -->\n'
+    const timer = '<!-- timer: 60 -->\n'
+    const problem = '# 复习题\n求 $x^2$ 的导数。'
+    const slide = parseSlides(header + timer + problem).slides[0]
+
+    expect(slide).toMatchObject({ layout: 'exercise', timerSeconds: 60, formulaHtml: '', formulaTitle: '' })
+    expect(slide.html).toContain('class="katex"')
+    expect(slide.html).not.toContain('formulas')
+    expect(() => parseSlides(header + problem)).toThrow()
+    expect(() => parseSlides(header + timer + '# 复习题')).toThrow()
+  })
+
   it('rejects incomplete exercise metadata', () => {
     expect(() => parseSlides('<!-- layout: exercise -->\n<!-- timer: 90 -->\n# 题目'))
       .toThrow('formulas')

@@ -107,12 +107,17 @@ function readContent(raw, index, sectionIndex) {
 
 function readExercise(raw, index, sectionIndex) {
   const formulaParts = raw.split(/<!--\s*formulas\s*-->/i)
-  if (formulaParts.length !== 2) throw new Error('课堂题页面须使用一个 formulas 注释分隔题目与积分表。')
+  const standalone = directive(raw, 'formulas') === 'none'
+  if (standalone && (formulaParts.length !== 1 || directive(raw, 'formulas-title'))) {
+    throw new Error('单栏课堂题不能同时指定参考栏内容或标题。')
+  }
+  if (!standalone && formulaParts.length !== 2) throw new Error('课堂题页面须使用一个 formulas 注释分隔题目与积分表。')
 
   const clean = stripDirectives(formulaParts[0])
   const { title, body } = readTitle(clean)
-  const formulaSource = stripDirectives(formulaParts[1])
-  if (!formulaSource) throw new Error('课堂题页面的积分表不能为空。')
+  if (standalone && !body) throw new Error('单栏课堂题须填写题目正文。')
+  const formulaSource = stripDirectives(formulaParts[1] ?? '')
+  if (!standalone && !formulaSource) throw new Error('课堂题页面的积分表不能为空。')
 
   const timerSource = directive(raw, 'timer')
   const timerSeconds = Number(timerSource)
@@ -120,7 +125,7 @@ function readExercise(raw, index, sectionIndex) {
     throw new Error('课堂题倒计时须为 30 到 3600 之间的整数秒。')
   }
 
-  const formulaTitle = directive(raw, 'formulas-title') || '可能用到的积分表'
+  const formulaTitle = standalone ? '' : directive(raw, 'formulas-title') || '可能用到的积分表'
 
   return {
     number: index + 1,
