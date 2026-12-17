@@ -467,6 +467,7 @@
   z-index: 2;
   top: 0;
 }
+.demo-reader:fullscreen:has(.revolution-demo) { padding: 12px; }
 .demo-reader:fullscreen .sequence-limit-demo { max-width: 1180px; }
 .demo-reader:fullscreen .function-limit-demo { max-width: 1180px; }
 .demo-reader:fullscreen .derivatives-demo { max-width: 1180px; }

@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 342" role="img" aria-labelledby="title desc">
+  <title id="title">圆与双纽线的公共部分</title>
+  <desc id="desc">圆在横轴上方，双纽线有左右两瓣，重叠的区域以淡紫色标出。</desc>
+  <defs>
+    <style>
+      .axis { fill: none; stroke: #8892a5; stroke-width: 1.8; }
+      .math { font: italic 26px Georgia, serif; fill: #475569; }
+      .caption { font: 600 27px "PingFang SC", "Microsoft YaHei", sans-serif; text-anchor: middle; }
+      .ring, .curve { stroke-width: 4; stroke-linejoin: round; }
+      .ring { stroke: #6d3ac5; }
+      .curve { stroke: #087c86; }
+    </style>
+    <g id="axes">
+      <path class="axis" d="M36 210H365 M200 282V9"/>
+      <path fill="#8892a5" d="M368 210l-12 -5v10Z M200 6l-5 12h10Z"/>
+      <g class="math">
+        <text x="368" y="235">x</text>
+        <text x="226" y="22">y</text>
+        <text x="173" y="264">O</text>
+      </g>
+    </g>
+    <circle id="circle" cx="200" cy="119.49" r="90.51"/>
+    <!-- ρ² = cos 2θ，用 (cos t, cos t sin t) / (1 + sin²t) 描出两瓣。 横纵坐标等比例。 -->
+    <path id="second" d="M328 210
+      C328 201.62 325.43 193.29 320.94 186.41
+      C316.45 179.52 310.11 174.1 303.15 170.53
+      C296.19 166.95 288.64 165.18 281.33 164.82
+      C274.01 164.46 266.92 165.47 260.34 167.33
+      C253.76 169.2 247.67 171.9 242.05 175.04
+      C236.42 178.19 231.26 181.78 226.43 185.58
+      C221.59 189.39 217.08 193.41 212.73 197.52
+      C208.38 201.62 204.19 205.81 200 210
+      C195.81 214.19 191.62 218.38 187.27 222.48
+      C182.92 226.59 178.41 230.61 173.57 234.42
+      C168.74 238.22 163.58 241.81 157.95 244.96
+      C152.33 248.1 146.24 250.8 139.66 252.67
+      C133.08 254.53 125.99 255.54 118.67 255.18
+      C111.36 254.82 103.81 253.05 96.85 249.47
+      C89.89 245.9 83.55 240.48 79.06 233.59
+      C74.57 226.71 72 218.38 72 210
+      C72 201.62 74.57 193.29 79.06 186.41
+      C83.55 179.52 89.89 174.1 96.85 170.53
+      C103.81 166.95 111.36 165.18 118.67 164.82
+      C125.99 164.46 133.08 165.47 139.66 167.33
+      C146.24 169.2 152.33 171.9 157.95 175.04
+      C163.58 178.19 168.74 181.78 173.57 185.58
+      C178.41 189.39 182.92 193.41 187.27 197.52
+      C191.62 201.62 195.81 205.81 200 210
+      C204.19 214.19 208.38 218.38 212.73 222.48
+      C217.08 226.59 221.59 230.61 226.43 234.42
+      C231.26 238.22 236.42 241.81 242.05 244.96
+      C247.67 248.1 253.76 250.8 260.34 252.67
+      C266.92 254.53 274.01 255.54 281.33 255.18
+      C288.64 254.82 296.19 253.05 303.15 249.47
+      C310.11 245.9 316.45 240.48 320.94 233.59
+      C325.43 226.71 328 218.38 328 210Z"/>
+    <clipPath id="inside-circle"><use href="#circle"/></clipPath>
+  </defs>
+  <path d="M400 24V319 M800 24V319" stroke="#e3dfee" stroke-width="2"/>
+  <g>
+    <use href="#circle" fill="#f3effc"/>
+    <use href="#axes"/>
+    <use href="#circle" class="ring" fill="none"/>
+    <text class="caption" x="200" y="326" fill="#6131ac">圆</text>
+  </g>
+  <g transform="translate(400 0)">
+    <use href="#second" fill="#e5f5f6"/>
+    <use href="#axes"/>
+    <use href="#second" class="curve" fill="none"/>
+    <text class="caption" x="200" y="326" fill="#076b76">双纽线</text>
+  </g>
+  <g transform="translate(800 0)">
+    <use href="#second" fill="#d6c4fb" clip-path="url(#inside-circle)"/>
+    <use href="#axes"/>
+    <use href="#circle" class="ring" fill="none"/>
+    <use href="#second" class="curve" fill="none"/>
+    <text class="caption" x="200" y="326" fill="#392562">公共部分</text>
+  </g>
+</svg>

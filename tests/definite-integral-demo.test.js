@@ -173,6 +173,12 @@ describe('definite integral topic demo', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.power-reflection-demo').exists()).toBe(true)
 
+    await wrapper.get('[data-scene="revolution"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'revolution', from: 'runbook' } })
+    route.query = { scene: 'revolution', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.revolution-demo').exists()).toBe(true)
+
     await wrapper.get('[data-scene="exhaustion"]').trigger('click')
     expect(replace).toHaveBeenLastCalledWith({ query: { scene: undefined, from: 'runbook' } })
     route.query = { from: 'runbook' }

@@ -1377,3 +1377,60 @@ $$
 
 <!-- footer -->
 一个无穷端点对应一个极限。两端都无限延伸时，两个极限要分别检查。
+
+---
+<!-- lesson: 第八次课 -->
+# 已知积分等式，求定积分
+
+设连续函数 $f(x)$ 满足 $\displaystyle\int_0^x f(x-t)\,\mathrm{d}t=\mathrm{e}^{-2x}-1$。
+
+求定积分 $\displaystyle\int_0^1 f(x)\,\mathrm{d}x$。
+
+<!-- footer -->
+[镜像函数与积分演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=reflection-substitution)
+
+---
+# 例 7 · 含根式的定积分
+
+设 $n$ 为正整数，计算定积分
+
+$$
+\int_0^{n\pi}\sqrt{1+\sin 2x}\,\mathrm{d}x.
+$$
+
+---
+# 第 9 题（1） · 圆与心形线
+
+求曲线 $\rho=3\cos\theta$ 与 $\rho=1+\cos\theta$ 各自所围区域的公共面积。
+
+![圆、心形线及两者的公共部分](assets/2026-fall/calculus-i/topic-08/circle-cardioid.svg)
+
+<!-- footer -->
+[极坐标与面积元演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=polar-area)
+
+---
+# 第 9 题（2） · 圆与双纽线
+
+求曲线 $\rho=\sqrt{2}\sin\theta$ 与 $\rho^2=\cos 2\theta$ 各自所围区域的公共面积。
+
+![圆、双纽线及两者的公共部分](assets/2026-fall/calculus-i/topic-08/circle-lemniscate.svg)
+
+<!-- footer -->
+[极坐标与面积元演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=polar-area)
+
+---
+# 同一区域绕两根坐标轴旋转
+
+求 $y=2\sin x$（$0\le x\le\pi$）与 $x$ 轴所围区域分别绕 $x$ 轴、$y$ 轴旋转一周所得的体积。
+
+<!-- footer -->
+[打开 3D 演示 · 旋转体与动态截面](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=revolution)
+
+---
+# 例 4 · 半球形雪堆的融化
+
+雪堆在融化过程中始终保持半球形。体积融化率与半球面面积 $A$ 成正比，比例系数为 $k>0$。
+
+雪堆的初始半径为 $r_0$，开始融化的 $3$ 小时内，融化了原体积的 $\dfrac78$。
+
+从开始到全部融化需要多少时间？
