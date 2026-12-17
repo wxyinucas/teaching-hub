@@ -1,7 +1,7 @@
 <script setup>
 import { onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { createProjectionView } from '../../lib/projectionView.js'
-import { fullTurn, orbit, profilePoint, sectionAt } from '../../lib/revolution.js'
+import { fullTurn, orbit, regionPoint, regionsOf, slicesAt } from '../../lib/revolution.js'
 
 const props = defineProps({ sweep: { type: Object, required: true } })
 const canvas = ref(null)
@@ -11,21 +11,39 @@ let redrawSection
 const { PI } = Math
 const sample = (count, fn) => Array.from({ length: count + 1 }, (_, i) => fn(i / count))
 
-// The shared Three.js camera uses world Z up. Keep mathematical y vertical,
-// and centre the complete solid so dragging or changing the sweep never pans it.
-function sceneProjection(project, width, height, camera, axis) {
+// For the x axis keep y signed. The lower region starts on the opposite
+// side of the axis and therefore moves towards negative z at first.
+function meridian(axis, kind, t) {
+  const [x, y] = regionPoint(kind, t)
+  return axis === 'x' ? [x, y] : [y, x]
+}
+
+// Fit the complete sweep even when a region is hidden, so toggling the
+// parabola never moves the camera or changes the apparent radius.
+function sceneProjection(project, width, height, camera, sweep) {
+  const { axis, problem } = sweep
   const alongX = axis === 'x'
-  const raw = ([x, y, z]) => project(x - (alongX ? PI/2 : 0), -z, y - (alongX ? 0 : 1))
-  const axes = [
-    [[-.55, 0, 0], [PI + .55, 0, 0]],
-    [[0, -.55, 0], [0, alongX ? 2.55 : 3.25, 0]],
-    [[0, 0, -.55], [0, 0, (alongX ? 2 : PI) + .55]],
+  const paired = problem === '649'
+  const cx = alongX ? (paired ? 2 : PI/2) : 0
+  const cy = alongX || paired ? 0 : 1
+  const raw = ([x, y, z]) => project(x - cx, -z, y - cy)
+  // The ball is centred two units away from the origin. Short transverse
+  // axes leave room for it without changing the equal scale of x, y and z.
+  const axes = paired && alongX ? [
+    [[-.18, 0, 0], [3.28, 0, 0]],
+    [[0, -.24, 0], [0, .68, 0]],
+    [[0, 0, -.24], [0, 0, .6]],
+  ] : [
+    [[-.55, 0, 0], [(paired ? 3 : PI) + .55, 0, 0]],
+    [[0, paired ? -1.2 : -.55, 0], [0, paired ? 1.35 : alongX ? 2.55 : 3.25, 0]],
+    [[0, 0, -.55], [0, 0, (paired ? 3 : alongX ? 2 : PI) + .55]],
   ]
-  // Fit a full revolution rather than the current sector. Zoom remains manual.
   const points = axes.flat().map(raw)
-  for (let i = 0; i <= 24; i++) {
-    const x = i * PI / 24
-    for (let j = 0; j < 24; j++) points.push(raw(profilePoint(axis, x, j * fullTurn / 24)))
+  for (const kind of regionsOf({ axis, problem })) {
+    for (let i = 0; i <= 24; i++) {
+      const [s, r] = meridian(axis, kind, i/24)
+      for (let j = 0; j < 24; j++) points.push(raw(orbit(axis, s, r, j * fullTurn / 24)))
+    }
   }
   const xs = points.map(p => p[0]), ys = points.map(p => p[1])
   const left = Math.min(...xs), right = Math.max(...xs)
@@ -60,66 +78,77 @@ function prepareLayer(ctx, width, height) {
   return { line, fill }
 }
 
-function drawSolid(ctx, project, width, height, camera) {
-  const { axis, angle } = props.sweep
-  const { pixel, axes } = sceneProjection(project, width, height, camera, axis)
-  const style = getComputedStyle(canvas.value)
-  const color = key => style.getPropertyValue('--' + key).trim()
-  const ink = color('ink-muted'), purple = color('accent')
-  const { line, fill } = prepareLayer(ctx, width, height)
-  const curve = theta => sample(80, t => pixel(profilePoint(axis, PI*t, theta)))
-  const circle = (s, r) => sample(120, t => pixel(orbit(axis, s, r, angle*t)))
-
-  // A translucent shell keeps the moving cut visible even behind the surface.
-  // Use a single fill for the union of projected faces. Give every face the
-  // same winding so overlapping panels do not double the opacity or leave gaps.
+function drawRegion(ctx, scene, kind) {
+  const { axis, angle, pixel, circle, width, height, color, line, fill } = scene
+  const lower = kind === 'lower'
+  const ink = color(lower ? 'section-color' : 'accent')
+  const profile = sample(kind === 'sine' ? 80 : 56, t => meridian(axis, kind, t))
+  const curve = theta => {
+    const c = Math.cos(theta), d = Math.sin(theta)
+    return profile.map(([s, r]) => pixel(axis === 'x' ? [s, r*c, r*d] : [r*c, s, r*d]))
+  }
+  const start = curve(0)
+  let front = start
   if (angle > 0) {
+    // Give every face the same winding so its projected area is filled once.
     const shell = new Path2D()
     function face(points) {
       const [a, b, c] = points
       if ((b[0]-a[0])*(c[1]-a[1]) < (b[1]-a[1])*(c[0]-a[0])) points.reverse()
-      // fill() implicitly closes each subpath. Explicitly closing thousands
-      // of faces on this growing path is very expensive in Chromium.
+      // fill() implicitly closes each face. Explicit closePath() on thousands
+      // of faces in a growing path makes Chromium's redraw very expensive.
       shell.moveTo(...points[0])
       for (let i = 1; i < points.length; i++) shell.lineTo(...points[i])
     }
-    const steps = Math.ceil(angle / fullTurn * 96)
-    let last = curve(0)
-    face([...last])
+    const steps = Math.ceil(angle / fullTurn * (kind === 'sine' ? 96 : 72))
+    face([...start])
     for (let i = 1; i <= steps; i++) {
       const next = curve(angle * i / steps)
-      for (let j = 1; j < next.length; j++) face([last[j-1], last[j], next[j], next[j-1]])
-      if (axis === 'y') face([next[0], last.at(-1), next.at(-1)])
-      last = next
+      for (let j = 1; j < next.length; j++) face([front[j-1], front[j], next[j], next[j-1]])
+      // The closing edge sweeps a disk for sine, an annulus for 649.
+      if (axis === 'y') face([front[0], front.at(-1), next.at(-1), next[0]])
+      front = next
     }
-    face(last)
+    face([...front])
     const shade = ctx.createLinearGradient(width*.2, 0, width*.8, height)
-    shade.addColorStop(0, '#a48bea')
-    shade.addColorStop(.48, '#9474ef')
-    shade.addColorStop(1, '#5133b8')
-    ctx.globalAlpha = .27
+    shade.addColorStop(0, lower ? '#70d6c6' : '#a48bea')
+    shade.addColorStop(.48, lower ? '#3db2ad' : '#9474ef')
+    shade.addColorStop(1, lower ? '#007979' : '#5133b8')
+    ctx.globalAlpha = kind === 'sine' ? .27 : .21
     ctx.fillStyle = shade
     ctx.fill(shell)
-    for (let i = 1; i < 12; i++) {
-      const x = i * PI / 12, y = 2 * Math.sin(x)
-      line(axis === 'x' ? circle(x, y) : circle(y, x), purple, 1, .23)
+    const count = kind === 'sine' ? 12 : 8
+    for (let i = 1; i < count; i++) {
+      line(circle(...meridian(axis, kind, i/count)), ink, 1, .23)
     }
-    for (let i = 1; i < 24 && i * fullTurn / 24 < angle; i++) {
-      line(curve(i * fullTurn / 24), purple, 1, .22)
+    for (let i = 1; i * PI / count < angle; i++) {
+      line(curve(i * PI / count), ink, 1, .2)
     }
-    if (axis === 'y') line(circle(0, PI), purple, 1.7, .8)
+    if (axis === 'y' && !lower) {
+      for (const r of [profile[0][1], profile.at(-1)[1]]) {
+        if (r > 0) line(circle(0, r), ink, 1.7, .8)
+      }
+    }
+    if (angle < fullTurn) {
+      ctx.setLineDash([5, 5])
+      line([...start, start[0]], ink, 1.5, .74)
+      ctx.setLineDash([])
+    }
   }
+  fill(front, ink, angle === 0 ? .17 : .12)
+  line([...front, front[0]], ink, 2.1)
+}
 
-  // Keep the original region and the advancing face distinguishable.
-  const start = curve(0)
-  if (angle > 0 && angle < fullTurn) {
-    ctx.setLineDash([5, 5])
-    line([...start, start[0]], purple, 1.5, .74)
-    ctx.setLineDash([])
-  }
-  const front = angle === 0 ? start : curve(angle)
-  fill(front, purple, angle === 0 ? .17 : .12)
-  line([...front, front[0]], purple, 2.1)
+function drawSolid(ctx, project, width, height, camera) {
+  const { axis, angle } = props.sweep
+  const { pixel, axes } = sceneProjection(project, width, height, camera, props.sweep)
+  const style = getComputedStyle(canvas.value)
+  const color = key => style.getPropertyValue('--' + key).trim()
+  const ink = color('ink-muted'), purple = color('accent')
+  const { line, fill } = prepareLayer(ctx, width, height)
+  const circle = (s, r) => sample(120, t => pixel(orbit(axis, s, r, angle*t)))
+  const scene = { axis, angle, pixel, circle, width, height, color, line, fill }
+  for (const kind of regionsOf(props.sweep)) drawRegion(ctx, scene, kind)
 
   axes.forEach((ends, i) => {
     const main = 'xyz'[i] === axis
@@ -142,27 +171,35 @@ function drawSolid(ctx, project, width, height, camera) {
     ctx.fillText('xyz'[i], b[0]+13*u, b[1]+13*v)
   })
 
-  return { axis, angle, pixel, circle, width, height, teal: color('section-color'), surface: color('surface') }
+  return scene
 }
 
-function drawSection(ctx, scene, level) {
-  const { axis, angle, pixel, circle, width, height, teal, surface } = scene
+function drawSection(ctx, scene, sweep) {
+  const { axis, angle, pixel, circle, width, height, color } = scene
+  const { level } = sweep
   const { line, fill } = prepareLayer(ctx, width, height)
-  const at = (r, theta) => pixel(orbit(axis, level, r, theta))
-  const { inner, outer } = sectionAt(axis, level)
-  const rim = circle(level, outer), hole = circle(level, inner)
-  fill([...rim, ...hole.slice().reverse()], teal, .35)
-  line(rim, teal, 2.5)
-  if (inner > 0) line(hole, teal, 2.5)
-  if (angle < fullTurn) line([at(inner, 0), at(outer, 0)], teal, 1.6)
-  const segment = [at(inner, angle), at(outer, angle)]
-  line(segment, surface, 6, .88)
-  line(segment, teal, 3.6)
-  for (const p of segment) {
-    ctx.beginPath()
-    ctx.arc(...p, 4, 0, fullTurn)
-    ctx.fillStyle = teal
-    ctx.fill()
+  const segments = []
+  for (const { sign, inner, outer, kind } of slicesAt(sweep)) {
+    const ink = color(kind === 'upper' ? 'accent' : 'section-color')
+    const at = (r, theta) => pixel(orbit(axis, level, sign*r, theta))
+    const rim = circle(level, sign*outer)
+    const hole = inner ? circle(level, sign*inner) : [at(0, 0)]
+    fill([...rim, ...hole.slice().reverse()], ink, .35)
+    line(rim, ink, 2.5)
+    if (inner > 0) line(hole, ink, 2.5)
+    if (angle < fullTurn) line([at(inner, 0), at(outer, 0)], ink, 1.6)
+    segments.push([at(inner, angle), at(outer, angle)])
+  }
+  const marker = color(sweep.problem === '649' ? 'cut-color' : 'section-color')
+  for (const segment of segments) {
+    line(segment, color('surface'), 6, .88)
+    line(segment, marker, 3.6)
+    for (const p of segment) {
+      ctx.beginPath()
+      ctx.arc(...p, 4, 0, fullTurn)
+      ctx.fillStyle = marker
+      ctx.fill()
+    }
   }
 }
 
@@ -173,7 +210,7 @@ onMounted(() => {
   const ctx = el.getContext('2d')
   const overlay = sectionCanvas.value.getContext('2d')
   view = createProjectionView(el, {
-    position: [6, -10, 5.6], span: [7, 7],
+    position: [7, -10, 8], span: [7, 7],
     onResize(w, h, ratio) {
       for (const layer of [ctx, overlay]) {
         layer.canvas.width = w * ratio
@@ -185,7 +222,7 @@ onMounted(() => {
       // The lower canvas retains the shell and axes. Keep its exact projection
       // for the overlay until the next camera, viewport, theme or sweep change.
       const scene = drawSolid(ctx, ...args)
-      redrawSection = () => drawSection(overlay, scene, props.sweep.level)
+      redrawSection = () => drawSection(overlay, scene, props.sweep)
       redrawSection()
     },
   })
@@ -194,7 +231,8 @@ onMounted(() => {
 })
 watch(() => props.sweep, (next, prev) => {
   if (!canvas.value?.clientWidth) return
-  if (next.axis !== prev.axis || next.angle !== prev.angle) view?.render()
+  if (next.axis !== prev.axis || next.angle !== prev.angle ||
+      next.problem !== prev.problem || next.part !== prev.part) view?.render()
   else if (next.level !== prev.level) redrawSection?.()
 })
 onBeforeUnmount(() => {
@@ -206,7 +244,7 @@ defineExpose({ reset: () => view?.setView(null) })
 
 <template>
   <div class="space-layers">
-    <canvas ref="canvas" role="img" aria-label="可拖动旋转和缩放的旋转体，绿色标出当前截面" />
+    <canvas ref="canvas" role="img" aria-label="可拖动旋转和缩放的旋转体，图中标出当前截面" />
     <canvas ref="sectionCanvas" class="section-layer" aria-hidden="true" />
   </div>
 </template>

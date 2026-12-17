@@ -59,4 +59,12 @@ it('reuses the shell while slicing and repaints both layers for a new sweep or c
   expectRedraw(true)
   await solid.trigger('wheel', { deltaY: -100 })
   expectRedraw(true)
+
+  const paired = { problem: '649', axis: 'x', part: 'both', angle: fullTurn, level: 2 }
+  await wrapper.setProps({ sweep: paired })
+  expectRedraw(true)
+  await wrapper.setProps({ sweep: { ...paired, level: 2.6 } })
+  expectRedraw(false)
+  await wrapper.setProps({ sweep: { ...paired, part: 'upper', level: 2.6 } })
+  expectRedraw(true)
 })

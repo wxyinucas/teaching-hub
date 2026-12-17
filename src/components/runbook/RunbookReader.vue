@@ -1,5 +1,6 @@
 <script setup>
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
+import { computed, inject, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue'
+import { routeLocationKey } from 'vue-router'
 import SegmentNotes from './SegmentNotes.vue'
 import RoadmapPanel from '../shared/RoadmapPanel.vue'
 import { parseRunbook } from '../../lib/runbook.js'
@@ -14,6 +15,8 @@ const props = defineProps({
   isCourseRunbook: { type: Boolean, default: false },
   pageTitle: { type: String, default: '' },
 })
+
+const route = inject(routeLocationKey, null)
 
 const parsed = computed(() => {
   try { return { runbook: parseRunbook(props.source, { format: props.format }), error: null } }
@@ -192,10 +195,40 @@ function queuePositionFrame(callback) {
     : window.requestAnimationFrame(callback)
 }
 
-async function restoreReadingPosition(position) {
+// The second hash in #/…/runbook#标题 can point inside a collapsed lesson.
+function linkedHeading() {
+  const title = route?.hash?.slice(1)
+  if (!title) return null
+  for (const [id, segment] of segmentElements) {
+    const heading = [...segment.querySelectorAll('.notes-content :is(h4,h5,h6)')]
+      .find((item) => item.textContent.trim() === title)
+    if (!heading) continue
+    if (!openSegments.value.has(id)) {
+      openSegments.value.add(id)
+      persistOpenSegments()
+    }
+    return heading
+  }
+  return null
+}
+
+// A second click on the current URL does not trigger the router's hash watcher.
+function revisitLinkedHeading(event) {
+  if (!route?.hash || event.defaultPrevented || event.button !== 0 ||
+      event.ctrlKey || event.metaKey || event.altKey || event.shiftKey) return
+  const link = event.target.closest?.('.notes-content a[href]')
+  if (!link || link.href !== window.location.href || link.hasAttribute('download') ||
+      (link.target && link.target !== '_self')) return
+  const heading = linkedHeading()
+  if (!heading) return
+  event.preventDefault()
+  restoreReadingPosition(null, heading)
+}
+
+async function restoreReadingPosition(position, heading = null) {
   const generation = ++positionGeneration
   cancelPositionFrame()
-  restoringPosition = Boolean(position && usesPeriodCards.value)
+  restoringPosition = Boolean(heading || (position && usesPeriodCards.value))
   await nextTick()
   if (generation !== positionGeneration) return
   if (!restoringPosition || !readerElement.value) {
@@ -204,7 +237,7 @@ async function restoreReadingPosition(position) {
     return
   }
   const align = () => {
-    const target = resolveRunbookPosition(readerElement.value, position)
+    const target = heading ? { element: heading, offset: 24 } : resolveRunbookPosition(readerElement.value, position)
     if (target) {
       const delta = target.element.getBoundingClientRect().top - target.offset
       if (Math.abs(delta) > 1) window.scrollTo({ top: window.scrollY + delta, left: window.scrollX, behavior: 'instant' })
@@ -362,8 +395,13 @@ onMounted(() => {
     navigationResizeObserver = new window.ResizeObserver(scheduleNavigationUpdate)
     navigationResizeObserver.observe(readerElement.value)
   }
-  restoreReadingPosition(readReadingPosition())
+  restoreReadingPosition(readReadingPosition(), linkedHeading())
 })
+
+watch(() => route?.hash, () => {
+  const heading = linkedHeading()
+  if (heading) restoreReadingPosition(null, heading)
+}, { flush: 'post' })
 
 function persistBeforeReload() {
   persistReadingPosition()
@@ -397,7 +435,8 @@ watch([() => props.source, () => props.file], async ([, file], [, previousFile])
     visibleSegmentIds.value = []
     topicNavigationOpen.value = !usesFreeCards.value
   }
-  restoreReadingPosition(sameFile ? position : readReadingPosition(file))
+  if (sameFile) restoreReadingPosition(position)
+  else restoreReadingPosition(readReadingPosition(file), linkedHeading())
 })
 
 watch(() => props.file, () => {
@@ -439,7 +478,7 @@ watchEffect(() => {
     />
 
     <div class="workspace">
-      <section id="lesson-route" class="route" aria-labelledby="route-title">
+      <section id="lesson-route" class="route" aria-labelledby="route-title" @click="revisitLinkedHeading">
         <div class="route-toolbar">
           <h2 id="route-title">{{ routeTitle }} <span>{{ runbook.segmentCount }} {{ segmentUnit }}</span></h2>
           <button class="collapse-all" :disabled="openSegments.size === 0" @click="collapseAll">全部收起 <span aria-hidden="true">↑</span></button>

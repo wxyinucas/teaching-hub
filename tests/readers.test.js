@@ -453,6 +453,7 @@ describe('slides reader', () => {
     const deck = parseSlides([
       '<!-- layout: exercise -->', '<!-- timer: 60 -->', '<!-- formulas: none -->',
       '# 第一题', '求 $x^2$ 的导数。',
+      '', '![示意图](assets/graph.svg)', '<!-- footer -->', '[动态演示](#/demo)',
       '---',
       '<!-- layout: exercise -->', '<!-- timer: 90 -->',
       '# 第二题', '求 $x^3$ 的导数。', '<!-- formulas -->', '幂函数求导法则',
@@ -460,12 +461,16 @@ describe('slides reader', () => {
     wrapper = mount(SlidesReader, { props: { deck, page: 1 } })
 
     expect(wrapper.find('.exercise-problem .katex').exists()).toBe(true)
+    expect(wrapper.find('.exercise-problem img').attributes('src')).toBe('assets/graph.svg')
+    expect(wrapper.find('.exercise-problem a').exists()).toBe(false)
+    expect(wrapper.find('.slide-footer a').attributes('href')).toBe('#/demo')
     expect(wrapper.find('.exercise-formulas').exists()).toBe(false)
     await wrapper.find('.exercise-timer-controls button').trigger('click')
     await vi.advanceTimersByTimeAsync(1000)
     expect(wrapper.find('.exercise-timer output').text()).toBe('00:59')
 
     await wrapper.setProps({ page: 2 })
+    expect(wrapper.find('.slide-footer').exists()).toBe(false)
     expect(wrapper.find('.exercise-formulas').text()).toContain('幂函数求导法则')
     expect(wrapper.find('.exercise-timer output').text()).toBe('01:30')
     expect(wrapper.find('.exercise-timer').classes()).not.toContain('is-running')

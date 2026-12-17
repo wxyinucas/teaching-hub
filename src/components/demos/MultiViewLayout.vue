@@ -38,6 +38,7 @@ function toggle(id) {
         </svg>
         {{ view.label }}
       </button>
+      <slot name="picker-tools" />
     </div>
     <div class="view-grid" :class="{ 'has-space': visible.includes('space') }" :data-planes="planes.length">
       <!-- Keep the camera and user-selected orientation when a view is hidden. -->

@@ -70,10 +70,18 @@ function readColumn(source) {
   return { title, tag, html: renderSlideMarkdown(lines.join('\n')) }
 }
 
+function splitFooter(raw) {
+  const parts = raw.split(/<!--\s*footer\s*-->/i)
+  if (parts.length > 2) throw new Error('一页课件只能有一个 footer。')
+  return {
+    main: parts[0],
+    footerHtml: parts[1] ? renderSlideMarkdown(stripDirectives(parts[1])) : '',
+  }
+}
+
 function readColumns(raw) {
-  const footerParts = raw.split(/<!--\s*footer\s*-->/i)
-  if (footerParts.length > 2) throw new Error('一页课件只能有一个 footer。')
-  const columnParts = footerParts[0].split(/<!--\s*column\s*-->/i)
+  const { main, footerHtml } = splitFooter(raw)
+  const columnParts = main.split(/<!--\s*column\s*-->/i)
   const prefix = columnParts.shift()
   if (columnParts.length < 2 || columnParts.length > 3) throw new Error('columns 布局只支持两栏或三栏。')
   const { title, body: leadSource } = readTitle(stripDirectives(prefix))
@@ -81,14 +89,13 @@ function readColumns(raw) {
     title,
     leadHtml: renderSlideMarkdown(leadSource),
     columns: columnParts.map(readColumn),
-    footerHtml: footerParts[1] ? renderSlideMarkdown(stripDirectives(footerParts[1])) : '',
+    footerHtml,
   }
 }
 
 function readContent(raw, index, sectionIndex) {
-  const footerParts = raw.split(/<!--\s*footer\s*-->/i)
-  if (footerParts.length > 2) throw new Error('一页课件只能有一个 footer。')
-  const clean = stripDirectives(footerParts[0])
+  const { main, footerHtml } = splitFooter(raw)
+  const clean = stripDirectives(main)
   const { title, body } = readTitle(clean)
   const tableStyle = directive(raw, 'table-style')
   if (tableStyle && !allowedTableStyles.has(tableStyle)) {
@@ -100,13 +107,14 @@ function readContent(raw, index, sectionIndex) {
     sectionIndex,
     title,
     html: renderSlideMarkdown(body),
-    footerHtml: footerParts[1] ? renderSlideMarkdown(stripDirectives(footerParts[1])) : '',
+    footerHtml,
     tableStyle,
   }
 }
 
 function readExercise(raw, index, sectionIndex) {
-  const formulaParts = raw.split(/<!--\s*formulas\s*-->/i)
+  const { main, footerHtml } = splitFooter(raw)
+  const formulaParts = main.split(/<!--\s*formulas\s*-->/i)
   const standalone = directive(raw, 'formulas') === 'none'
   if (standalone && (formulaParts.length !== 1 || directive(raw, 'formulas-title'))) {
     throw new Error('单栏课堂题不能同时指定参考栏内容或标题。')
@@ -133,6 +141,7 @@ function readExercise(raw, index, sectionIndex) {
     sectionIndex,
     title,
     html: renderSlideMarkdown(body),
+    footerHtml,
     formulaHtml: renderSlideMarkdown(formulaSource),
     formulaTitle,
     timerSeconds,

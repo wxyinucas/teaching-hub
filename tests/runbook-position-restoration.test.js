@@ -1,5 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
+import { reactive } from 'vue'
+import { routeLocationKey } from 'vue-router'
 import RunbookReader from '../src/components/runbook/RunbookReader.vue'
 
 const source = [
@@ -47,7 +49,7 @@ function layout(element) {
     const later = element.dataset.readingSegment.endsWith('50-100')
     top = start + (later ? 1200 : 100)
     height = element.classList.contains('is-open') ? 1000 : 100
-  } else if (second && element.matches('.notes-content h4')) {
+  } else if (second && element.matches('.notes-content h4, .notes-content h5')) {
     top = element.textContent === '当前定义' ? 1460 + extra : 1360
     height = 30
   } else if (second && element.matches('.notes-content p')) {
@@ -105,6 +107,59 @@ afterEach(() => {
 })
 
 describe('runbook viewport restoration', () => {
+  it('opens the linked subheading on entry and when following a reference in the same runbook', async () => {
+    const route = reactive({ hash: '#最初的标题' })
+    wrapper = mount(RunbookReader, {
+      attachTo: document.body,
+      props: { ...props, source: source.replace('#### 当前定义', '##### 当前定义') },
+      global: { provide: { [routeLocationKey]: route } },
+    })
+    await settleFrames()
+    const triggers = wrapper.findAll('.segment-trigger')
+    expect(triggers[0].attributes('aria-expanded')).toBe('true')
+    expect(triggers[2].attributes('aria-expanded')).toBe('false')
+    route.hash = '#当前定义'
+    await settleFrames()
+    expect(triggers[2].attributes('aria-expanded')).toBe('true')
+    expect(wrapper.get('.notes-content h5').element.getBoundingClientRect().top).toBe(24)
+    route.hash = '#不存在的标题'
+    await settleFrames()
+    expect(wrapper.get('.notes-content h5').element.getBoundingClientRect().top).toBe(24)
+  })
+
+  it('reopens the current heading on a repeat click without intercepting modified clicks', async () => {
+    const route = reactive({ hash: '#当前定义' })
+    const linked = source.replace('旧内容。', '[回看](#/topic/runbook#当前定义)')
+    wrapper = mount(RunbookReader, {
+      attachTo: document.body,
+      props: { ...props, source: linked },
+      global: { provide: { [routeLocationKey]: route } },
+    })
+    await settleFrames()
+    const link = wrapper.get('.notes-content a').element
+    const originalUrl = window.location.href
+    window.history.replaceState(null, '', link.href)
+    try {
+      const triggers = wrapper.findAll('.segment-trigger')
+      await triggers[2].trigger('click')
+      await triggers[0].trigger('click')
+      window.scrollY = 0
+      await settleFrames()
+      const click = (options) => link.dispatchEvent(new MouseEvent('click', { bubbles: true, cancelable: true, ...options }))
+      for (const modifier of ['ctrlKey', 'metaKey', 'shiftKey', 'altKey']) {
+        expect(click({ [modifier]: true })).toBe(true)
+      }
+      await settleFrames()
+      expect(triggers[2].attributes('aria-expanded')).toBe('false')
+      expect(click()).toBe(false)
+      await settleFrames()
+      expect(triggers[2].attributes('aria-expanded')).toBe('true')
+      expect(wrapper.findAll('.notes-content h4')[1].element.getBoundingClientRect().top).toBe(24)
+    } finally {
+      window.history.replaceState(null, '', originalUrl)
+    }
+  })
+
   it('keeps the same content offset and current lesson after inserting content above it', async () => {
     await startReading()
     await wrapper.find('.topic-floating-nav-toggle').trigger('click')

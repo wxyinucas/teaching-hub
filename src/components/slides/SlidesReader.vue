@@ -344,6 +344,7 @@ onBeforeUnmount(() => {
             <div v-html="slide.formulaHtml"></div>
           </aside>
         </div>
+        <footer v-if="slide.footerHtml" class="slide-footer" v-html="slide.footerHtml"></footer>
       </article>
 
       <article v-else-if="slide.layout === 'tree'" ref="slideCanvas" class="slide-canvas slide-tree" :class="{ 'has-footer': slide.footerHtml }">

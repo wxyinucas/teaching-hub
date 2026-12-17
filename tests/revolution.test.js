@@ -1,6 +1,7 @@
-import { afterEach, describe, expect, it } from 'vitest'
+import { afterAll, afterEach, describe, expect, it, vi } from 'vitest'
 import { mount } from '@vue/test-utils'
-import { fullTurn, profilePoint, projectedSpan, projectionOf, sectionAt } from '../src/lib/revolution.js'
+import { routeLocationKey } from 'vue-router'
+import { fullTurn, profilePoint, projectedSpan, projectionOf, sectionAt, slicesAt } from '../src/lib/revolution.js'
 import RevolutionDemo from '../src/components/demos/RevolutionDemo.vue'
 
 const { PI } = Math
@@ -46,6 +47,8 @@ describe('sweeping the sine region', () => {
 
 let wrapper
 afterEach(() => wrapper?.unmount())
+// Stubbing the async view can still start its Three.js import.
+afterAll(() => vi.dynamicImportSettled())
 
 describe('rotation controls', () => {
   it('shares angle and slice across views and remembers both cut positions', async () => {
@@ -68,5 +71,71 @@ describe('rotation controls', () => {
     await wrapper.get('[data-axis="x"]').trigger('click')
     expect(wrapper.get('#sweep-angle').attributes('aria-valuetext')).toBe('90°')
     expect(wrapper.get('#slice-level').attributes('aria-valuetext')).toBe('x = 0.25π')
+  })
+})
+
+describe('exercise 649 — semicircle and parabola', () => {
+  const halfTurn = { problem: '649', axis: 'x', angle: PI, level: 2, part: 'both' }
+
+  it('sweeps opposite halves of a disk at the midpoint and unequal halves away from it', () => {
+    expect(slicesAt(halfTurn).map(cut => cut.sign * cut.outer)).toEqual([1, -1])
+    const sweep = { ...halfTurn, level: 2.6 }
+    const upper = projectionOf(sweep, 'top', 'upper')
+    const lower = projectionOf(sweep, 'top', 'lower')
+    expect(upper.line[1][1]).toBeCloseTo(.8)
+    expect(lower.line[1][1]).toBeCloseTo(-.64)
+    for (let i = 0; i <= 100; i++) {
+      const [a, b] = slicesAt({ ...sweep, level: 1 + i/50 })
+      expect(b.outer).toBeLessThanOrEqual(a.outer)
+      expect(b.outer).toBeCloseTo(a.outer**2)
+    }
+  })
+
+  it('keeps the hole in the full top view and changes the horizontal chord at y = 0', () => {
+    for (const [level, inner, kind] of [[-1, 2, 'lower'], [-.64, 1.4, 'lower'], [0, 1, 'upper'], [.6, 1.2, 'upper'], [1, 2, 'upper']]) {
+      const sweep = { ...halfTurn, axis: 'y', angle: fullTurn, level }
+      const top = projectionOf(sweep, 'top')
+      expect(top.hole).toBe(1)
+      expect(top.radius).toBe(3)
+      expect(top.cut.kind).toBe(kind)
+      expect(top.cut.inner).toBeCloseTo(inner)
+      expect(top.cut.outer + top.cut.inner).toBeCloseTo(4)
+    }
+  })
+
+  it('opens directly from the 649 link, toggles parts, and retains both exercises independently', async () => {
+    wrapper = mount(RevolutionDemo, {
+      global: { stubs: { RevolutionSpace: true }, provide: { [routeLocationKey]: { query: { problem: '649' } } } },
+    })
+    const section = () => wrapper.get('[data-view="section"]')
+    expect(section().text()).toContain('x = 2')
+    await wrapper.get('#sweep-angle').setValue('180')
+    const halves = section().findAll('.slice')
+    expect(halves).toHaveLength(2)
+    expect(halves[0].attributes('d')).not.toBe(halves[1].attributes('d'))
+    await wrapper.get('.slice-slider button').trigger('click')
+    expect(section().text()).toContain('上段 = 0.8')
+    expect(section().text()).toContain('下段 = 0.64')
+    await wrapper.get('#sweep-angle').setValue('360')
+    for (const part of ['upper', 'lower']) {
+      await wrapper.get('[data-part="' + part + '"]').trigger('click')
+      expect(section().findAll('.slice')).toHaveLength(1)
+      expect(section().find('.' + part + ' .slice').exists()).toBe(true)
+    }
+    await wrapper.get('[data-axis="y"]').trigger('click')
+    expect(section().text()).toContain('R + r = 4')
+    expect(wrapper.get('.boundary').text()).toContain('半圆')
+    await wrapper.get('#slice-level').setValue(18)
+    expect(wrapper.get('.boundary').text()).toContain('抛物线')
+    expect(section().text()).toContain('r = 1.4')
+    expect(section().text()).toContain('R = 2.6')
+    await wrapper.get('[data-problem="sine"]').trigger('click')
+    expect(section().text()).toContain('x = π/2')
+    await wrapper.get('[data-problem="649"]').trigger('click')
+    expect(section().text()).toContain('y = -0.64')
+    await wrapper.get('[data-axis="x"]').trigger('click')
+    expect(section().text()).toContain('x = 2.6')
+    expect(wrapper.get('[data-part="lower"]').attributes('aria-pressed')).toBe('true')
+    expect(wrapper.html()).not.toMatch(/NaN|Infinity|katex-error/)
   })
 })

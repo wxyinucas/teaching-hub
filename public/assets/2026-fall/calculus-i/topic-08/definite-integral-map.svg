@@ -1,0 +1,95 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 568" width="1400" height="568" role="img" aria-labelledby="title desc">
+  <title id="title">定积分及其应用知识地图</title>
+  <desc id="desc">黎曼和取极限得到定积分。元素法把几何和物理问题写成定积分。移动上限得到积分上限函数，由微积分基本定理回到定积分计算。区间无限或被积函数无界时，先截断，再对普通定积分取极限。</desc>
+  <defs>
+    <style>
+      text { font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #30233e; }
+      .head { font-size: 35px; font-weight: 650; fill: #402061; }
+      .body { font-size: 27px; fill: #40384d; }
+      .link { font-size: 25px; font-weight: 550; fill: #69359c; text-anchor: middle; }
+      .line { fill: none; stroke: #9366ba; stroke-width: 3.4; stroke-linecap: round; stroke-linejoin: round; marker-end: url(#arrow); }
+      .sketch { fill: none; stroke: #6733a3; stroke-width: 4.5; stroke-linejoin: round; stroke-linecap: round; }
+      .axis { fill: none; stroke: #8d819e; stroke-width: 2.6; stroke-linecap: round; }
+      .math { font: italic 42px "Times New Roman", "STIX Two Math", serif; }
+      .limit { font: italic 26px "Times New Roman", "STIX Two Math", serif; }
+      .white { fill: #fff; }
+    </style>
+    <marker id="arrow" orient="auto" markerWidth="5.2" markerHeight="5.2" refX="4.5" refY="2.6">
+      <path fill="#9366ba" d="M0 0 5.1 2.6 0 5.2 1.1 2.6Z"/>
+    </marker>
+    <linearGradient id="ink" x1="0" y1="0" x2=".8" y2="1">
+      <stop stop-color="#6834a3"/><stop offset="1" stop-color="#422069"/>
+    </linearGradient>
+    <path id="integral" d="M12 -42 C4 -48 1 -31 0 -5 S-3 43 -13 39" fill="none" stroke-width="4" stroke-linecap="round"/>
+  </defs>
+
+  <!-- Two ways to arrive at the same integral. -->
+  <g transform="translate(6 57)">
+    <path fill="#e8def8" stroke="#ac8bd4" stroke-width="2" d="M6 94V72H25V94 M25 94V38H44V94 M44 94V27H63V94 M63 94V31H82V94 M82 94V45H101V94"/>
+    <path fill="#b696e1" d="M45 28H62V93H45Z"/>
+    <path class="sketch" d="M6 87Q42 -16 101 54"/>
+    <path class="axis" d="M1 94H109"/>
+  </g>
+  <text class="head" x="135" y="93">黎曼和</text>
+  <text class="body" x="135" y="142">任分任取，逐段求和</text>
+  <path class="line" d="M396 125H448Q466 125 479 137L501 158"/>
+  <text class="link" x="447" y="103">取极限</text>
+
+  <g transform="translate(6 269)">
+    <path d="M4 6H104Q54 192 4 6" fill="#f0e9fc"/>
+    <path class="sketch" d="M4 6Q54 192 104 6"/>
+    <path d="M4 6H104" stroke="#a489cb" stroke-width="3"/>
+    <path d="M17 48H91L86 62H22Z" fill="#955bcb"/>
+    <path d="M54 0V109" stroke="#72518e" stroke-width="2" stroke-dasharray="5 6"/>
+  </g>
+  <text class="head" x="135" y="282">元素法</text>
+  <text class="body" x="135" y="329">面积、体积、弧长</text>
+  <text class="body" x="135" y="369">功、水压力、引力</text>
+  <path class="line" d="M396 310H448Q466 310 479 298L501 277"/>
+  <text class="link" x="444" y="287">列式</text>
+
+  <!-- The definite integral and its properties. -->
+  <circle cx="666" cy="217" r="162" fill="url(#ink)"/>
+  <text class="white" x="666" y="133" font-size="39" font-weight="650" text-anchor="middle">定积分</text>
+  <g transform="translate(602 202)">
+    <use href="#integral" stroke="white"/>
+    <text class="limit white" x="19" y="-24">b</text>
+    <text class="limit white" x="3" y="42">a</text>
+    <text class="math white" x="37" y="13">f(x) dx</text>
+  </g>
+  <path d="M557 262H775" stroke="#c7abe9" stroke-width="1.6"/>
+  <text class="white" text-anchor="middle" x="666" y="301" font-size="26">线性 · 区间可加</text>
+  <text class="white" text-anchor="middle" x="666" y="339" font-size="26">估值 · 中值定理</text>
+
+  <!-- Moving the upper endpoint gives another route to evaluation. -->
+  <path class="line" d="M831 150L857 118Q867 105 887 105H1002"/>
+  <text class="link" x="935" y="82">求值</text>
+  <text class="head" x="1035" y="44">计算定积分</text>
+  <text class="body" x="1035" y="87">牛顿—莱布尼茨公式</text>
+  <text class="body" x="1035" y="126">换元法（反射、平移）</text>
+  <text class="body" x="1035" y="165">分部积分法</text>
+
+  <path class="line" d="M831 284L857 316Q867 329 887 329H1002"/>
+  <text class="link" x="937" y="306">移动上限</text>
+  <text class="head" x="1035" y="311">积分上限函数</text>
+  <g transform="translate(1154 377) scale(.83)">
+    <text class="math" text-anchor="end" x="-21" y="13">F(x) =</text>
+    <use href="#integral" stroke="#402061"/>
+    <text class="limit" x="19" y="-24">x</text>
+    <text class="limit" x="3" y="42">a</text>
+    <text class="math" x="37" y="13">f(t) dt</text>
+  </g>
+  <path class="line" d="M1051 263V192"/>
+  <text class="link" x="1190" y="236">微积分基本定理</text>
+
+  <!-- Extending the range or allowing a singularity. -->
+  <path class="line" d="M666 395V448" stroke-dasharray="6 8"/>
+  <rect x="6" y="465" width="1388" height="94" rx="18" fill="#f4effa"/>
+  <text class="head" x="41" y="524">广义积分</text>
+  <path d="M218 487V537" stroke="#ccb7e3" stroke-width="2"/>
+  <text class="body" x="258" y="522">无穷区间或无界函数</text>
+  <path class="line" d="M544 513H602"/>
+  <text class="body" x="637" y="522">截断后计算普通定积分</text>
+  <path class="line" d="M949 513H1007"/>
+  <text class="body" x="1043" y="522">取极限，判断是否收敛</text>
+</svg>

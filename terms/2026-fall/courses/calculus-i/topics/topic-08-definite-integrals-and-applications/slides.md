@@ -1380,6 +1380,14 @@ $$
 
 ---
 <!-- lesson: 第八次课 -->
+# 定积分及其应用 · 知识地图
+
+![从黎曼和与元素法到定积分，移动上限后借助微积分基本定理回到计算，截断并取极限得到广义积分](assets/2026-fall/calculus-i/topic-08/definite-integral-map.svg)
+
+---
+<!-- layout: exercise -->
+<!-- timer: 120 -->
+<!-- formulas: none -->
 # 已知积分等式，求定积分
 
 设连续函数 $f(x)$ 满足 $\displaystyle\int_0^x f(x-t)\,\mathrm{d}t=\mathrm{e}^{-2x}-1$。
@@ -1390,6 +1398,9 @@ $$
 [镜像函数与积分演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=reflection-substitution)
 
 ---
+<!-- layout: exercise -->
+<!-- timer: 180 -->
+<!-- formulas: none -->
 # 例 7 · 含根式的定积分
 
 设 $n$ 为正整数，计算定积分
@@ -1399,6 +1410,9 @@ $$
 $$
 
 ---
+<!-- layout: exercise -->
+<!-- timer: 240 -->
+<!-- formulas: none -->
 # 第 9 题（1） · 圆与心形线
 
 求曲线 $\rho=3\cos\theta$ 与 $\rho=1+\cos\theta$ 各自所围区域的公共面积。
@@ -1409,6 +1423,9 @@ $$
 [极坐标与面积元演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=polar-area)
 
 ---
+<!-- layout: exercise -->
+<!-- timer: 240 -->
+<!-- formulas: none -->
 # 第 9 题（2） · 圆与双纽线
 
 求曲线 $\rho=\sqrt{2}\sin\theta$ 与 $\rho^2=\cos 2\theta$ 各自所围区域的公共面积。
@@ -1419,6 +1436,9 @@ $$
 [极坐标与面积元演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=polar-area)
 
 ---
+<!-- layout: exercise -->
+<!-- timer: 240 -->
+<!-- formulas: none -->
 # 同一区域绕两根坐标轴旋转
 
 求 $y=2\sin x$（$0\le x\le\pi$）与 $x$ 轴所围区域分别绕 $x$ 轴、$y$ 轴旋转一周所得的体积。
@@ -1427,6 +1447,22 @@ $$
 [打开 3D 演示 · 旋转体与动态截面](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=revolution)
 
 ---
+<!-- layout: exercise -->
+<!-- timer: 240 -->
+<!-- formulas: none -->
+# 综合题 649 · 半圆与抛物线
+
+求 $y=\sqrt{1-(x-2)^2}$ 与 $y=x^2-4x+3$ 围成的平面图形分别绕 $x$ 轴和 $y$ 轴旋转一周所形成的旋转体的体积 $V_x$ 和 $V_y$。
+
+![半圆与抛物线所围区域，左图标出穿过横轴的竖线段，右图标出横轴上、下方的两条水平线段](assets/2026-fall/calculus-i/topic-08/revolution-649.svg)
+
+<!-- footer -->
+[打开 3D 演示 · 半圆与抛物线](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=revolution&problem=649)
+
+---
+<!-- layout: exercise -->
+<!-- timer: 180 -->
+<!-- formulas: none -->
 # 例 4 · 半球形雪堆的融化
 
 雪堆在融化过程中始终保持半球形。体积融化率与半球面面积 $A$ 成正比，比例系数为 $k>0$。
@@ -1442,7 +1478,7 @@ $$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 120 -->
 <!-- formulas: none -->
 # 复习例题
 
@@ -1455,7 +1491,7 @@ $$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 180 -->
 <!-- formulas: none -->
 # 2022 年证明题 2（7 分）
 
@@ -1468,7 +1504,7 @@ $$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 240 -->
 <!-- formulas: none -->
 # 综合练习（自拟）
 
@@ -1486,7 +1522,7 @@ $$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 180 -->
 <!-- formulas: none -->
 # 2021 年证明题 1（9 分）
 
@@ -1504,7 +1540,7 @@ $$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 240 -->
 <!-- formulas: none -->
 # 2023 年填空题 4（3 分）
 
@@ -1519,7 +1555,7 @@ $$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 120 -->
 <!-- formulas: none -->
 # 2021 年选择题 5（3 分）
 
@@ -1533,7 +1569,7 @@ C. 等价无穷小　　　D. 同阶但非等价无穷小
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 180 -->
 <!-- formulas: none -->
 # 2020 年计算题 1（8 分）
 
@@ -1547,7 +1583,7 @@ $$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 120 -->
 <!-- formulas: none -->
 # 2024 年选择题 3（3 分）
 
@@ -1557,7 +1593,7 @@ A. $0$　　　　B. $1$　　　　C. $\dfrac{\pi}{2}$　　　　D. $\infty$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 180 -->
 <!-- formulas: none -->
 # 2021 年计算题 5 第（1）问
 
@@ -1571,7 +1607,7 @@ $$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 240 -->
 <!-- formulas: none -->
 # 2023 年应用与证明题 1（7 分）
 
@@ -1591,7 +1627,7 @@ $$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 180 -->
 <!-- formulas: none -->
 # 机动一 · 黎曼和（自拟）
 
@@ -1603,7 +1639,7 @@ $$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 240 -->
 <!-- formulas: none -->
 # 机动二 · 2023 年选择题 5 拓展
 
@@ -1616,7 +1652,7 @@ $$
 
 ---
 <!-- layout: exercise -->
-<!-- timer: 60 -->
+<!-- timer: 240 -->
 <!-- formulas: none -->
 # 机动三 · 2022 年应用题（9 分）
 

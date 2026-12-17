@@ -1,6 +1,6 @@
 <script setup>
 import { computed, onBeforeUnmount, onMounted, ref } from 'vue'
-import { fullTurn, heightAt, projectionOf } from '../../lib/revolution.js'
+import { fullTurn, projectionOf, regionsOf } from '../../lib/revolution.js'
 
 const props = defineProps({
   sweep: { type: Object, required: true },
@@ -22,12 +22,14 @@ onBeforeUnmount(() => observer?.disconnect())
 
 const drawing = computed(() => {
   const { axis, angle } = props.sweep
-  const projection = projectionOf(props.sweep, props.view)
-  const { radius, labels, cut } = projection
+  const paired = props.sweep.problem === '649'
+  const layers = regionsOf(props.sweep).map(kind => projectionOf(props.sweep, props.view, kind))
+  const { radius, labels } = layers[0]
   const alongX = axis === 'x'
   const section = props.view === 'section'
   const { PI } = Math
   const bounds = radius ? [-radius, radius, -radius, radius]
+    : paired ? [alongX ? 0 : -3, 3, -1, 1]
     : alongX ? [0, PI, -2, 2] : [-PI, PI, 0, 2]
   const [x0, x1, y0, y1] = bounds
   const k = Math.max(1, Math.min((width.value - 66) / (x1 - x0), (height.value - 44) / (y1 - y0)))
@@ -45,9 +47,9 @@ const drawing = computed(() => {
     horizontalLabel: [xEnd + 11, Y(0) + 1], verticalLabel: [X(0) + 12, yEnd + 1],
   }
 
-  if (radius) {
+  function axialLayer({ kind, cut, hole }) {
     // The positive radial direction is up on zy and right on xz.
-    const start = alongX ? -Math.PI / 2 : 0
+    const start = alongX ? -cut.sign * PI / 2 : 0
     const end = start + angle
     const point = (r, a) => [X(0) + r * k * Math.cos(a), Y(0) + r * k * Math.sin(a)]
     const arc = (r, reverse = false) => {
@@ -64,41 +66,55 @@ const drawing = computed(() => {
       return 'M' + point(outer, start) + arc(outer) + 'L' + point(inner, end) + arc(inner, true) + 'Z'
     }
     return {
-      labels, axes, axial: true, area: section ? '' : sector(0, radius),
+      kind, area: section ? '' : sector(hole, radius),
       slice: section ? sector(cut.inner, cut.outer) : '',
       filled: section,
       segment: 'M' + point(cut.inner, end) + 'L' + point(cut.outer, end),
     }
   }
 
+  // Along y both regions in 649 project onto the same annulus. Use the
+  // colour of the region containing the selected horizontal segment.
+  if (radius) return { labels, axes, axial: true, layers: layers.filter(layer => layer.cut).map(axialLayer) }
+
   const front = props.view === 'front'
-  const profile = front ? Array.from({ length: 97 }, (_, i) => {
-    const x = PI * i / 96
-    return [x, heightAt(x)]
-  }) : []
+  const ticks = paired ? [
+    { x: X(1) - 10, y: Y(0) + 14, text: '1' },
+    { x: X(2), y: Y(-1) + 12, text: '2' },
+    { x: X(3) + 10, y: Y(0) + 14, text: '3' },
+  ] : [
+    { x: X(PI), y: Y(0) + 14, text: 'π' },
+    { x: X(0) - 12, y: Y(2) - (alongX ? 0 : 10), text: '2' },
+  ]
   return {
-    labels, axes, area: path(projection.outline) + 'Z',
-    original: front ? path(profile) + 'Z' : '',
-    slice: front ? '' : path(projection.line),
-    segment: front ? path(projection.initial) : '',
-    ticks: front ? [
-      { x: X(PI), y: Y(0) + 14, text: 'π' },
-      { x: X(0) - 12, y: Y(2) - (alongX ? 0 : 10), text: '2' },
-    ] : [],
+    labels, axes, ticks: front ? ticks : [],
+    symmetry: front && paired ? path([[2, -1], [2, 1]]) : '',
+    layers: layers.map(({ kind, outline, profile, line, initial }) => ({
+      kind, area: path(outline) + 'Z',
+      original: front ? path(profile) + 'Z' : '',
+      slice: !front && line.length ? path(line) : '',
+      segment: initial.length ? path(initial) : '',
+    })),
   }
 })
 </script>
 
 <template>
-  <svg ref="plot" role="img" :aria-label="view === 'section' ? '垂直于旋转轴的截面' : '旋转体在 ' + drawing.labels + ' 平面上的投影'">
-    <path v-if="drawing.area" class="area" :class="{ axial: drawing.axial }" :d="drawing.area" />
-    <path v-if="drawing.original" class="original" :d="drawing.original" />
+  <svg ref="plot" role="img" :class="{ paired: sweep.problem === '649' }"
+    :aria-label="view === 'section' ? '垂直于旋转轴的截面' : '旋转体在 ' + drawing.labels + ' 平面上的投影'">
+    <g v-for="layer in drawing.layers" :key="layer.kind" :class="layer.kind">
+      <path v-if="layer.area" class="area" :class="{ axial: drawing.axial }" :d="layer.area" fill-rule="evenodd" />
+      <path v-if="layer.original" class="original" :d="layer.original" />
+    </g>
     <g class="axes">
       <path :d="drawing.axes.h" />
       <path :d="drawing.axes.v" />
+      <path v-if="drawing.symmetry" :d="drawing.symmetry" stroke-dasharray="4 4" />
     </g>
-    <path v-if="drawing.slice" class="slice" :class="{ filled: drawing.filled }" :d="drawing.slice" fill-rule="evenodd" />
-    <path v-if="drawing.segment" class="segment" :d="drawing.segment" />
+    <g v-for="layer in drawing.layers" :key="'cut-' + layer.kind" :class="layer.kind">
+      <path v-if="layer.slice" class="slice" :class="{ filled: layer.filled }" :d="layer.slice" fill-rule="evenodd" />
+      <path v-if="layer.segment" class="segment" :d="layer.segment" />
+    </g>
     <g class="labels">
       <text :x="drawing.axes.horizontalLabel[0]" :y="drawing.axes.horizontalLabel[1]">{{ drawing.labels[0] }}</text>
       <text :x="drawing.axes.verticalLabel[0]" :y="drawing.axes.verticalLabel[1]">{{ drawing.labels[1] }}</text>
@@ -108,14 +124,17 @@ const drawing = computed(() => {
 </template>
 
 <style scoped>
-svg { display: block; width: 100%; height: 100%; }
+svg { display: block; width: 100%; height: 100%; --region: var(--accent); --line: var(--section-color); }
 path { stroke-linejoin: round; stroke-linecap: round; fill: none; }
-.area { fill: var(--accent); fill-opacity: .09; stroke: var(--accent); stroke-opacity: .72; stroke-width: 1.5; }
+.paired { --line: var(--cut-color); }
+.lower { --region: var(--section-color); }
+.area { fill: var(--region); fill-opacity: .09; stroke: var(--region); stroke-opacity: .72; stroke-width: 1.5; }
 .area.axial { fill-opacity: .16; }
-.original { fill: var(--accent); fill-opacity: .13; stroke: var(--accent); stroke-width: 2; }
+.original { fill: var(--region); fill-opacity: .13; stroke: var(--region); stroke-width: 2; }
 .axes { stroke: var(--ink-muted); stroke-opacity: .72; stroke-width: 1.1; }
-.slice { stroke: var(--section-color); stroke-width: 2; stroke-dasharray: 4 4; }
-.filled { fill: var(--section-color); fill-opacity: .23; stroke-dasharray: none; }
-.segment { stroke: var(--section-color); stroke-width: 4; }
+.slice { stroke: var(--line); stroke-width: 2; stroke-dasharray: 4 4; }
+.filled { fill: var(--region); stroke: var(--region); fill-opacity: .23; stroke-dasharray: none; }
+.sine .filled { --region: var(--section-color); }
+.segment { stroke: var(--line); stroke-width: 4; }
 .labels { font: italic 15px KaTeX_Main, Georgia, serif; fill: var(--ink); text-anchor: middle; dominant-baseline: central; }
 </style>

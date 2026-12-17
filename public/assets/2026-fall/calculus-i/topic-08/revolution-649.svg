@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1040 355" role="img" aria-labelledby="title desc">
+  <title id="title">第 649 题 · 同一区域绕两根坐标轴旋转</title>
+  <desc id="desc">两曲线交于 (1,0)、(3,0)。左图竖线段穿过横轴，右图上下两条水平线段都关于直线 x=2 对称。</desc>
+  <defs>
+    <style>
+      text { fill: #475569; font: 24px Georgia, serif; text-anchor: middle }
+      .axis { fill: none; stroke: #8993a6; stroke-width: 1.8 }
+      .label { font-style: italic; font-size: 27px }
+      .spin { fill: none; stroke: #4f2994; stroke-width: 3.5 }
+      .cut { fill: none; stroke: #cc5215; stroke-linecap: round; stroke-width: 6 }
+      .caption { fill: #402074; font: 600 25px "PingFang SC", "Microsoft YaHei", sans-serif }
+    </style>
+    <g id="region">
+      <!-- (0,0) maps to (60,155), with 120 units per coordinate in both directions. -->
+      <path d="M180 155A120 120 0 0 1 420 155Q300 395 180 155Z" fill="#f1ebfc"/>
+      <path d="M30 155H478 M60 290V11 M53 35H67 M53 275H67" class="axis"/>
+      <path d="M483 155l-13 -5v10Z M60 6l-5 13h10Z" fill="#8993a6"/>
+      <path d="M300 35V275" stroke="#9984bc" stroke-dasharray="6 5" stroke-width="2"/>
+      <path d="M180 155A120 120 0 0 1 420 155" fill="none" stroke="#6d3ac5" stroke-width="4"/>
+      <path d="M180 155Q300 395 420 155" fill="none" stroke="#087c86" stroke-width="4"/>
+      <text x="482" y="183" class="label">x</text>
+      <text x="81" y="24" class="label">y</text>
+      <text x="39" y="182" class="label">O</text>
+      <text x="32" y="43">1</text><text x="29" y="283">−1</text>
+      <text x="163" y="183">1</text><text x="438" y="183">3</text>
+      <text x="300" y="182" stroke="#f1ebfc" stroke-width="6" paint-order="stroke">2</text>
+    </g>
+    <g id="marks" fill="#4f2994">
+      <circle cx="180" cy="155" r="4.4"/><circle cx="420" cy="155" r="4.4"/>
+    </g>
+  </defs>
+  <path d="M520 17V338" stroke="#dfd5ee" stroke-width="2"/>
+  <use href="#region"/>
+  <path d="M30 155H475" class="spin"/><path d="M484 155l-15 -6v12Z" fill="#4f2994"/>
+  <use href="#marks"/>
+  <path d="M372 59V231.8" class="cut"/>
+  <text x="260" y="331" class="caption">绕 x 轴</text>
+  <g transform="translate(520 0)">
+    <use href="#region"/>
+    <path d="M60 290V14" class="spin"/><path d="M60 5l-6 15h12Z" fill="#4f2994"/>
+    <use href="#marks"/>
+    <path d="M204 83H396 M216 216.2H384" class="cut"/>
+    <text x="260" y="331" class="caption">绕 y 轴</text>
+  </g>
+</svg>
