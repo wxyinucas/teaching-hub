@@ -127,3 +127,56 @@ export function parseExamCollection(source) {
   ), 0)
   return { title, years, questionCount, totalPoints }
 }
+
+// Each manuscript lists original sections in order and keys its answers by sourceId.
+// A statement before “### 参考答案” restores a paper that differs from a practice version.
+export function assembleExamPapers(collections, manuscripts) {
+  const bank = new Map()
+  for (const collection of collections) {
+    for (const { questions } of collection.years) {
+      for (const question of questions) {
+        const id = question.sourceId
+        if (!id || bank.has(id)) throw new Error(`原卷题号缺失或重复：${id}`)
+        bank.set(id, question)
+      }
+    }
+  }
+
+  const years = new Set()
+  const papers = manuscripts.map((source) => {
+    let year
+    let questionCount = 0
+    let totalPoints = 0
+    const sections = source.trim().replace(/\r\n?/g, '\n').split(/^(?=# )/m).map((section) => {
+      const [heading, ...items] = section.split(/^## /m)
+      if (!heading.startsWith('# ') || !items.length) throw new Error(`试卷大题格式有误：${heading.trim()}`)
+      const questions = items.map((item) => {
+        const [header, ...body] = item.split('\n')
+        const id = header.trim()
+        const question = bank.get(id)
+        if (!question) throw new Error(`找不到对应题目或题号已使用：${id}`)
+        bank.delete(id)
+        year ??= question.year
+        if (year !== question.year) throw new Error(`试卷年份不一致：${id}`)
+
+        const parts = body.join('\n').trim().split(/^### 参考答案$/m)
+        const answer = parts.at(-1).trim()
+        const statement = parts.length === 1 ? question.source : parts[0].trim()
+        if (!answer || !statement || parts.length > 2) throw new Error(`请检查题面和参考答案：${id}`)
+        questionCount++
+        totalPoints += question.points
+        return { ...question, source: statement, answer }
+      })
+      return {
+        title: heading.slice(2).trim(),
+        questions,
+        totalPoints: questions.reduce((sum, q) => sum + q.points, 0),
+      }
+    })
+    if (years.has(year)) throw new Error(`${year} 年试卷重复。`)
+    years.add(year)
+    return { year, sections, questionCount, totalPoints }
+  })
+  if (bank.size) throw new Error(`下列真题尚未编入试卷：${[...bank.keys()].join('、')}`)
+  return papers
+}

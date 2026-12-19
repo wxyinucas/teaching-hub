@@ -12,5 +12,17 @@
       "scope": "course",
       "file": "exams/topics/fundamental.tex"
     }
+  },
+  "examPapers": {
+    "title": "高等数学 II1 期末试卷",
+    "edition": "秋季学期 · A 卷",
+    "files": [
+      "paper-2025.md",
+      "paper-2024.md",
+      "paper-2023.md",
+      "paper-2022.md",
+      "paper-2021.md",
+      "paper-2020.md"
+    ]
   }
 }

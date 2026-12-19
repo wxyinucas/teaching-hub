@@ -38,7 +38,8 @@ function ready(entry, kind) {
 }
 
 function examLinkCaption(entry) {
-  return record(entry)?.examTitle ?? '按年份浏览'
+  const topic = record(entry)
+  return topic?.examPapers ? '历年试卷与参考答案' : topic?.examTitle ?? '按年份浏览'
 }
 
 function resourceLocation(entry, kind, extraParams = {}) {

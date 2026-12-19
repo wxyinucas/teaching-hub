@@ -75,7 +75,11 @@ function buildCatalog() {
           kind,
           contentPath(termId, courseId, 'topics', topic.id, file),
         ]))
-        return [{ ...topic, resources }]
+        const examPapers = topic.examPapers && {
+          ...topic.examPapers,
+          files: topic.examPapers.files.map((file) => contentPath(termId, courseId, 'topics', topic.id, file)),
+        }
+        return [{ ...topic, resources, examPapers }]
       }).sort(byOrder)
       const calendar = mapEntries(coursePath, course.weekMap, weeks, 'week', '课程地图含有重复周次')
       const topicMap = mapEntries(coursePath, course.topicMap, topics, 'topic', '课程地图含有重复专题')

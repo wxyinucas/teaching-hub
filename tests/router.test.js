@@ -347,6 +347,58 @@ describe('teaching hub navigation', () => {
     expect(wrapper.find('.demo-reader').exists()).toBe(true)
   })
 
+  it('reassembles the six calculus finals and reveals answers independently', async () => {
+    const path = '/terms/2026-fall/courses/calculus-i/topics/topic-10-course-review/exams'
+    await openPage(path)
+    expect(wrapper.get('.paper-head').text()).toContain('2025 年')
+    const papers = [
+      [2025, 14, [18, 50, 20, 12]],
+      [2024, 14, [15, 54, 18, 13]],
+      [2023, 19, [15, 15, 56, 14]],
+      [2022, 17, [21, 56, 9, 14]],
+      [2021, 17, [21, 48, 16, 15]],
+      [2020, 19, [15, 15, 56, 14]],
+    ]
+    for (const [year, count, points] of papers) {
+      await router.push(`${path}?year=${year}`)
+      await settle()
+      const current = wrapper.findAll('.paper-picker [aria-current="page"]')
+      expect(current.map((link) => link.text())).toEqual([`${year} 年`])
+      expect(wrapper.get('.paper-head').text()).toContain(`${count} 题 · 满分 100 分`)
+      const sections = wrapper.findAll('.paper-section')
+      expect(sections).toHaveLength(points.length)
+      sections.forEach((section, index) => {
+        expect(section.get('header').text()).toContain(`共 ${points[index]} 分`)
+        const numbers = section.findAll('.exam-number').map((number) => number.text())
+        const length = year === 2022 && index === 2 ? 0 : section.findAll('.exam-question').length
+        expect(numbers).toEqual(Array.from({ length }, (_, i) => `${i + 1}.`))
+      })
+      for (const choice of sections[0].findAll('.exam-question')) {
+        expect(choice.findAll('.exam-option-label').map((label) => label.text())).toEqual(['A.', 'B.', 'C.', 'D.'])
+      }
+      if (year === 2024) expect(wrapper.get('.exam-question img').attributes('src')).toContain('gate-2024.svg')
+      const buttons = wrapper.findAll('.answer-toggle')
+      const answers = wrapper.findAll('.exam-answer')
+      expect(buttons).toHaveLength(count)
+      expect(answers).toHaveLength(count)
+      expect(wrapper.findAll('.exam-answer[hidden]')).toHaveLength(count)
+      expect(buttons.every((button, i) => button.attributes('aria-expanded') === 'false'
+        && button.attributes('aria-controls') === answers[i].attributes('id'))).toBe(true)
+      await Promise.all(buttons.map((button) => button.trigger('click')))
+      expect(wrapper.find('.katex-error').exists()).toBe(false)
+      expect(answers.every((answer) => answer.text().length > 0)).toBe(true)
+      await buttons[0].trigger('click')
+      expect(wrapper.findAll('.exam-answer[hidden]')).toHaveLength(1)
+      expect(buttons[0].attributes('aria-expanded')).toBe('false')
+      expect(buttons[1].attributes('aria-expanded')).toBe('true')
+    }
+
+    await wrapper.get('.paper-basic').trigger('click')
+    await settle()
+    expect(wrapper.get('.exam-heading h1').text()).toBe('基础知识')
+    expect(wrapper.findAll('.exam-answer[hidden]')).toHaveLength(10)
+  }, 15000)
+
   it('opens a declared exam collection from the course directory', async () => {
     expect(examBundle).toBeDefined()
     const item = examBundle

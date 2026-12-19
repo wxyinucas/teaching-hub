@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { catalog, hasContent, loadContent } from '../src/lib/catalog.js'
-import { parseExamCollection } from '../src/lib/exams.js'
+import { assembleExamPapers, parseExamCollection } from '../src/lib/exams.js'
 import { parseRunbook } from '../src/lib/runbook.js'
 import { parseSlides } from '../src/lib/slides.js'
 
@@ -30,6 +30,7 @@ describe('published content contract', () => {
           expect(course.topicMap.find((entry) => entry.id === topic.id)?.topic).toBe(topic)
         })
 
+        const examCollections = []
         for (const [collection, items] of [
           ['weeks', course.weeks],
           ['topics', course.topics],
@@ -49,10 +50,22 @@ describe('published content contract', () => {
               expect(source.trim(), '资源为空：' + path).not.toBe('')
               const options = kind === 'runbook' ? { format: item.runbookFormat ?? 'runbook' } : undefined
               expect(() => parsers[kind](source, options), '资源无法解析：' + path).not.toThrow()
-              if (kind === 'exams') expect(parseExamCollection(source).questionCount).toBeGreaterThan(0)
+              if (kind === 'exams') {
+                const bank = parseExamCollection(source)
+                expect(bank.questionCount).toBeGreaterThan(0)
+                if (collection === 'topics') examCollections.push(bank)
+              }
             }
           }
         }
+        for (const topic of course.topics) {
+          if (!topic.examPapers) continue
+          expect(topic.resources.exams).toBeDefined()
+          const manuscripts = await Promise.all(topic.examPapers.files.map(loadContent))
+          const papers = assembleExamPapers(examCollections, manuscripts)
+          expect(papers.length).toBeGreaterThan(0)
+        }
+
         expect(new Set(course.materials.map((material) => `${material.authorId}/${material.id}`)).size).toBe(course.materials.length)
         for (const material of course.materials) {
           expect(new Set(material.resources.map((resource) => resource.id)).size).toBe(material.resources.length)

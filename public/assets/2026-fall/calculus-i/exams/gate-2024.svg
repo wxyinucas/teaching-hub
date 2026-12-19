@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="310" height="250" viewBox="0 0 310 250" role="img" aria-labelledby="gate-title">
+  <title id="gate-title">闸门宽 2 米、高 3 米，门顶距水面 2 米</title>
+  <defs>
+    <marker id="arrow" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto-start-reverse">
+      <path d="M0 0 6 3 0 6Z" fill="#392f50"/>
+    </marker>
+    <pattern id="water" width="30" height="18" patternUnits="userSpaceOnUse">
+      <path d="M0 6h20" stroke="#abc8dc" stroke-width="1.1"/>
+    </pattern>
+  </defs>
+  <rect width="310" height="250" rx="6" fill="#f7fafc"/>
+  <path fill="url(#water)" d="M20 25H290V230H20Z"/>
+  <path d="M20 25H290" stroke="#3f7698" stroke-width="2"/>
+  <rect x="105" y="95" width="70" height="105" stroke="#392f50" stroke-width="2" fill="#a198ce"/>
+  <path d="M177 95H208 M177 200H208 M105 203V228 M175 203V228" stroke="#655d76" fill="none"/>
+  <g fill="none" stroke="#392f50" stroke-width="1.4" marker-start="url(#arrow)" marker-end="url(#arrow)">
+    <path d="M198 27V93"/><path d="M198 97V198"/><path d="M107 219H173"/>
+  </g>
+  <g fill="#302842" font-family="Georgia,serif" font-size="17" stroke="#f7fafc" stroke-width="6" paint-order="stroke">
+    <text x="210" y="65">2 m</text><text x="210" y="153">3 m</text><text x="140" y="225" text-anchor="middle">2 m</text>
+  </g>
+</svg>

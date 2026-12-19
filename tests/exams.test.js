@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { normalizeExamQuestion, parseExamCollection, structureExamQuestion } from '../src/lib/exams.js'
+import { assembleExamPapers, normalizeExamQuestion, parseExamCollection, structureExamQuestion } from '../src/lib/exams.js'
 import { renderNotes } from '../src/lib/markdown.js'
 
 describe('calculus exam collections', () => {
@@ -62,6 +62,22 @@ describe('calculus exam collections', () => {
       { year: 2022, paperSection: '应用题', paperNumber: null, sourceId: '2022:应用题:unnumbered' },
       { year: 2023, paperSection: '', paperNumber: null, sourceId: null },
     ])
+  })
+
+  it('requires one answer per original question and keeps paper edits local', () => {
+    const collection = parseExamCollection([
+      '\\section*{2020 年}',
+      '\\textbf{计算题｜1 · 8 分}',
+      '练习题面',
+    ].join('\n'))
+    const heading = '# 一、计算题\n## 2020:计算题:1\n'
+    const paper = heading + '原卷题面\n### 参考答案\n解答'
+    const [assembled] = assembleExamPapers([collection], [paper])
+    expect(assembled.sections[0].questions[0]).toMatchObject({ source: '原卷题面', answer: '解答' })
+    expect(collection.years[0].questions[0].source).toBe('练习题面')
+    expect(() => assembleExamPapers([collection], [])).toThrow('尚未编入试卷')
+    expect(() => assembleExamPapers([collection], [heading])).toThrow('请检查题面和参考答案')
+    expect(() => assembleExamPapers([collection], [paper, paper])).toThrow('题号已使用')
   })
 
   it('keeps mathematics intact while adapting TeX-only spacing for the web', () => {
