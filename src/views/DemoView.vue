@@ -25,6 +25,7 @@ const demoComponents = {
   'mean-value': MvtTaylorDemo,
   'derivative-applications': DerivativeApplicationsDemo,
   'definite-integral': DefiniteIntegralDemo,
+  'differential-equations': defineAsyncComponent(() => import('../components/demos/DifferentialEquationsDemo.vue')),
   'partial-derivatives': defineAsyncComponent(() => import('../components/demos/PartialDerivativesDemo.vue')),
   'sequence-limit': SequenceLimitDemo,
   'rolle-lagrange': RolleLagrangeDemo,
