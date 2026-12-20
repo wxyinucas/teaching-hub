@@ -1,6 +1,7 @@
 {
   "id": "diffusion-models",
   "title": "Diffusion Models",
+  "visible": false,
   "description": "以 Understanding Deep Learning 为教材主线，按建立直观、比较模型、科研迁移三个阶段选读；按专题逐步展开讲解、数学与程序的对应。",
   "order": 4,
   "organization": "topics",

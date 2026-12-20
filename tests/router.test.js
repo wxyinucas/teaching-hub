@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest'
 import { flushPromises, mount } from '@vue/test-utils'
 import { createMemoryHistory, createWebHashHistory } from 'vue-router'
 import App from '../src/App.vue'
@@ -32,9 +32,6 @@ const examBundle = catalog.terms.flatMap((itemTerm) => itemTerm.courses.flatMap(
     topic.resources.exams ? [{ term: itemTerm, course: itemCourse, topic }] : []
   ))
 ))).at(0)
-const materialBundle = catalog.terms.flatMap((itemTerm) => itemTerm.courses.flatMap((itemCourse) => (
-  itemCourse.materials.map((material) => ({ term: itemTerm, course: itemCourse, material }))
-))).at(0)
 const templateBundle = catalog.terms.flatMap((itemTerm) => itemTerm.courses.flatMap((itemCourse) => (
   itemCourse.weeks.map((itemWeek) => ({ term: itemTerm, course: itemCourse, week: itemWeek }))
 ))).find(({ course: itemCourse, week: itemWeek }) => (
@@ -43,6 +40,21 @@ const templateBundle = catalog.terms.flatMap((itemTerm) => itemTerm.courses.flat
 
 let wrapper
 let router
+
+function registerMaterialCourse() {
+  const material = {
+    id: 'example', title: '示例材料', authorId: 'author', author: '示例作者',
+    resources: [
+      { id: 'notes', title: '材料笔记', renderer: 'guide', path: week.resources.guide },
+      { id: 'demo', title: '方法演示', renderer: 'slides', path: week.resources.slides },
+      { id: 'cues', title: '我的提示', renderer: 'cards', path: week.resources.runbook },
+    ],
+  }
+  const course = { id: 'test-materials', title: '材料课', organization: 'materials', materials: [material] }
+  term.courses.push(course)
+  onTestFinished(() => { term.courses.splice(term.courses.indexOf(course), 1) })
+  return { term, course, material }
+}
 
 async function settle() {
   await flushPromises()
@@ -73,6 +85,21 @@ afterEach(() => {
 })
 
 describe('teaching hub navigation', () => {
+  it('honors course visibility on the home page and at bookmarked course addresses', async () => {
+    const manifests = import.meta.glob('../terms/*/courses/*/course.json', { eager: true, import: 'default' })
+    await openPage('/')
+    const links = wrapper.findAll('.course-card').map((link) => link.attributes('href'))
+    for (const [file, manifest] of Object.entries(manifests)) {
+      const path = file.replace(/^\.\./, '').replace(/\/course\.json$/, '')
+      expect(links.includes(path), path).toBe(manifest.visible !== false)
+      if (manifest.visible === false) {
+        await router.push(path)
+        await settle()
+        expect(wrapper.get('.error-state h1').text()).toBe('未找到课程或材料')
+      }
+    }
+  })
+
   it('links the spring calculus demo and follows the selected course term in the header', async () => {
     const spring = '/terms/2027-spring/courses/calculus-ii'
     await openPage('/')
@@ -97,8 +124,7 @@ describe('teaching hub navigation', () => {
   })
 
   it('opens material resources with their own names and keeps slides inside their declared identity', async () => {
-    expect(materialBundle).toBeDefined()
-    const item = materialBundle
+    const item = registerMaterialCourse()
     const directory = `/terms/${item.term.id}/courses/${item.course.id}`
     const base = `${directory}/authors/${item.material.authorId}/materials/${item.material.id}/resources`
     await openPage(directory)
@@ -136,23 +162,18 @@ describe('teaching hub navigation', () => {
   })
 
   it('allows two named resources to share the same guide reader and source', async () => {
-    expect(materialBundle).toBeDefined()
-    const item = materialBundle
+    const item = registerMaterialCourse()
     const original = item.material.resources.find((resource) => resource.renderer === 'guide')
     const alternative = { ...original, id: 'comparison', title: '观点对照' }
     item.material.resources.push(alternative)
-    try {
-      const base = `/terms/${item.term.id}/courses/${item.course.id}/authors/${item.material.authorId}/materials/${item.material.id}/resources`
-      await openPage(`${base}/${original.id}`)
-      await wrapper.findAll('.resource-tabs a').find((link) => link.attributes('href') === `${base}/${alternative.id}`).trigger('click')
-      await settle()
-      expect(router.currentRoute.value.path).toBe(`${base}/${alternative.id}`)
-      expect(wrapper.find('.guide-reader').exists()).toBe(true)
-      expect(wrapper.find('.breadcrumbs [aria-current]').text()).toBe(alternative.title)
-      expect(document.title).toContain(alternative.title)
-    } finally {
-      item.material.resources.pop()
-    }
+    const base = `/terms/${item.term.id}/courses/${item.course.id}/authors/${item.material.authorId}/materials/${item.material.id}/resources`
+    await openPage(`${base}/${original.id}`)
+    await wrapper.findAll('.resource-tabs a').find((link) => link.attributes('href') === `${base}/${alternative.id}`).trigger('click')
+    await settle()
+    expect(router.currentRoute.value.path).toBe(`${base}/${alternative.id}`)
+    expect(wrapper.find('.guide-reader').exists()).toBe(true)
+    expect(wrapper.find('.breadcrumbs [aria-current]').text()).toBe(alternative.title)
+    expect(document.title).toContain(alternative.title)
   })
 
   it('opens each declared weekly resource from the course directory', async () => {

@@ -56,6 +56,7 @@ function buildCatalog() {
       const courseMatch = coursePath.match(/terms\/([^/]+)\/courses\/([^/]+)\/course\.json$/)
       if (!courseMatch || courseMatch[1] !== termId) return []
       if (course.id !== courseMatch[2]) throw new Error(`课程清单与目录不一致：${coursePath}`)
+      if (course.visible === false) return []
       const courseId = courseMatch[2]
       const weeks = Object.entries(weekFiles).flatMap(([weekPath, week]) => {
         const weekMatch = weekPath.match(/terms\/([^/]+)\/courses\/([^/]+)\/weeks\/([^/]+)\/week\.json$/)
@@ -147,12 +148,18 @@ export function findMaterialResource(termId, courseId, authorId, materialId, res
   return resource ? { ...context, resource } : null
 }
 
+function contentLoader(path) {
+  const [termId, , courseId] = path?.split('/') ?? []
+  if (!findCourse(termId, courseId)) return null
+  return sources[`../../terms/${path}`]
+}
+
 export function hasContent(path) {
-  return Boolean(path && sources[`../../terms/${path}`])
+  return Boolean(contentLoader(path))
 }
 
 export async function loadContent(path) {
-  const load = path && sources[`../../terms/${path}`]
+  const load = contentLoader(path)
   if (!load) throw new Error(`找不到 terms/${path ?? ''}，请核对对应内容清单的资源登记。`)
   return load()
 }
