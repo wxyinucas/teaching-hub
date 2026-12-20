@@ -20,6 +20,7 @@ const props = defineProps({
 })
 
 const demoComponents = {
+  'strategy-lab': defineAsyncComponent(() => import('../components/demos/StrategyLabDemo.vue')),
   derivatives: DerivativesDemo,
   'function-limit': FunctionLimitDemo,
   'mean-value': MvtTaylorDemo,

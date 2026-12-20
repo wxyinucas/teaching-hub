@@ -1,0 +1,19 @@
+{
+  "id": "week-13",
+  "runbookLayout": "lesson-cards",
+  "label": "W13 · 经典策略与自主策略开发",
+  "title": "经典策略与自主策略开发",
+  "summary": "从经典规则或自己的想法出发，把买卖条件写成可检验的规则，保留第一版策略 V1。",
+  "order": 13,
+  "resources": {
+    "runbook": "runbook.md",
+    "guide": "guide.md"
+  },
+  "demos": [
+    {
+      "id": "strategy-lab",
+      "title": "行情与策略对照",
+      "summary": "在同一交易日比较双均线交叉、均值回归和通道突破，逐日观察信号与参照窗口。"
+    }
+  ]
+}
