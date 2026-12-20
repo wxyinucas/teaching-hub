@@ -83,8 +83,8 @@
       "id": "topic-08-definite-integrals-and-applications",
       "label": "T08",
       "title": "定积分及其应用",
-      "summary": "连接定积分概念、微积分基本公式与计算方法，并处理几何、物理应用和广义积分。",
-      "lessonCount": 8,
+      "summary": "定积分的概念、计算与应用，广义积分，以及从图形对称和变化率出发的专题复习。",
+      "lessonCount": 9,
       "completedBy": "2026-12-27",
       "order": 9
     },
@@ -92,17 +92,17 @@
       "id": "topic-09-differential-equations",
       "label": "T09",
       "title": "微分方程",
-      "summary": "从基本概念进入一阶方程、可降阶方程与二阶常系数方程，并完成第六章整合。",
-      "lessonCount": 8,
-      "completedBy": "2027-01-10",
+      "summary": "前六次课学习一阶方程、降阶和二阶常系数线性方程，第七次课复习第六章，重点练习识别类型、选择算法与代回核验。",
+      "lessonCount": 7,
+      "completedBy": "2027-01-08",
       "order": 10
     },
     {
       "id": "topic-10-course-review",
       "label": "T10",
       "title": "全课程整合与总复习",
-      "summary": "首个课次保留为硬机动，其后三次用于综合复习，不引入新内容。",
-      "lessonCount": 4,
+      "summary": "依次安排微分专题复习、积分专题复习和总答疑。",
+      "lessonCount": 3,
       "completedBy": "2027-01-17",
       "order": 11
     }
