@@ -11,6 +11,7 @@ import BoundedAreaSlicingDemo from '../src/components/demos/BoundedAreaSlicingDe
 import TextbookAreaSlicingDemo from '../src/components/demos/TextbookAreaSlicingDemo.vue'
 import PolarAreaElementDemo from '../src/components/demos/PolarAreaElementDemo.vue'
 import ReflectionSubstitutionDemo from '../src/components/demos/ReflectionSubstitutionDemo.vue'
+import GraphPairingDemo from '../src/components/demos/GraphPairingDemo.vue'
 import PumpingWorkDemo from '../src/components/demos/PumpingWorkDemo.vue'
 import WaterPressureDemo from '../src/components/demos/WaterPressureDemo.vue'
 import LiftingWorkDemo from '../src/components/demos/LiftingWorkDemo.vue'
@@ -179,11 +180,89 @@ describe('definite integral topic demo', () => {
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.revolution-demo').exists()).toBe(true)
 
+    await wrapper.get('[data-scene="graph-pairing"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'graph-pairing', from: 'runbook' } })
+    route.query = { scene: 'graph-pairing', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.graph-pairing-demo').exists()).toBe(true)
+
+    await wrapper.get('[data-scene="reflection-parity"]').trigger('click')
+    expect(replace).toHaveBeenLastCalledWith({ query: { scene: 'reflection-parity', from: 'runbook' } })
+    route.query = { scene: 'reflection-parity', from: 'runbook' }
+    await wrapper.vm.$nextTick()
+    expect(wrapper.find('.reflection-parity-demo').exists()).toBe(true)
+
     await wrapper.get('[data-scene="exhaustion"]').trigger('click')
     expect(replace).toHaveBeenLastCalledWith({ query: { scene: undefined, from: 'runbook' } })
     route.query = { from: 'runbook' }
     await wrapper.vm.$nextTick()
     expect(wrapper.find('.circle-exhaustion-demo').exists()).toBe(true)
+  })
+
+  it('distinguishes one equal-height pair from matching arcs under a rigid motion', async () => {
+    wrapper = mount(GraphPairingDemo)
+    const position = () => wrapper.get('[data-action="pair-position"]')
+    const overlay = () => wrapper.get('[data-action="overlay"]')
+    const checkPair = (a, b) => {
+      const { x, u, heightA, heightB } = wrapper.get('svg[data-x]').element.dataset
+      expect(Number(x)).toBeCloseTo(a * Math.PI / 24, 10)
+      expect(Number(u)).toBeCloseTo(b * Math.PI / 24, 10)
+      expect(Number(heightA)).toBeCloseTo(Math.abs(Math.sin(Number(x))), 10)
+      expect(Number(heightB)).toBeCloseTo(Math.abs(Math.sin(Number(u))), 10)
+    }
+
+    // The half-period shift agrees at π/4, but fails on either side.
+    checkPair(6, 18)
+    for (const a of [0, 4, 5.99, 6.01, 12, 8]) {
+      await position().setValue(String(a))
+      checkPair(a, a + 12)
+    }
+
+    await overlay().trigger('click')
+    expect(overlay().attributes('aria-pressed')).toBe('true')
+    await wrapper.get('[data-pairing="reflect"]').trigger('click')
+    expect(overlay().attributes('aria-pressed')).toBe('false')
+    checkPair(8, 16)
+    for (const a of [0, 4, 6.01, 6, 12]) {
+      await position().setValue(String(a))
+      checkPair(a, 24 - a)
+    }
+
+    await wrapper.get('[data-pairing="shift-period"]').trigger('click')
+    for (const a of [0, 6, 12, 18.37, 24]) {
+      await position().setValue(String(a))
+      checkPair(a, a + 24)
+    }
+    expect(wrapper.findAll('.katex-error')).toHaveLength(0)
+  })
+
+  it('tracks fine slider steps right to the arc endpoints and restores exact angle presets', async () => {
+    wrapper = mount(GraphPairingDemo)
+    const slider = wrapper.get('[data-action="pair-position"]')
+    expect(Number(slider.attributes('step'))).toBeCloseTo(0.01, 6)
+    await slider.setValue('0.37')
+    expect(wrapper.get('.readouts').text()).not.toMatch(/NaN|undefined/)
+    expect(wrapper.find('.equal').exists()).toBe(false)
+
+    // At the left boundary each highlighted arc spans a fractional number of sample steps.
+    const strips = wrapper.findAll('.strip')
+    expect(strips).toHaveLength(2)
+    for (const strip of strips) {
+      const left = Number(strip.attributes('x'))
+      const right = left + Number(strip.attributes('width'))
+      const arc = strip.element.parentElement.querySelector('.curve.local').getAttribute('d')
+      const coords = arc.match(/[0-9.]+/g).map(Number)
+      expect(coords[0]).toBeCloseTo(left, 1)
+      expect(coords.at(-2)).toBeCloseTo(right, 1)
+    }
+
+    const [quarter, third] = wrapper.findAll('.presets button')
+    await quarter.trigger('click')
+    expect(slider.attributes('aria-valuetext')).toBe('π/4')
+    expect(wrapper.find('.equal').exists()).toBe(true)
+    await third.trigger('click')
+    expect(slider.attributes('aria-valuetext')).toBe('π/3')
+    expect(wrapper.find('.equal').exists()).toBe(false)
   })
 
   it('keeps the unit square fixed and reflects the horizontal slice of each power curve', async () => {

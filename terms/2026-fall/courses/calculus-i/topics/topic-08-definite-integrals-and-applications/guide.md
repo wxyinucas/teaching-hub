@@ -5721,6 +5721,318 @@ $$
 - **从图形列式**。求公共面积时，先沿射线确定公共部分的起点和终点。求旋转体体积时，沿垂直于轴的方向截取线段。若线段穿过轴，取较远一端到轴的距离作圆盘半径，重叠部分只算一次。
 - **从变化率恢复函数**。融雪题把体积和半径的关系转化为 $r'(t)=-k$，再利用初始半径求出 $r(t)$。下一章将继续研究怎样从含有未知函数及其导数的方程中求出这个函数。
 
+## 第九次课：定积分复习——从对称性化简积分，从变化率还原函数
+
+### 旋转体的截线对折后，还是原来那一根吗？
+
+#### 正弦曲线围成的区域｜同一条对称轴，两种用途
+
+[题目](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/90)。把 $y=2\sin x$（$0\le x\le\pi$）与 $x$ 轴围成的区域分别绕 $y$ 轴和 $x$ 轴旋转一周，求体积。
+
+打开[旋转体与动态截面演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=revolution)，先把转角调到 $0^\circ$。图形的对称轴是 $x=\pi/2$。在高为 $1$ 的地方画一根横条，左右端点的横坐标恰好是 $\pi/6$ 和 $5\pi/6$。
+
+**绕 $y$ 轴，用横条。** 沿对称轴翻折，这根横条回到原处，两个端点恰好互换。把横条往上移，长度在变，中点仍在 $x=\pi/2$ 上。转一周后，两个端点到 $y$ 轴的距离就是内、外半径。知道它们的和，便可以省去分别求解两个端点的步骤，
+
+$$
+\begin{aligned}
+r(y)+R(y)&=\pi,\\
+V_y&=\pi\int_0^2[R(y)+r(y)][R(y)-r(y)]\,dy\\
+   &=\pi^2\underbrace{\int_0^2[R(y)-r(y)]\,dy}_{\text{原区域面积 }S}.
+\end{aligned}
+$$
+
+横切时认出了面积，求这个面积时可以改用竖条。直接读出高度 $2\sin x$，得
+
+$$
+S=\int_0^\pi 2\sin x\,dx=4,\qquad \boxed{V_y=4\pi^2}.
+$$
+
+**绕 $x$ 轴，用竖条。** 在 $x=\pi/6$ 处画一根竖条。沿同一条对称轴翻折，它落到了 $x=5\pi/6$ 处。两根竖条等长，转成的两个圆盘面积相等。此时 $R(x)+r(x)=2\sin x$ 随 $x$ 变化，对称性仍能帮我们只算一半，
+
+$$
+V_x=2\pi\int_0^{\pi/2}(2\sin x)^2\,dx
+=4\pi\int_0^{\pi/2}(1-\cos 2x)\,dx
+=\boxed{2\pi^2}.
+$$
+
+#### 怎样判断能不能直接用平面面积求体积
+
+区域跨过旋转轴时，先沿旋转轴对折，重叠部分只计一次。记保留在一侧的区域面积为 $S$。以下假设垂直于旋转轴的每条非空截线都是一条线段，端点处允许退化为一点。
+
+| 保留下来的区域 | 沿对称轴翻折时 | 可以简化哪一步 |
+| --- | --- | --- |
+| 对称轴平行于旋转轴 | 每根截线的两端互换 | 中点到旋转轴的距离固定，$R+r$ 为常数 |
+| 对称轴垂直于旋转轴 | 对称轴两侧的截线成对互换 | 对应的截面积相等，算半段再乘 $2$ |
+
+第一行也可以反过来看。若每层都有 $R+r=2m$，所有截线的中点都在距旋转轴 $m$ 的同一条平行线上。沿这条直线翻折，每根截线都与自身重合，它就是区域的对称轴。于是
+
+$$
+\pi(R^2-r^2)=2\pi m(R-r)
+\quad\Longrightarrow\quad
+\boxed{V=2\pi m S}.
+$$
+
+#### 综合题 649｜边界换了，截线中点还在原来的直线上吗？
+
+[题目](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/91)。求 $y=\sqrt{1-(x-2)^2}$ 与 $y=x^2-4x+3$ 所围区域分别绕两根坐标轴旋转一周所得的体积。
+
+在[第 649 题演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=revolution&problem=649)中选择绕 $y$ 轴。横条从下往上移，两端从抛物线换到上半圆，中点一直在 $x=2$ 上，故 $R+r=4$。令 $u=x-2$，直接用上半圆和下方抛物线围出的两块面积，
+
+$$
+S=\frac{\pi}{2}+\int_{-1}^1(1-u^2)\,du=\frac{\pi}{2}+\frac43,
+\qquad V_y=4\pi S=\boxed{2\pi^2+\frac{16\pi}{3}}.
+$$
+
+改绕 $x$ 轴，先检查重叠。在 $-1\le u\le1$ 上，$q=1-u^2$ 满足 $0\le q\le\sqrt q$。竖条下段长 $q$，上段长 $\sqrt q$，下段翻上去完全被上段盖住。上半圆转一周已扫出整个单位球，
+
+$$
+V_x=\pi\int_{-1}^1(1-u^2)\,du=\boxed{\frac{4\pi}{3}}.
+$$
+
+### 乘积的积分怎样配对
+
+#### 两个点等高，为什么还要看它们附近的曲线？
+
+在[图像配对与整段重合演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=graph-pairing)里看 $g(x)=|\sin x|$。$x=\pi/4$ 与 $3\pi/4$ 处等高。把第一点移到 $\pi/3$，试两种配法。
+
+| 配法 | 配到的横坐标 | 两点高度 |
+| --- | --- | --- |
+| 向右平移 $\pi/2$ | $5\pi/6$ | $\sqrt3/2$ 与 $1/2$ |
+| 沿 $x=\pi/2$ 对折 | $2\pi/3$ | 都是 $\sqrt3/2$ |
+
+平移和反射都保持每个小区间的宽度。要在整个积分里用 $g(x)$ 替换 $g(u)$，还要确认配对的两段图像能逐点重合。上面的反射符合要求。若想用平移，把第一拱向右移 $\pi$，也能和第二拱完全重合。
+
+**周期决定横坐标之差，对称轴决定横坐标之和。** 平移一个周期 $T$，配 $x$ 与 $x+T$。关于直线 $x=m$ 反射，配 $x$ 与 $2m-x$。验证整段都有 $g(u)=g(x)$ 后，在积分号内合并，
+
+$$
+\varphi(x)g(x)+\varphi(u)g(u)=[\varphi(x)+\varphi(u)]g(x).
+$$
+
+#### 反射后相加，什么时候除以二？
+
+设 $F$ 在 $[a,b]$ 上可积，$m=(a+b)/2$，$I=\int_a^b F(x)\,dx$。令 $u=a+b-x$，微分中的负号与交换积分限产生的负号相消。
+
+- **整段反射。** 原式和反射式各是一份 $I$，相加后取平均。
+
+  $$
+  I=\int_a^b F(a+b-x)\,dx
+   =\frac12\int_a^b[F(x)+F(a+b-x)]\,dx.
+  $$
+
+- **只把一段翻到另一段。** 从两端各取等长的一段，对任意 $a\le c\le b$，
+
+  $$
+  \int_a^c F(x)\,dx=\int_{a+b-c}^b F(a+b-x)\,dx.
+  $$
+
+  取 $c=m$，左半段翻到右半段。加上原来的右半段，正好是一份 $I$，
+
+  $$
+  I=\int_m^b[F(x)+F(a+b-x)]\,dx.
+  $$
+
+两式都不要求 $F$ 本身对称。若还有 $F(a+b-x)=F(x)$，才能直接把半段的积分乘 $2$。
+
+**[复习例题](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/94)。** 设 $f$ 在 $[0,1]$ 上连续。由 $\sin(\pi-x)=\sin x$，把整个区间反射后取平均，
+
+$$
+\int_0^\pi x f(\sin x)\,dx
+=\int_0^\pi\frac{x+(\pi-x)}2 f(\sin x)\,dx
+=\frac\pi2\int_0^\pi f(\sin x)\,dx.
+$$
+
+这里的 $\pi/2$ 正是前面正弦曲线下横条的中点横坐标。
+
+**[2022 年证明题 2](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/95)。** 设 $f$ 是以 $\pi$ 为周期的连续函数。把后半段平移到前半段，$f(x+\pi)=f(x)$，而 $\sin(x+\pi)=-\sin x$。两段拼成一份积分，
+
+$$
+\begin{aligned}
+\int_0^{2\pi}(\sin x+x)f(x)\,dx
+&=\int_0^\pi[(\sin x+x)+(-\sin x+x+\pi)]f(x)\,dx\\
+&=\int_0^\pi(2x+\pi)f(x)\,dx.
+\end{aligned}
+$$
+
+#### 综合练习｜为什么整段对折只能消去一项？
+
+[题目](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/96)。设 $f$ 在 $[0,1]$ 上连续，证明
+
+$$
+I=\int_0^{2\pi}(\cos x+x)f(|\sin x|)\,dx
+=\pi\int_0^{2\pi} f(|\sin x|)\,dx.
+$$
+
+右边的 $\pi$ 是区间中点。记 $g(x)=f(|\sin x|)$，把右边移到左边，目标变成
+
+$$
+\int_0^{2\pi}(x-\pi)g(x)\,dx+\int_0^{2\pi}\cos x\,g(x)\,dx=0.
+$$
+
+**先看整段。** 在[换个原点看奇偶性演示](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/demos/definite-integral?scene=reflection-parity)中选“整段对折”。在 $\pi$ 左右各走同样远，$|\sin x|$ 的值相同，代入同一个 $f$ 后，$g$ 的值仍然相同。$x-\pi$ 的两个值互为相反数，所以第一项为零。可 $\cos(2\pi-x)=\cos x$，第二项的两个值相等。直接把原题的两个系数相加也能看出这一点，
+
+$$
+(\cos x+x)+[\cos(2\pi-x)+2\pi-x]=2\pi+2\cos x.
+$$
+
+**再看两半。** 要让余弦在中点左右取相反数，中点本身的余弦值必须为零。它的两个零点 $\pi/2$、$3\pi/2$ 正好各在半段中央。隐藏 $x-\pi$，切换到“分两段对折”。设 $0\le t\le\pi/2$，比较 $m-t$ 和 $m+t$。
+
+| 中点 $m$ | $\cos(m-t)$ | $\cos(m+t)$ | 两点的 $\lvert\sin x\rvert$ |
+| --- | --- | --- | --- |
+| $\pi/2$ | $\sin t$ | $-\sin t$ | 都是 $\cos t$ |
+| $3\pi/2$ | $-\sin t$ | $\sin t$ | 都是 $\cos t$ |
+
+两点送进 $f$ 的数都是 $\cos t$。于是每个半段上，$\cos x\,g(x)$ 在中点左右的值互为相反数，
+
+$$
+\int_0^\pi \cos x\,g(x)\,dx
+=\int_\pi^{2\pi}\cos x\,g(x)\,dx=0.
+$$
+
+两项分别为零，原等式得证。**一次项看整段，余弦项分两段看。** 同样以 $\pi$ 为周期的 $\sin 2x$ 却有 $\sin(2(\pi-x))=-\sin 2x$。只知道周期，无法断定关于哪条直线对称。
+
+**与第八次课的两种做法对照。**
+
+- 先平移再反射。配 $x$ 与 $x+\pi$，余弦项先抵消。剩下 $\int_0^\pi(2x+\pi)g(x)\,dx$，再配 $x$ 与 $\pi-x$，系数的平均值为 $2\pi$。
+- 连续反射两次。整段反射取平均后，$I=\int_0^{2\pi}(\pi+\cos x)g(x)\,dx$。此时被积函数关于 $x=\pi$ 对称，才可以只算左半段再乘 $2$。左半段沿 $x=\pi/2$ 对折取平均，余弦项消去。
+
+两条路线都得到 $I=2\pi\int_0^\pi g(x)\,dx=\pi\int_0^{2\pi}g(x)\,dx$。跟踪右半段的点 $x+\pi$，先关于 $x=\pi$ 反射到 $\pi-x$，再关于 $x=\pi/2$ 反射到 $x$。**关于两条平行直线连续做两次轴对称，等于一次平移。** 这里恰好向左平移 $\pi$。
+
+### 融雪问题中的负号和初值
+
+[例 4](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/92)。半球形雪堆始终保持半球形，体积融化率与半球面面积 $A$ 成正比，比例系数 $k>0$。初始半径为 $r_0$，前三小时融掉原体积的 $7/8$。从开始到全部融化要多久？
+
+#### 先认清积分算出了什么
+
+设初始体积为 $V_0$，$t$ 小时后已经融掉的体积为 $M(t)$，剩余体积为 $V(t)$。前三小时若融掉了 $7$ 份，$M$ 增加了 $7$ 份，$V$ 就减少了 $7$ 份。由 $M(t)+V(t)=V_0$ 得
+
+$$
+M'(t)=kA(t),\qquad V'(t)=-kA(t).
+$$
+
+$k$ 始终为正。负号来自对剩余体积求导。由牛顿–莱布尼茨公式，
+
+$$
+\begin{aligned}
+V(t)&=V_0+\underbrace{\int_0^t V'(s)\,ds}_{\text{剩余体积的变化量}}\\
+    &=V_0-\underbrace{\int_0^t kA(s)\,ds}_{\text{已经融掉的体积}}.
+\end{aligned}
+$$
+
+把初始体积看成 $8$ 份，前三小时的两种写法就是 $8+(-7)=8-7=1$。
+
+#### 为什么最后八分之一还要三小时？
+
+$A(t)$ 随雪堆缩小而减小，不能按前三小时的平均融化率推算。改看表面向内退了多厚。融掉一层薄壳，体积约等于半球面面积乘以厚度。这个面积也恰好出现在融化率中。
+
+$$
+V(t)=\frac23\pi [r(t)]^3,\qquad A(t)=2\pi[r(t)]^2.
+$$
+
+用链式法则，$V'(t)=A(t)r'(t)=-kA(t)$。融尽前 $A(t)>0$，约去便得 $r'(t)=-k$。这次变化率已知，可以直接求出
+
+$$
+r(t)=r_0+\int_0^t(-k)\,ds=r_0-kt.
+$$
+
+由 $[r(3)/r_0]^3=V(3)/V_0=1/8$ 得 $r(3)=r_0/2$。前三小时半径缩短了一半，另一半也要三小时。全部融化共需 $\boxed{6\,\mathrm h}$。
+
+### 从导数还原函数，再研究积分上限函数
+
+已知 $f(a)$ 和连续的导函数 $f'$，用初值加上变化量还原 $f$。反过来，若 $f$ 可积，$F(x)=\int_a^x f(t)\,dt$，则 $F$ 的差商是 $f$ 在一小段上的平均值，
+
+$$
+f(x)=f(a)+\int_a^x f'(t)\,dt,\qquad
+\frac{F(x+\Delta x)-F(x)}{\Delta x}
+=\frac1{\Delta x}\int_x^{x+\Delta x}f(t)\,dt.
+$$
+
+在 $f$ 连续的内点，右边的平均值趋于 $f(x)$，所以 $F'(x)=f(x)$。
+
+#### 2023 年应用与证明题 1｜最大值在 $e$ 还是 $e^2$ 处取得？
+
+[题目](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/104)。设曲线 $y=f(x)$（$x>0$）经过 $(1,2)$，$f$ 可导，对任意实数 $t$ 都有 $f'(e^t)=1-t$。求 $f(x)$ 的表达式，再求 $F(x)=\int_1^x f(u)\,du$ 在 $(0,+\infty)$ 上的最大值。
+
+**先求 $f$ 的表达式。** 题设给的是导函数在 $e^t$ 处的值。对任意 $u>0$，取 $t=\ln u$，得 $f'(u)=1-\ln u$。只有对复合函数 $f(e^t)$ 关于 $t$ 求导，才需要乘上 $e^t$。
+
+由分部积分 $\int_1^x\ln u\,du=[u\ln u]_1^x-(x-1)$，结合 $f(1)=2$ 得
+
+$$
+\begin{aligned}
+f(x)&=2+\int_1^x(1-\ln u)\,du\\
+    &=2+(x-1)-[x\ln x-(x-1)]\\
+    &=\boxed{x(2-\ln x)}.
+\end{aligned}
+$$
+
+**再求 $F$ 的最大值。** $f'(x)=1-\ln x$，而 $F'(x)=f(x)=x(2-\ln x)$。把两个导数的符号放在一起看。
+
+| 区间 | $f'$ 的符号 | $f$ 的变化 | $F'=f$ 的符号 | $F$ 的变化 |
+| --- | --- | --- | --- | --- |
+| $(0,e)$ | 正 | 递增 | 正 | 递增 |
+| $(e,e^2)$ | 负 | 递减 | 正 | 递增 |
+| $(e^2,+\infty)$ | 负 | 递减 | 负 | 递减 |
+
+在 $e<x<e^2$ 上，新加的窄条越来越矮，高度却仍为正。因此 $f$ 在 $e$ 处已经达到最大值，$F$ 一直增加到 $e^2$ 处才达到最大值。用分部积分算这一处的值，
+
+$$
+\begin{aligned}
+F(e^2)&=\int_1^{e^2}(2u-u\ln u)\,du\\
+&=\left[u^2-\frac{u^2}{2}\ln u\right]_1^{e^2}
+  +\int_1^{e^2}\frac u2\,du\\
+&=-1+\frac{e^4-1}{4}=\boxed{\frac{e^4-5}{4}}.
+\end{aligned}
+$$
+
+### 选做练习：积分上限函数求导的两个检查
+
+#### 2021 年证明题 1｜被积函数在零点不连续
+
+[题目](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/98)。设 $x<0$ 时 $f(x)=x$，$x\ge0$ 时 $f(x)=x+1$。求 $F(x)=\int_{-1}^x f(t)\,dt$ 在 $[-1,1]$ 上的表达式，证明 $F$ 在 $0$ 处不可导。
+
+$f$ 在 $0$ 处跳跃，不能直接用 $F'(0)=f(0)$。还要检查差商。单点的取值不影响积分，越过 $0$ 时保留左半段积出的 $-1/2$，
+
+$$
+F(x)=\begin{cases}
+\dfrac{x^2-1}{2},&-1\le x<0,\\[4pt]
+-\dfrac12+\dfrac{x^2}{2}+x,&0\le x\le1.
+\end{cases}
+$$
+
+因此
+
+$$
+\frac{F(\Delta x)-F(0)}{\Delta x}
+=\begin{cases}
+\Delta x/2,&\Delta x<0,\\
+1+\Delta x/2,&\Delta x>0.
+\end{cases}
+$$
+
+左导数为 $0$，右导数为 $1$，两者不等，故 $F$ 在 $0$ 处不可导。
+
+#### 2021 年计算题 5 第（1）问｜上限是 $x^2$
+
+[题目](#/terms/2026-fall/courses/calculus-i/topics/topic-08-definite-integrals-and-applications/slides/103)。设 $F(x)=\int_0^{x^2}e^{-t^2}\,dt$，求曲线 $y=F(x)$ 的拐点。
+
+把 $F(x)$ 写成 $G(x^2)$，其中 $G(u)=\int_0^u e^{-t^2}\,dt$。上限处的函数值要乘以上限的导数，
+
+$$
+F'(x)=G'(x^2)\cdot 2x=2xe^{-x^4},\qquad
+F''(x)=2(1-4x^4)e^{-x^4}.
+$$
+
+在 $|x|<1/\sqrt2$ 时 $F''>0$，在 $|x|>1/\sqrt2$ 时 $F''<0$。两处凹凸性都改变，代回 $F$ 时积分上限都是 $1/2$。两个拐点为
+
+$$
+\boxed{\left(\pm\frac1{\sqrt2},\ \int_0^{1/2}e^{-t^2}\,dt\right)}.
+$$
+
+### 本课结论
+
+- 图形有对称轴，先看一根截线翻过去落在哪里。同一根截线的两端互换，就检查半径之和。两根截线互换，就比较截面积。
+- 化简乘积的积分，先检查一个因子在整段上怎样对应，再合并另一个因子。最后看相加的是两份完整的积分，还是一份积分的两部分。
+- 从导数恢复函数，初值决定从哪里出发。融雪题还多了一步，剩余体积决定表面积，表面积又决定体积变化率。下一章会继续研究变化率取决于未知函数本身的情形。
+
 ## 补充题目
 
 ### 2020 年计算题 6：幂指函数极限与广义积分

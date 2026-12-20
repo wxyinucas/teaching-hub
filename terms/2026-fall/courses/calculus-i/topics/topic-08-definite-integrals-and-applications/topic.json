@@ -2,14 +2,14 @@
   "id": "topic-08-definite-integrals-and-applications",
   "label": "T08",
   "title": "定积分及其应用",
-  "summary": "连接定积分概念、微积分基本公式与计算方法，并处理几何、物理应用和广义积分。",
-  "lessonCount": 8,
+  "summary": "定积分的概念、计算与应用，广义积分，以及从图形对称和变化率出发的专题复习。",
+  "lessonCount": 9,
   "order": 9,
   "demos": [
     {
       "id": "definite-integral",
       "title": "定积分的核心图景",
-      "summary": "从割圆、任分任取与共同极限出发，比较原函数族与积分上限函数，观察反射代换、区域切片和半圆端面上的水压力，比较抽水做功的两种算法。"
+      "summary": "从割圆到黎曼和，理解定积分的定义，观察原函数族、区域切片与旋转体截面，比较抽水做功的两种算法，再用图像配对和分段对折理解积分中的对称性。"
     }
   ],
   "resources": {

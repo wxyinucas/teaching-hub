@@ -13,6 +13,8 @@ import PumpingWorkDemo from './PumpingWorkDemo.vue'
 import WaterPressureDemo from './WaterPressureDemo.vue'
 import LiftingWorkDemo from './LiftingWorkDemo.vue'
 import PowerReflectionDemo from './PowerReflectionDemo.vue'
+import GraphPairingDemo from './GraphPairingDemo.vue'
+import ReflectionParityDemo from './ReflectionParityDemo.vue'
 import RevolutionDemo from './RevolutionDemo.vue'
 
 const route = inject(routeLocationKey, null)
@@ -31,6 +33,8 @@ const scenes = [
   { id: 'lifting-work', label: '11 · 两桶水与一池水', component: LiftingWorkDemo },
   { id: 'power-reflection', label: '12 · 幂函数与反函数', component: PowerReflectionDemo },
   { id: 'revolution', label: '13 · 旋转体与动态截面', component: RevolutionDemo },
+  { id: 'graph-pairing', label: '14 · 图像配对与整段重合', component: GraphPairingDemo },
+  { id: 'reflection-parity', label: '15 · 换个原点看奇偶性', component: ReflectionParityDemo },
 ]
 const sceneIds = scenes.map(({ id }) => id)
 const normalizeScene = (value) => (sceneIds.includes(value) ? value : 'exhaustion')
@@ -108,11 +112,11 @@ function selectScene(value) {
   margin: -6px 0 20px;
 }
 .demo-scene-nav button { flex-basis: auto; min-height: 34px; padding: 5px 6px; }
-.definite-integral-demo:has(.revolution-demo) { padding: 18px 24px; }
-.definite-integral-demo:has(.revolution-demo) .demo-scene-nav { margin: 0 0 14px; }
-:fullscreen .definite-integral-demo:has(.revolution-demo) .demo-scene-nav { border: 0; }
-:fullscreen .definite-integral-demo:has(.revolution-demo) .demo-scene-nav button { display: none; }
-:fullscreen .definite-integral-demo:has(.revolution-demo) .demo-scene-nav select { display: block; width: 100%; }
+.definite-integral-demo:has(.revolution-demo, .graph-pairing-demo, .reflection-parity-demo) { padding: 18px 24px; }
+.definite-integral-demo:has(.revolution-demo, .graph-pairing-demo, .reflection-parity-demo) .demo-scene-nav { margin: 0 0 14px; }
+:fullscreen .definite-integral-demo:has(.revolution-demo, .graph-pairing-demo, .reflection-parity-demo) .demo-scene-nav { border: 0; }
+:fullscreen .definite-integral-demo:has(.revolution-demo, .graph-pairing-demo, .reflection-parity-demo) .demo-scene-nav button { display: none; }
+:fullscreen .definite-integral-demo:has(.revolution-demo, .graph-pairing-demo, .reflection-parity-demo) .demo-scene-nav select { display: block; width: 100%; }
 .demo-scene-nav select {
   display: none;
   min-width: 0;
@@ -131,6 +135,6 @@ function selectScene(value) {
   .definite-integral-demo { padding: 16px 20px; }
 }
 @media (max-width: 680px) {
-  .definite-integral-demo, .definite-integral-demo:has(.revolution-demo) { padding: 16px; }
+  .definite-integral-demo, .definite-integral-demo:has(.revolution-demo, .graph-pairing-demo, .reflection-parity-demo) { padding: 16px; }
 }
 </style>
