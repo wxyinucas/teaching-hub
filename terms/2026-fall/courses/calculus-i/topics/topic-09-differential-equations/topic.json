@@ -12,6 +12,10 @@
       "summary": "比较有无空气阻力时的落点，再从同一段飞行记录出发，观察未来高度的三种变化。"
     }
   ],
+  "cumulativeTable": {
+    "sourceTopic": "topic-10-course-review",
+    "section": "微分方程类型表"
+  },
   "resources": {
     "runbook": "runbook.md",
     "guide": "guide.md",

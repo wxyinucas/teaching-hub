@@ -75,6 +75,9 @@
 .guide-reader .notes-content h3 { margin: 26px 0 10px; color: var(--purple); font-size: 16px; line-height: 1.55; }
 .guide-reader .notes-content a { text-underline-offset: 3px; }
 .guide-reader .code-block { margin: 18px 0; }
+.guide-reader--reference .notes-content :is(th, td) { vertical-align: middle; }
+.guide-reader--reference th:first-child { width: 23%; }
+.guide-reader--reference th:nth-child(2):not(:last-child) { width: 43%; }
 .guide-source-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; padding-bottom: 16px; border-bottom: 1px solid var(--border); color: var(--ink-muted); font-size: 12px; }
 .guide-source-tools > button { padding: 8px 12px; border: 1px solid var(--accent-border); border-radius: 5px; background: var(--accent-soft); color: var(--accent-text); }
 .guide-source-fallback { flex-basis: 100%; }

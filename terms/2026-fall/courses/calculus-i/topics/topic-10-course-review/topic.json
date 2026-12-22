@@ -7,7 +7,9 @@
   "order": 11,
   "examTitle": "基础知识",
   "examDescription": "收录不归入单一内容专题的基础与跨专题题目，并按年份顺序排列。",
+  "guideLayout": "reference",
   "resources": {
+    "guide": "guide.md",
     "exams": {
       "scope": "course",
       "file": "exams/topics/fundamental.tex"

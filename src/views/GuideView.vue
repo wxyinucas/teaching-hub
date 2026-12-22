@@ -2,6 +2,7 @@
 import { nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { RouterLink } from 'vue-router'
 import { loadContent } from '../lib/catalog.js'
+import { appendLessonTables } from '../lib/markdown.js'
 import { useResourceContext } from '../lib/useResourceContext.js'
 import SegmentNotes from '../components/runbook/SegmentNotes.vue'
 import NotFoundView from './NotFoundView.vue'
@@ -11,6 +12,7 @@ const { context, resource, sourcePath, resourceTitle, unitLabel, materialsLabel,
 const source = ref(null)
 const loading = ref(false)
 const error = ref('')
+const tableUnavailable = ref(false)
 const readerElement = ref(null)
 const outline = ref([])
 const activeSectionId = ref('')
@@ -22,13 +24,21 @@ watch([sourcePath, resourceTitle], async ([path], _previous, onCleanup) => {
   onCleanup(() => { active = false })
   source.value = null
   error.value = ''
+  tableUnavailable.value = false
   copyStatus.value = ''
   if (!path) return
   loading.value = true
   document.title = `${unitLabel.value} · ${resourceTitle.value} · Teaching Hub`
   try {
-    const text = await loadContent(path)
-    if (active) source.value = text
+    const table = context.value.topic?.cumulativeTable
+    const referencePath = table && context.value.course.topics.find(topic => topic.id === table.sourceTopic)?.resources.guide
+    const [text, reference] = await Promise.all([
+      loadContent(path),
+      referencePath ? loadContent(referencePath).catch(() => null) : null,
+    ])
+    if (!active) return
+    tableUnavailable.value = Boolean(table && !reference)
+    source.value = reference ? appendLessonTables(text, reference, table.section) : text
   } catch (cause) {
     if (active) {
       error.value = cause.message
@@ -124,7 +134,7 @@ onBeforeUnmount(() => {
     <p v-if="loading" class="reader-loading" role="status">正在打开{{ resourceTitle }}…</p>
     <section v-else-if="error" class="error-state" role="alert"><h1>{{ resourceTitle }}暂时无法读取</h1><p>{{ error }}</p></section>
     <div v-else-if="source !== null" class="guide-layout guide-layout--topic">
-      <article ref="readerElement" class="guide-reader">
+      <article ref="readerElement" class="guide-reader" :class="{ 'guide-reader--reference': context.topic?.guideLayout === 'reference' }">
         <div v-if="resource.id === 'template'" class="guide-source-tools">
           <span>全学期通用 · 按话题交流</span>
           <button type="button" :disabled="copyStatus === 'copying'" @click="copyTemplate">{{ copyStatus === 'copied' ? '已复制' : '复制整份模板' }}</button>
@@ -134,6 +144,7 @@ onBeforeUnmount(() => {
             <textarea id="template-source" :value="source" readonly rows="12" aria-label="原始 Markdown" @focus="$event.target.select()"></textarea>
           </div>
         </div>
+        <p v-if="tableUnavailable" role="status">课末的汇总表暂时无法加载，指南正文仍可阅读。</p>
         <SegmentNotes :source="source" />
       </article>
       <nav v-if="outline.length" class="guide-mini-content" :aria-label="`${resourceTitle}目录`">

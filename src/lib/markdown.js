@@ -74,6 +74,54 @@ export function renderNotes(source, headingIds = []) {
   return { html: markdown.render(source, env), codes: env.codes }
 }
 
+// The reference guide groups its tables under "### 第…次课". Append only
+// groups already covered by "## 第…次课" in the lesson guide.
+export function appendLessonTables(guide, reference, section) {
+  const lesson = title => title.match(/^第[一二三四五六七八九十\d]+次课/)?.[0]
+  const lines = reference.split(/\r?\n/)
+  const groups = new Map()
+  let inSection = false
+  let title = ''
+  let groupStart = 0
+  const tokens = markdown.parse(reference, {})
+  tokens.forEach((token, i) => {
+    if (token.level !== 0) return
+    if (token.type === 'heading_open') {
+      const text = tokens[i + 1].content
+      if (token.tag === 'h1' || token.tag === 'h2') inSection = token.tag === 'h2' && text === section
+      title = token.tag === 'h3' ? text : ''
+      if (title) groupStart = token.map[1]
+    }
+    if (inSection && token.type === 'table_open' && lesson(title)) {
+      // Keep notation introduced before the table, but not review notes after it.
+      const body = lines.slice(groupStart, token.map[1]).join('\n')
+      groups.set(lesson(title), '#### ' + title + '\n' + body)
+    }
+  })
+
+  const headings = markdown.parse(guide, {})
+  const linesOut = guide.split(/\r?\n/)
+  const output = []
+  const unlocked = new Set()
+  let start = 0
+  let current
+  function finish(startOfNextSection) {
+    output.push(...linesOut.slice(start, startOfNextSection))
+    if (current && unlocked.size) {
+      output.push('', '### 已解锁的' + section, '', [...unlocked].join('\n\n'), '')
+    }
+    start = startOfNextSection
+  }
+  headings.forEach((token, i) => {
+    if (token.level !== 0 || token.type !== 'heading_open' || token.tag !== 'h2') return
+    finish(token.map[0])
+    current = lesson(headings[i + 1].content)
+    if (groups.has(current)) unlocked.add(groups.get(current))
+  })
+  finish(linesOut.length)
+  return output.join('\n')
+}
+
 export function renderSlideMarkdown(source) {
   return slideMarkdown.render(source.trim())
 }
