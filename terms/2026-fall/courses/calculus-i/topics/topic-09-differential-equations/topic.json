@@ -8,8 +8,8 @@
   "demos": [
     {
       "id": "differential-equations",
-      "title": "从运动规律到轨迹",
-      "summary": "比较有无空气阻力时的落点，再从同一段飞行记录出发，观察未来高度的三种变化。"
+      "title": "微分方程与解曲线",
+      "summary": "从炮弹落点和飞机轨迹看运动规律，再比较沿射线、沿解曲线移动时的切线方向。"
     }
   ],
   "cumulativeTable": {

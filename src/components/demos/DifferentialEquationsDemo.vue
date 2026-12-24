@@ -2,12 +2,14 @@
 import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 import { routeLocationKey, routerKey } from 'vue-router'
 import { futures, pastHeight, projectiles } from '../../lib/trajectory.js'
+import HomogeneousEquationDemo from './HomogeneousEquationDemo.vue'
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
 const scenes = [
   { id: 'projectile', title: '一战 · 炮弹的落点' },
   { id: 'aircraft', title: '二战 · 飞机的轨迹' },
+  { id: 'homogeneous', title: '一阶齐次方程' },
 ]
 const scene = ref('projectile')
 const modes = ['忽略阻力', '加入阻力', '检验对称性']
@@ -41,7 +43,7 @@ function play() {
 onBeforeUnmount(pause)
 
 function changeScene(id) {
-  const next = id === 'aircraft' ? 'aircraft' : 'projectile'
+  const next = scenes.some(item => item.id === id) ? id : 'projectile'
   if (scene.value === next) return
   scene.value = next
   mode.value = modes[0]
@@ -170,7 +172,7 @@ const branches = computed(() => futures.map(model => ({
       </template>
     </template>
 
-    <template v-else>
+    <template v-else-if="scene === 'aircraft'">
       <header>
         <h1>知道现在的高度和爬升速度，能确定以后怎么飞吗？</h1>
       </header>
@@ -205,7 +207,8 @@ const branches = computed(() => futures.map(model => ({
       </div>
     </template>
 
-    <div v-if="symmetry" class="controls">
+    <HomogeneousEquationDemo v-if="scene === 'homogeneous'" />
+    <div v-else-if="symmetry" class="controls">
       <button type="button" class="play" :aria-pressed="mirror" @click="mirror = !mirror">
         {{ mirror ? '隐藏镜像' : '叠加镜像' }}
       </button>
