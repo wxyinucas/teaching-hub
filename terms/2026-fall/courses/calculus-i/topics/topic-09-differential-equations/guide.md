@@ -544,35 +544,39 @@ $$
 
 ### 两道题都能作比值代换，为什么只有一道是一阶齐次方程？
 
-#### 教材第 222 页例 1｜从比值代换认出乘积的导数
+#### 教材第 222 页例 1｜找出换元后能抵消的两项
 
-求 $\displaystyle y'=\frac{y+x\ln x}{x}$ 的通解，其中 $x>0$。移项后与习题 6-3 第 2 题（2）比较。
+求 $\displaystyle y'=\frac{y+x\ln x}{x}$ 的通解，其中 $x>0$。把右端拆开，与习题 6-3 第 2 题（2）比较。
 
 $$
 \begin{aligned}
-\text{习题}\qquad y'-\frac yx&=\frac xy,\\
-\text{例 1}\qquad y'-\frac yx&=\ln x.
+\text{习题}\qquad y'&=\frac yx+\frac xy,\\
+\text{例 1}\qquad y'&=\frac yx+\ln x.
 \end{aligned}
 $$
 
-在直线 $y=x$ 上取 $(1,1)$ 和 $(\mathrm e,\mathrm e)$。习题给出的切线斜率都是 $2$。例 1 给出的斜率分别为 $1$ 和 $2$，只知道 $y/x$ 无法确定斜率。因此只有习题符合一阶齐次方程的定义。
+**只知道 $y/x$，能不能确定切线斜率？** 习题中 $x/y$ 是 $y/x$ 的倒数，知道一个比值就够了。例 1 中，沿 $y=x$ 取 $(1,1)$ 和 $(\mathrm e,\mathrm e)$，两点的 $y/x$ 都是 $1$，斜率却分别是 $1$ 和 $2$。所以只有习题符合一阶齐次方程的定义。
 
-**两题都能换元的原因在左边。** 只要 $y=xu$，就有 $y'-y/x=xu'$。习题化为 $xu'=1/u$，例 1 则化为 $xu'=\ln x$。后者能直接积分，
-
-$$
-u=\int\frac{\ln x}{x}\,\mathrm dx
-=\frac12\ln^2 x+C,
-\qquad
-\boxed{y=x\left(\frac12\ln^2 x+C\right)}.
-$$
-
-再把 $u'$ 写回去，
+**为什么例 1 也能用同一个代换？** 令 $u=y/x$，则 $y=xu$。用乘积法则求导，得 $y'=u+xu'$。把两题的左右两边同时换掉，
 
 $$
-\left(\frac1x\,y\right)'=\frac1x\left(y'-\frac yx\right)=\frac{\ln x}{x}.
+\begin{aligned}
+\text{习题}\qquad u+xu'&=u+\frac1u,\\
+\text{例 1}\qquad u+xu'&=u+\ln x.
+\end{aligned}
 $$
 
-给整个方程乘上 $1/x$，左边两项就合成了一个乘积的导数。求解一般的一阶线性方程，关键就在于找出这样的乘数。
+左边的 $u$ 来自对 $xu$ 求导，右边的 $u$ 来自原方程中的 $y/x$。最后一项虽然变了，**能够抵消的两项都还在**。两边减去 $u$，习题还要分离变量，例 1 已经可以直接积分。
+
+$$
+\begin{aligned}
+xu'&=\ln x,\qquad u'=\frac{\ln x}{x},\\
+u&=\int\ln x\,\mathrm d(\ln x)=\frac12\ln^2x+C,\\
+y&=\boxed{x\left(\frac12\ln^2x+C\right)}.
+\end{aligned}
+$$
+
+再把两道题中的 $y/x$ 移到左边。习题右端的 $x/y$ 仍含未知函数，例 1 右端的 $\ln x$ 只含自变量。这个区别决定了哪一道是一阶线性方程。
 
 ### 一阶线性方程怎样识别？
 
@@ -599,48 +603,133 @@ $$
 | $y'-y/x=x/y$ | 含未知函数的倒数 | 非线性 |
 | $(y')^2-xy=1$ | 导数出现平方 | 非线性 |
 
-### 常数变易法和积分因子怎样联系起来？
+### 教材例 1 的两种解法
 
-#### 从例 1 看常数变易法
+刚才求得 $y'-y/x=\ln x$ 在 $x>0$ 上的通解为
 
-先把 $y'-y/x=\ln x$ 的右端换成零。由 $(y/x)'=0$ 得到齐次线性方程的通解 $y=Cx$。恢复右端后，保留因子 $x$，把常数 $C$ 换成待求函数 $C(x)$。
+$$
+y=\frac{x}{2}\ln^2x+Cx.
+$$
+
+#### 为什么先解对应的齐次方程？
+
+改变 $C$，解就变了，右端的 $\ln x$ 却不变。因为把 $Cx$ 单独代入左端，恰好得到 $(Cx)'-Cx/x=0$。
+
+即使不知道通解，也可以把任意两个解满足的方程相减。右端相减为零，所以两解之差满足对应的齐次方程。仍令 $u=y/x$，
+
+$$
+y'-\frac yx=0
+\quad\Longrightarrow\quad xu'=0
+\quad\Longrightarrow\quad u=C
+\quad\Longrightarrow\quad y=Cx.
+$$
+
+这就解释了为什么知道一个解以后，让 $C$ 取遍实数，把 $Cx$ 加到这个解上就能得到全部解。在线性代数中，齐次线性方程组的全部解可以由一组线性无关的解作线性组合得到，这组解称为**基础解系**。这里一个非零解 $y=x$ 就够了，取它的所有常数倍就能得到全部齐次解。
+
+#### 常数变易法｜怎样保留抵消，又多出一项？
+
+把右端换回 $\ln x$。无论 $C$ 取什么常数，代入 $y=Cx$ 后左端都等于零。利用乘积求导，把常数 $C$ 换成函数 $C(x)$，求导时就会多出一项。
 
 $$
 \begin{aligned}
-y&=C(x)x,\qquad y'=C'(x)x+C(x),\\
-y'-\frac yx&=C'(x)x+C(x)-C(x)=\ln x.
+y&=C(x)x,\\
+y'&=C'(x)x+C(x),\\
+y'-\frac yx&=C'(x)x+C(x)-C(x)=xC'(x).
 \end{aligned}
 $$
 
-于是 $C'(x)=\ln x/x$。这里的 $C(x)=y/x$ 正是刚才的 $u(x)$。
+只需让 $xC'(x)=\ln x$。这与开头的 $xu'=\ln x$ 完全相同，$C(x)=y/x=u(x)$。由先前的积分结果，$C(x)=\tfrac12\ln^2x+C_1$，再乘回 $x$ 即得通解。
 
-#### 从乘积求导法则找积分因子
+#### 积分因子法｜怎样从原方程凑出同一个导数？
 
-若给 $y'+P(x)y=Q(x)$ 两边同乘一个处处非零的可导函数 $\mu(x)$ 后，左端恰为 $(\mu y)'$，就称 $\mu$ 为这个方程的**积分因子**。
+要直接求出 $y/x=(1/x)y$ 的导数，乘积求导得到的第一项是 $(1/x)y'$。给原方程两边同乘 $1/x$，看看第二项能否配上。
+
+$$
+\frac1x\,y'-\frac{y}{x^2}=\frac{\ln x}{x}.
+$$
+
+对左端第一项用分部积分，注意 $y'\,\mathrm dx=\mathrm dy$。暂略积分常数，
 
 $$
 \begin{aligned}
-\mu(y'+Py)&=\mu y'+\mu P\,y,\\
-(\mu y)'&=\mu y'+\mu' y.
+\int\frac1x\,\mathrm dy-\int\frac{y}{x^2}\,\mathrm dx
+&=\frac yx-\int y\,\mathrm d\left(\frac1x\right)-\int\frac{y}{x^2}\,\mathrm dx\\
+&=\frac yx+\int\frac{y}{x^2}\,\mathrm dx-\int\frac{y}{x^2}\,\mathrm dx\\
+&=\frac yx.
 \end{aligned}
 $$
 
-比较 $y$ 前的系数，要求 $\mu'=\mu P$。分离变量得 $\mathrm d\mu/\mu=P(x)\,\mathrm dx$。取 $P$ 的一个原函数 $A$，则 $\ln|\mu|=A+C_1$。只需找一个乘数，取 $C_1=0$ 和正号，得到 $\mu=\mathrm e^A$。
+分部积分多出的一项恰好被第二项抵消。倒过来看，积分前就能写成
 
-**解题时分三步。**
+$$
+\left(\frac1x\,y\right)'=\frac{\ln x}{x}.
+$$
 
-1. **整理。** 确定未知函数，把导数的系数化为 $1$，从 $y'+P(x)y=Q(x)$ 读出带符号的 $P$。
-2. **凑乘积导数。** 取 $A'=P$，两边同乘 $\mathrm e^A$，写成 $(\mathrm e^A y)'=\mathrm e^A Q$。
-3. **积分还原。** 两边积分后除以 $\mathrm e^A$，再用初值确定常数并检查区间。
+这里 $1/x$ 是方程的**积分因子**。齐次方程给出一个非零解 $x$。常数变易法把 $y$ 写成 $C(x)x$，积分因子法把 $y$ 乘上 $x$ 的倒数。两种方法求的都是 $C(x)=y/x$。
+
+### 推广到一般的一阶线性方程
+
+考虑 $y'+P(x)y=Q(x)$，取 $P$ 的一个原函数 $A$，即 $A'=P$。
+
+#### 先找一个处处非零的齐次解
+
+把右端换成零，在 $y\ne0$ 的区间上分离变量，
+
+$$
+y'+Py=0
+\quad\Longrightarrow\quad
+\frac{y'}y=-P
+\quad\Longrightarrow\quad
+\ln|y|=-A(x)+C_1.
+$$
+
+由此得到 $y=C\mathrm e^{-A(x)}$。取 $C=1$，就找到一个处处非零的齐次解 $\mathrm e^{-A(x)}$。
+
+#### 恢复右端，怎样确定变化的系数？
+
+令 $y=C(x)\mathrm e^{-A(x)}$。因为 $\mathrm e^{-A(x)}$ 处处非零，任意 $y$ 都能这样写。由 $A'=P$，
+
+$$
+\begin{aligned}
+y'+Py
+&=C'(x)\mathrm e^{-A}-C(x)P\mathrm e^{-A}+PC(x)\mathrm e^{-A}\\
+&=C'(x)\mathrm e^{-A}=Q.
+\end{aligned}
+$$
+
+所以 $C'(x)=\mathrm e^A Q$。当 $Q\equiv0$ 时，$C'(x)=0$，这就说明全部齐次解都是 $C\mathrm e^{-A(x)}$，其中 $C=0$ 给出分离变量时暂时排除的零解。
+
+#### 为什么可以用这个齐次解的倒数作积分因子？
+
+由 $y=C(x)\mathrm e^{-A(x)}$ 解出 $C(x)=\mathrm e^{A(x)}y$。为了直接凑出 $C'(x)$，取 $\mu(x)=\mathrm e^{A(x)}$。由链式法则，$\mu'=A'\mathrm e^A=P\mu$，于是
+
+$$
+\mu(y'+Py)=\mu y'+\underbrace{\mu P}_{\mu'}y=(\mu y)'.
+$$
+
+能使左端变为 $(\mu y)'$ 的处处非零的可导函数 $\mu$，称为这个方程的**积分因子**。两种做法都得到同一个等式，
+
+$$
+\begin{aligned}
+(\mathrm e^{A(x)}y)'&=\mathrm e^{A(x)}Q(x),\\
+\mathrm e^{A(x)}y&=\int\mathrm e^{A(x)}Q(x)\,\mathrm dx+C.
+\end{aligned}
+$$
+
+所以通解为
 
 $$
 \boxed{y=\mathrm e^{-A(x)}
 \left[\int\mathrm e^{A(x)}Q(x)\,\mathrm dx+C\right]}.
 $$
 
-方括号内的积分取一个原函数。若 $Q\equiv0$，得到 $y=C\mathrm e^{-A}$。常数变易法令 $y=C(x)\mathrm e^{-A}$，所以它要求的 $C(x)$ 正是积分因子法里的 $\mathrm e^A y$。两种方法最后都归结为由 $C'(x)=\mathrm e^A Q$ 求出 $C(x)$。
+方括号内的积分取一个原函数。实际计算时，凑出乘积导数就可以直接积分。
 
-### 一阶线性方程的几种写法
+### 用积分因子求解一阶线性方程
+
+1. **整理。** 确定未知函数，把导数的系数化为 $1$，从 $y'+P(x)y=Q(x)$ 读出带符号的 $P$。
+2. **凑乘积导数。** 取 $A'=P$，两边同乘 $\mathrm e^A$，写成 $(\mathrm e^A y)'=\mathrm e^A Q$。
+3. **积分还原。** 两边积分后除以 $\mathrm e^A$，再用初值确定常数并检查区间。
 
 #### 回看教材第 207 页例 3｜从方程求出上次验证过的解
 
@@ -658,7 +747,7 @@ $$
 
 代入 $y(0)=0$ 得 $C=-1$，故 $y=\mathrm e^{-2x}-\mathrm e^{-3x}$。把通解的两项分别代入 $y'+3y$，第一项给出 $\mathrm e^{-2x}$，第二项给出 $0$。这解释了为什么可以改变 $C$ 来满足初值，同时保持右端不变。
 
-#### 2021 年证明题 2（6 分）｜怎样想到辅助函数？
+#### 补充比较｜2021 年证明题 2（6 分），怎样想到辅助函数？
 
 设 $f$ 在 $[1,2]$ 上连续，在 $(1,2)$ 内可导，且 $f(1)=f(2)=0$。证明存在 $\xi\in(1,2)$，使得 $f'(\xi)+3f(\xi)=0$。
 
@@ -776,6 +865,7 @@ $$
 | $y'=2y/x$ | 是 | $y'-2y/x=0$，齐次线性 |
 | $y'=(y/x)^2+2y/x$ | 是 | 含 $y^2$，非线性 |
 | $y'=xy$ | 否，沿 $y=x$ 斜率为 $x^2$ | $y'-xy=0$，齐次线性 |
+| $y'=y/x+x/y$ | 是 | 含 $1/y$，非线性 |
 | $y'=y/x+\ln x$ | 否，斜率还依赖 $x$ | $y'-y/x=\ln x$，非齐次线性 |
 
 回到开场题 $y'=2y/x$，$y(1)=1/3$。同一道方程可以从三个角度识别。
