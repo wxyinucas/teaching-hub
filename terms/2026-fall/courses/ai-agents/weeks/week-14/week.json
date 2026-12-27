@@ -1,0 +1,19 @@
+{
+  "id": "week-14",
+  "runbookLayout": "lesson-cards",
+  "label": "W14 · 回测、可视化与策略评价",
+  "title": "回测、可视化与策略评价",
+  "summary": "给 41 个买入信号排好执行日期，沿资产曲线追查一次回撤，再与买入持有比较，找出值得检验的一处改动。",
+  "order": 14,
+  "resources": {
+    "runbook": "runbook.md",
+    "guide": "guide.md"
+  },
+  "demos": [
+    {
+      "id": "backtest-lab",
+      "title": "逐日查账",
+      "summary": "切换信号与成交、资产与回撤、相对基准三个视角，追查同一交易日的持仓和资产变化。"
+    }
+  ]
+}

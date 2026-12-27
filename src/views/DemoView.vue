@@ -20,6 +20,7 @@ const props = defineProps({
 })
 
 const demoComponents = {
+  'backtest-lab': defineAsyncComponent(() => import('../components/demos/BacktestLabDemo.vue')),
   'strategy-lab': defineAsyncComponent(() => import('../components/demos/StrategyLabDemo.vue')),
   derivatives: DerivativesDemo,
   'function-limit': FunctionLimitDemo,
