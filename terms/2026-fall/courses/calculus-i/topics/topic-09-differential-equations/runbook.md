@@ -2042,16 +2042,32 @@
 
 3. **还原**。连续积分 $n$ 次得到 $y$。求通解时检查是否保留了 $n$ 个独立的任意常数。有初值时，求出哪一阶导数，就可以用对应的初值。
 
-##### 第二类｜不显含 $y$，先求 $p(x)$
+##### 第二类｜不显含 $y$，令 $y'=p(x)$
 
-1. **识别**。整理成 $y''=f(x,y')$，右端出现 $y'$，没有直接出现 $y$。
-2. **降阶**。仍以 $x$ 为自变量。令 $p(x)=y'(x)$，则 $y''=p'(x)$。
+1. **识别**。整理成 $y''=f(x,y')$，右端含 $y'$，没有直接出现 $y$。
+2. **代换与降阶**。仍用 $x$ 作自变量，令 $y'=p(x)$。将下面两式代入原方程。
 
    $$
-   \boxed{p'(x)=f(x,p)}.
+   \begin{cases}
+   y'=p(x),\\[4pt]
+   y''=\dfrac{\mathrm dp}{\mathrm dx}
+   \end{cases}
+   \quad\Longrightarrow\quad
+   \boxed{\dfrac{\mathrm dp}{\mathrm dx}=f(x,p)}.
    $$
 
-   再判断这是一道什么样的一阶方程，选用分离变量法、一阶线性方程的公式法或伯努利代换等。若已知 $y'(x_0)=v_0$，就有 $p(x_0)=v_0$。
+   **为什么可以继续用 $x$ 作自变量？** 原方程中没有直接出现 $y$。把斜率 $y'$ 换成 $p(x)$ 后，方程中只剩下 $x$、$p$ 和 $\mathrm dp/\mathrm dx$，已经可以单独求出 $p(x)$。
+
+   **为什么第二式不需要多乘一个 $p$？** 把第一式写全就是 $y'(x)=p(x)$。两边对 $x$ 求导，右边的自变量就是 $x$，所以
+
+   $$
+   y''=\frac{\mathrm d}{\mathrm dx}p(x)
+   =\frac{\mathrm dp}{\mathrm dx}.
+   $$
+
+   **初值也要换**。若已知 $y(x_0)=y_0$、$y'(x_0)=v_0$，则 $p(x_0)=v_0$。先用斜率初值求 $p(x)$，位置初值 $y(x_0)=y_0$ 留到还原 $y$ 时再用。
+
+   判断所得一阶方程的类型，选用分离变量法、一阶线性方程的公式法或伯努利代换等。
 
 3. **还原**。求出的 $p(x)$ 已经是 $x$ 的函数，由 $y'=p(x)$ 直接积分。
 
@@ -2059,28 +2075,64 @@
    y=\int p(x)\,\mathrm dx+C_2.
    $$
 
-##### 第三类｜不显含 $x$，先求 $p(y)$
+##### 第三类｜不显含 $x$，令 $y'=p(y)$
 
-1. **识别**。整理成 $y''=f(y,y')$，右端仍含 $y$，没有直接出现 $x$。如果只写 $p(x)=y'$，就会得到 $p'(x)=f(y,p)$，右边还留有未知函数 $y(x)$。
-2. **降阶**。在 $y'\ne0$ 的区间上，$y$ 严格单调。给定这一段上的纵坐标 $y$，就能找到唯一对应的横坐标 $x$，也就能确定该点的斜率。因此可用 $y$ 作自变量，把斜率写成 $p(y)$，即 $y'(x)=p(y(x))$。求 $y''$ 仍要对 $x$ 求导，用一次链式法则。
+1. **识别与代换**。原方程可以整理成
 
    $$
-   y''=\frac{\mathrm d}{\mathrm dx}p(y(x))
-   =\frac{\mathrm dp}{\mathrm dy}\frac{\mathrm dy}{\mathrm dx}
-   =p\frac{\mathrm dp}{\mathrm dy}
+   y''=f(y,y').
+   $$
+
+   右端含有 $y$，却没有直接出现 $x$。我们希望把斜率也写成 $y$ 的函数，这样就能用 $y$ 作自变量，消去 $x$。于是令
+
+   $$
+   y'=p(y).
+   $$
+
+   在 $y'\ne0$ 的区间上，$y$ 严格单调。给定这一段上的纵坐标 $y$，就能找到唯一对应的横坐标 $x$，从而确定该点的斜率。
+
+2. **表示二阶导数**。现在原方程的右端已经可以写成 $f(y,p)$，只剩下左端的 $y''$ 需要处理。
+
+   把代换写全就是 $y'(x)=p(y(x))$。两边对 $x$ 求导，先用链式法则，再把 $\mathrm dy/\mathrm dx$ 换成 $p(y)$。
+
+   $$
+   \begin{aligned}
+   y''&=\frac{\mathrm d}{\mathrm dx}p(y(x))\\
+      &=\frac{\mathrm dp}{\mathrm dy}\frac{\mathrm dy}{\mathrm dx}\\
+      &=p\frac{\mathrm dp}{\mathrm dy}.
+   \end{aligned}
+   $$
+
+3. **完成降阶**。把一阶、二阶导数的表达式一起代回原方程。
+
+   $$
+   \begin{cases}
+   y'=p(y),\\[4pt]
+   y''=p\dfrac{\mathrm dp}{\mathrm dy}
+   \end{cases}
    \quad\Longrightarrow\quad
-   \boxed{p\frac{\mathrm dp}{\mathrm dy}=f(y,p)}.
+   \boxed{p\dfrac{\mathrm dp}{\mathrm dy}=f(y,p)}.
    $$
 
-   现在只剩下 $y,p$ 和 $\mathrm dp/\mathrm dy$。若初始点在这一段上，已知 $y(x_0)=y_0$、$y'(x_0)=v_0$，就有 **$p(y_0)=v_0$**。
+   现在自变量是 $y$，未知函数是 $p(y)$，最高阶导数是 $\mathrm dp/\mathrm dy$。原来的二阶方程已经化为一阶方程。
 
-3. **还原**。求出 $p(y)$ 后，$y'=p(y)$ 的右端仍含 $y$，再分离一次变量。
+4. **求解与还原**。若初始点在这一段上，已知 $y(x_0)=y_0$、$y'(x_0)=v_0$，先把斜率初值换过来。
+
+   $$
+   p\bigl(y(x_0)\bigr)=y'(x_0)
+   \quad\Longrightarrow\quad
+   p(y_0)=v_0.
+   $$
+
+   解降阶后的一阶方程，求出 $p(y)$。再代回 $y'=p(y)$，分离变量求 $y(x)$。
 
    $$
    \frac{\mathrm dy}{p(y)}=\mathrm dx
    \quad\Longrightarrow\quad
    \int\frac{\mathrm dy}{p(y)}=x+C_2.
    $$
+
+   若给了初值，再用 $y(x_0)=y_0$ 确定 $C_2$。
 
    要单独检查常值解。若解曲线上有 $y'=0$ 的点，回到原方程核验该点，不能用除过 $p$ 的式子直接判断。
 

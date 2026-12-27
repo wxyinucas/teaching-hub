@@ -1060,21 +1060,97 @@ $$
 
 把高阶微分方程化为较低阶的方程，称为**降阶**。先看最高阶导数能否直接积分。若还需要求斜率 $p=y'$，再看原方程少了哪个变量。
 
-| 整理后的方程 | 第一步 | 怎样还原 |
-| --- | --- | --- |
-| $y^{(n)}=f(x)$ | 右端已知，直接积分 | 连续积分 $n$ 次，保留 $n$ 个任意常数 |
-| $y''=f(x,y')$ | 不含 $y$，令 $y'=p(x)$，解 $p'=f(x,p)$ | 对 $p(x)$ 积分 |
-| $y''=f(y,y')$ | 不含 $x$，令 $y'=p(y)$，解 $p\,\mathrm dp/\mathrm dy=f(y,p)$ | 由 $y'=p(y)$ 分离变量 |
+#### 第一类｜已知最高阶导数，连续积分
 
-**为什么第三行要多乘一个 $p$？** 在 $y'\ne0$ 的区间上，$y$ 严格单调，给出纵坐标就能反查横坐标，进而查到该点的斜率。写成 $y'(x)=p(y(x))$ 后，对 $x$ 求导要用链式法则。
+当 $y^{(n)}=f(x)$ 的右端是已知的连续函数时，直接对 $x$ 积分。每次积分都让导数降低一阶，同时多一个任意常数。前一步得到的常数也要参与下一次积分。
 
-$$
-y''=\frac{\mathrm d}{\mathrm dx}p(y(x))
-=\frac{\mathrm dp}{\mathrm dy}\frac{\mathrm dy}{\mathrm dx}
-=p\frac{\mathrm dp}{\mathrm dy}.
-$$
+#### 第二类｜不显含 $y$，令 $y'=p(x)$
 
-若右端只有 $y'$，通常保留 $x$ 作自变量更方便。若要除以 $p$，先检查常值解。遇到斜率为零的点，要回原方程核验。
+1. **识别。** 方程 $y''=f(x,y')$ 的右端含有斜率 $y'$，没有直接出现函数值 $y$。仍用横坐标 $x$ 作自变量，把斜率记作 $p(x)$。
+
+2. **代换与降阶。** 由 $y'(x)=p(x)$，两边对 $x$ 求导就得到 $y''=\mathrm dp/\mathrm dx$。把两式代回原方程。
+
+   $$
+   \begin{cases}
+   y'=p(x),\\[4pt]
+   y''=\dfrac{\mathrm dp}{\mathrm dx}
+   \end{cases}
+   \quad\Longrightarrow\quad
+   \boxed{\dfrac{\mathrm dp}{\mathrm dx}=f(x,p)}.
+   $$
+
+   方程中只剩下 $x$、$p$ 和 $\mathrm dp/\mathrm dx$。先判断这个一阶方程属于哪一类，再选用分离变量法、公式法或伯努利代换等求解。若给定 $y'(x_0)=v_0$，就用 $p(x_0)=v_0$ 确定斜率函数中的常数。
+
+3. **还原。** 已经知道斜率怎样随 $x$ 变化，直接对 $x$ 积分。若给定 $y(x_0)=y_0$，在这一步用它确定 $C_2$。
+
+   $$
+   y'=p(x)\quad\Longrightarrow\quad y=\int p(x)\,\mathrm dx+C_2.
+   $$
+
+#### 第三类｜不显含 $x$，令 $y'=p(y)$
+
+1. **识别与代换。** 原方程为 $y''=f(y,y')$。如果仍令 $y'=p(x)$，就会得到 $p'(x)=f(y,p)$，右端还留着未知的 $y(x)$。
+
+   原方程没有直接出现 $x$，于是改用 $y$ 作自变量，令
+
+   $$
+   y'=p(y).
+   $$
+
+   在 $y'\ne0$ 的区间上，$y$ 严格单调。给定这一段上的纵坐标 $y$，就能找到唯一对应的横坐标 $x$，从而确定该点的斜率。
+
+2. **表示二阶导数。** 右端已经可以写成 $f(y,p)$，只剩下左端的 $y''$ 需要处理。把代换写全就是 $y'(x)=p(y(x))$。两边仍对 $x$ 求导，这次要用链式法则。
+
+   $$
+   \begin{aligned}
+   y''&=\frac{\mathrm d}{\mathrm dx}p(y(x))\\
+      &=\frac{\mathrm dp}{\mathrm dy}\frac{\mathrm dy}{\mathrm dx}\\
+      &=p\frac{\mathrm dp}{\mathrm dy}.
+   \end{aligned}
+   $$
+
+   最后一行多出的因子 $p$，来自内层函数的导数 $\mathrm dy/\mathrm dx=p(y)$。
+
+3. **完成降阶。** 把一阶、二阶导数的表达式一起代回原方程。
+
+   $$
+   \begin{cases}
+   y'=p(y),\\[4pt]
+   y''=p\dfrac{\mathrm dp}{\mathrm dy}
+   \end{cases}
+   \quad\Longrightarrow\quad
+   \boxed{p\dfrac{\mathrm dp}{\mathrm dy}=f(y,p)}.
+   $$
+
+   现在自变量是 $y$，未知函数是 $p(y)$，最高阶导数是 $\mathrm dp/\mathrm dy$。这样就得到一个一阶方程。
+
+4. **求解与还原。** 若初始点在这一段上，已知 $y(x_0)=y_0$、$y'(x_0)=v_0$，先把斜率初值换过来。
+
+   $$
+   p\bigl(y(x_0)\bigr)=y'(x_0)
+   \quad\Longrightarrow\quad p(y_0)=v_0.
+   $$
+
+   解出 $p(y)$ 后，代回 $y'=p(y)$。右端仍含 $y$，需要分离变量才能求出 $y(x)$。
+
+   $$
+   \frac{\mathrm dy}{p(y)}=\mathrm dx
+   \quad\Longrightarrow\quad
+   \int\frac{\mathrm dy}{p(y)}=x+C_2.
+   $$
+
+   再用 $y(x_0)=y_0$ 确定 $C_2$。除以 $p$ 前要单独检查常值解。若曲线上有斜率为零的点，须回到原方程核验。
+
+#### 比较｜用哪个坐标查斜率？
+
+| 原方程 | 降阶后的方程 | 斜率初值 | 怎样还原 $y$ |
+| --- | --- | --- | --- |
+| $y''=f(x,y')$ | $\dfrac{\mathrm dp}{\mathrm dx}=f(x,p)$ | $p(x_0)=v_0$ | 直接对 $x$ 积分 |
+| $y''=f(y,y')$ | $p\dfrac{\mathrm dp}{\mathrm dy}=f(y,p)$ | $p(y_0)=v_0$ | 由 $y'=p(y)$ 分离变量 |
+
+若右端只含 $y'$，两种代换都能用。通常保留 $x$ 作自变量更方便，求出 $p(x)$ 后直接积分即可。
+
+### 三类降阶方程的例题
 
 #### 第一类｜教材第 226 页例 1，四个常数从哪里来？
 
