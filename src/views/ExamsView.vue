@@ -37,7 +37,7 @@ async function readExams(path, course, archive) {
       section.questions.map((q) => [q.sourceId, q])
     )))
     for (const group of current.years) {
-      group.questions = group.questions.map((q) => solutions.get(q.sourceId))
+      group.questions = group.questions.map((q) => q.topicOnly ? q : solutions.get(q.sourceId))
     }
   }
   return current

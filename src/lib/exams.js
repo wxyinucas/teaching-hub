@@ -1,6 +1,6 @@
 const topicTitlePattern = /^%%%\s*(.*?)\s*%%%$/
 const yearPattern = /^\\section\*\{(\d{4}) 年\}$/
-const questionHeaderPattern = /^\\textbf\{(?:([^{}｜]+)｜(\d+|—) · )?(\d+) 分\}$/
+const questionHeaderPattern = /^\\textbf\{(?:([^{}｜]+)｜(\d+|—) · )?(\d+) 分\}(?:\s+% (topic-only))?$/
 const structuralMarkerPattern = /^\\(?:section\*?|textbf)\b/
 const mathPattern = /(\$\$[\s\S]*?\$\$|\$(?:\\.|[^$\\])*\$)/g
 const optionMarkerPattern = /(^|\n|　)[ \t]*([A-D])\.[ \t]*/gm
@@ -101,6 +101,7 @@ export function parseExamCollection(source) {
         year: yearGroup.year,
         paperSection,
         paperNumber,
+        topicOnly: Boolean(headerMatch[4]),
         sourceId: paperSection ? `${yearGroup.year}:${paperSection}:${paperNumber ?? 'unnumbered'}` : null,
         points,
         lines: [],
@@ -135,6 +136,8 @@ export function assembleExamPapers(collections, manuscripts) {
   for (const collection of collections) {
     for (const { questions } of collection.years) {
       for (const question of questions) {
+        // Supplemental papers are available by topic, outside this archive of complete papers.
+        if (question.topicOnly) continue
         const id = question.sourceId
         if (!id || bank.has(id)) throw new Error(`原卷题号缺失或重复：${id}`)
         bank.set(id, question)

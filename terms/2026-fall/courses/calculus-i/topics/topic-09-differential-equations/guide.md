@@ -542,41 +542,20 @@ $$
 
 故 $y=x\mathrm e^{Cx}$。取 $C=0$ 即可找回直线解 $y=x$。
 
-### 两道题都能作比值代换，为什么只有一道是一阶齐次方程？
+### 比较教材第 222 页例 1 与习题 6-3 第 2 题（2）
 
-#### 教材第 222 页例 1｜找出换元后能抵消的两项
-
-求 $\displaystyle y'=\frac{y+x\ln x}{x}$ 的通解，其中 $x>0$。把右端拆开，与习题 6-3 第 2 题（2）比较。
+求 $\displaystyle y'=\frac{y+x\ln x}{x}$ 的通解，其中 $x>0$。两题都将 $y/x$ 移到左边，比较右端。
 
 $$
 \begin{aligned}
-\text{习题}\qquad y'&=\frac yx+\frac xy,\\
-\text{例 1}\qquad y'&=\frac yx+\ln x.
+\text{习题}\qquad y'-\frac yx&=\frac xy,\\
+\text{例 1}\qquad y'-\frac yx&=\ln x.
 \end{aligned}
 $$
 
 **只知道 $y/x$，能不能确定切线斜率？** 习题中 $x/y$ 是 $y/x$ 的倒数，知道一个比值就够了。例 1 中，沿 $y=x$ 取 $(1,1)$ 和 $(\mathrm e,\mathrm e)$，两点的 $y/x$ 都是 $1$，斜率却分别是 $1$ 和 $2$。所以只有习题符合一阶齐次方程的定义。
 
-**为什么例 1 也能用同一个代换？** 令 $u=y/x$，则 $y=xu$。用乘积法则求导，得 $y'=u+xu'$。把两题的左右两边同时换掉，
-
-$$
-\begin{aligned}
-\text{习题}\qquad u+xu'&=u+\frac1u,\\
-\text{例 1}\qquad u+xu'&=u+\ln x.
-\end{aligned}
-$$
-
-左边的 $u$ 来自对 $xu$ 求导，右边的 $u$ 来自原方程中的 $y/x$。最后一项虽然变了，**能够抵消的两项都还在**。两边减去 $u$，习题还要分离变量，例 1 已经可以直接积分。
-
-$$
-\begin{aligned}
-xu'&=\ln x,\qquad u'=\frac{\ln x}{x},\\
-u&=\int\ln x\,\mathrm d(\ln x)=\frac12\ln^2x+C,\\
-y&=\boxed{x\left(\frac12\ln^2x+C\right)}.
-\end{aligned}
-$$
-
-再把两道题中的 $y/x$ 移到左边。习题右端的 $x/y$ 仍含未知函数，例 1 右端的 $\ln x$ 只含自变量。这个区别决定了哪一道是一阶线性方程。
+再看未知函数出现在哪里。习题右端的 $x/y$ 仍含未知函数，例 1 的右端只含自变量，左端的 $y$ 和 $y'$ 都只以一次幂出现。
 
 ### 一阶线性方程怎样识别？
 
@@ -603,46 +582,80 @@ $$
 | $y'-y/x=x/y$ | 含未知函数的倒数 | 非线性 |
 | $(y')^2-xy=1$ | 导数出现平方 | 非线性 |
 
-### 教材例 1 的两种解法
+### 一阶线性方程的两种解法
 
-刚才求得 $y'-y/x=\ln x$ 在 $x>0$ 上的通解为
+把方程整理为 $y'+P(x)y=Q(x)$，从这一行读出带符号的 $P(x),Q(x)$。以下指数中的 $\int P(x)\,\mathrm dx$ 始终取同一个原函数。
 
-$$
-y=\frac{x}{2}\ln^2x+Cx.
-$$
+#### 方法一｜常数变易法
 
-#### 为什么先解对应的齐次方程？
-
-改变 $C$，解就变了，右端的 $\ln x$ 却不变。因为把 $Cx$ 单独代入左端，恰好得到 $(Cx)'-Cx/x=0$。
-
-即使不知道通解，也可以把任意两个解满足的方程相减。右端相减为零，所以两解之差满足对应的齐次方程。仍令 $u=y/x$，
+原方程任意两个解相减，右端的 $Q(x)$ 就抵消了。先求对应齐次方程的通解。在 $y\ne0$ 的区间上分离变量，
 
 $$
-y'-\frac yx=0
-\quad\Longrightarrow\quad xu'=0
-\quad\Longrightarrow\quad u=C
-\quad\Longrightarrow\quad y=Cx.
+y'+P(x)y=0
+\quad\Longrightarrow\quad
+\frac{y'}y=-P(x)
+\quad\Longrightarrow\quad
+\ln|y|=-\int P(x)\,\mathrm dx+\text{常数}.
 $$
 
-这就解释了为什么知道一个解以后，让 $C$ 取遍实数，把 $Cx$ 加到这个解上就能得到全部解。在线性代数中，齐次线性方程组的全部解可以由一组线性无关的解作线性组合得到，这组解称为**基础解系**。这里一个非零解 $y=x$ 就够了，取它的所有常数倍就能得到全部齐次解。
+把正负号并入任意常数，补上零解，得到 $y=C\mathrm e^{-\int P(x)\,\mathrm dx}$。
 
-#### 常数变易法｜怎样保留抵消，又多出一项？
+常数 $C$ 取任何值，代入左端都得到零。为了恢复右端的 $Q(x)$，把常数换为函数，令 $y=C(x)\mathrm e^{-\int P(x)\,\mathrm dx}$。乘积求导后，
 
-把右端换回 $\ln x$。无论 $C$ 取什么常数，代入 $y=Cx$ 后左端都等于零。利用乘积求导，把常数 $C$ 换成函数 $C(x)$，求导时就会多出一项。
+$$
+y'+P(x)y=C'(x)\mathrm e^{-\int P(x)\,\mathrm dx}=Q(x).
+$$
+
+求出 $C'(x)=Q(x)\mathrm e^{\int P(x)\,\mathrm dx}$，积分得到 $C(x)$，再乘回 $\mathrm e^{-\int P(x)\,\mathrm dx}$ 即可。
+
+#### 方法二｜公式法
+
+将上一步的积分结果直接代回 $y$，得到
+
+$$
+\boxed{y=\mathrm e^{-\int P(x)\,\mathrm dx}
+\left(\int Q(x)\mathrm e^{\int P(x)\,\mathrm dx}\,\mathrm dx+C\right)}.
+$$
+
+先算指数中的积分，再取括号内的一个原函数，最后把整个括号乘以外面的指数因子。
+
+#### 教材第 222 页例 1｜比较两种方法
+
+求 $y'-y/x=\ln x$ 的通解，其中 $x>0$。读出 $P(x)=-1/x$，$Q(x)=\ln x$，取 $\int P(x)\,\mathrm dx=-\ln x$。
+
+**常数变易法。** 齐次通解为 $y=Cx$。在线性代数中，齐次线性方程组的任意解可由一组线性无关的解作线性组合得到，这组解称为基础解系。这里一个非零解 $x$ 就够了，取它的所有常数倍即可。令 $y=C(x)x$，
 
 $$
 \begin{aligned}
-y&=C(x)x,\\
-y'&=C'(x)x+C(x),\\
-y'-\frac yx&=C'(x)x+C(x)-C(x)=xC'(x).
+y'-\frac yx&=C'(x)x+C(x)-C(x)=xC'(x)=\ln x,\\
+C(x)&=\int\frac{\ln x}{x}\,\mathrm dx+C=\frac12\ln^2x+C.
 \end{aligned}
 $$
 
-只需让 $xC'(x)=\ln x$。这与开头的 $xu'=\ln x$ 完全相同，$C(x)=y/x=u(x)$。由先前的积分结果，$C(x)=\tfrac12\ln^2x+C_1$，再乘回 $x$ 即得通解。
+**公式法。** 将 $-\ln x$ 代入公式的两处指数。
 
-#### 积分因子法｜怎样从原方程凑出同一个导数？
+$$
+\begin{aligned}
+y&=\mathrm e^{-(-\ln x)}\left(\int\ln x\cdot\mathrm e^{-\ln x}\,\mathrm dx+C\right)\\
+&=x\left(\frac12\ln^2x+C\right).
+\end{aligned}
+$$
 
-要直接求出 $y/x=(1/x)y$ 的导数，乘积求导得到的第一项是 $(1/x)y'$。给原方程两边同乘 $1/x$，看看第二项能否配上。
+括号里的结果就是 $C(x)$。这个例子中，$C(x)=y/x$ 恰好也是前面用过的比值 $u$，所以两种方法都能解释比值代换为什么有效。
+
+#### 公式法的等价写法｜用积分因子凑出乘积的导数
+
+由 $y=C(x)\mathrm e^{-\int P(x)\,\mathrm dx}$ 解出 $C(x)=\mathrm e^{\int P(x)\,\mathrm dx}y$，对两边求导，
+
+$$
+\left(\mathrm e^{\int P(x)\,\mathrm dx}y\right)'
+=\mathrm e^{\int P(x)\,\mathrm dx}[y'+P(x)y]
+=\mathrm e^{\int P(x)\,\mathrm dx}Q(x).
+$$
+
+这个能把左端凑成乘积导数的非零乘数 $\mathrm e^{\int P(x)\,\mathrm dx}$ 称为**积分因子**。认出乘积导数后，可以直接积分。
+
+回到例 1。要直接求出 $y/x=(1/x)y$ 的导数，乘积求导得到的第一项是 $(1/x)y'$。给原方程两边同乘 $1/x$，看看第二项能否配上。
 
 $$
 \frac1x\,y'-\frac{y}{x^2}=\frac{\ln x}{x}.
@@ -665,71 +678,9 @@ $$
 \left(\frac1x\,y\right)'=\frac{\ln x}{x}.
 $$
 
-这里 $1/x$ 是方程的**积分因子**。齐次方程给出一个非零解 $x$。常数变易法把 $y$ 写成 $C(x)x$，积分因子法把 $y$ 乘上 $x$ 的倒数。两种方法求的都是 $C(x)=y/x$。
+这里 $1/x$ 是积分因子，正好是齐次解 $x$ 的倒数。两边积分得到 $y/x=\tfrac12\ln^2 x+C$，与公式法的结果相同。
 
-### 推广到一般的一阶线性方程
-
-考虑 $y'+P(x)y=Q(x)$，取 $P$ 的一个原函数 $A$，即 $A'=P$。
-
-#### 先找一个处处非零的齐次解
-
-把右端换成零，在 $y\ne0$ 的区间上分离变量，
-
-$$
-y'+Py=0
-\quad\Longrightarrow\quad
-\frac{y'}y=-P
-\quad\Longrightarrow\quad
-\ln|y|=-A(x)+C_1.
-$$
-
-由此得到 $y=C\mathrm e^{-A(x)}$。取 $C=1$，就找到一个处处非零的齐次解 $\mathrm e^{-A(x)}$。
-
-#### 恢复右端，怎样确定变化的系数？
-
-令 $y=C(x)\mathrm e^{-A(x)}$。因为 $\mathrm e^{-A(x)}$ 处处非零，任意 $y$ 都能这样写。由 $A'=P$，
-
-$$
-\begin{aligned}
-y'+Py
-&=C'(x)\mathrm e^{-A}-C(x)P\mathrm e^{-A}+PC(x)\mathrm e^{-A}\\
-&=C'(x)\mathrm e^{-A}=Q.
-\end{aligned}
-$$
-
-所以 $C'(x)=\mathrm e^A Q$。当 $Q\equiv0$ 时，$C'(x)=0$，这就说明全部齐次解都是 $C\mathrm e^{-A(x)}$，其中 $C=0$ 给出分离变量时暂时排除的零解。
-
-#### 为什么可以用这个齐次解的倒数作积分因子？
-
-由 $y=C(x)\mathrm e^{-A(x)}$ 解出 $C(x)=\mathrm e^{A(x)}y$。为了直接凑出 $C'(x)$，取 $\mu(x)=\mathrm e^{A(x)}$。由链式法则，$\mu'=A'\mathrm e^A=P\mu$，于是
-
-$$
-\mu(y'+Py)=\mu y'+\underbrace{\mu P}_{\mu'}y=(\mu y)'.
-$$
-
-能使左端变为 $(\mu y)'$ 的处处非零的可导函数 $\mu$，称为这个方程的**积分因子**。两种做法都得到同一个等式，
-
-$$
-\begin{aligned}
-(\mathrm e^{A(x)}y)'&=\mathrm e^{A(x)}Q(x),\\
-\mathrm e^{A(x)}y&=\int\mathrm e^{A(x)}Q(x)\,\mathrm dx+C.
-\end{aligned}
-$$
-
-所以通解为
-
-$$
-\boxed{y=\mathrm e^{-A(x)}
-\left[\int\mathrm e^{A(x)}Q(x)\,\mathrm dx+C\right]}.
-$$
-
-方括号内的积分取一个原函数。实际计算时，凑出乘积导数就可以直接积分。
-
-### 用积分因子求解一阶线性方程
-
-1. **整理。** 确定未知函数，把导数的系数化为 $1$，从 $y'+P(x)y=Q(x)$ 读出带符号的 $P$。
-2. **凑乘积导数。** 取 $A'=P$，两边同乘 $\mathrm e^A$，写成 $(\mathrm e^A y)'=\mathrm e^A Q$。
-3. **积分还原。** 两边积分后除以 $\mathrm e^A$，再用初值确定常数并检查区间。
+### 一阶线性方程的练习
 
 #### 回看教材第 207 页例 3｜从方程求出上次验证过的解
 
@@ -789,7 +740,8 @@ $$
 $$
 \begin{aligned}
 y'+\frac{x}{1-x^2}y&=\frac1{1-x^2},\\
-A(x)&=-\frac12\ln(1-x^2),\qquad \mu(x)=\frac1{\sqrt{1-x^2}},\\
+\int\frac{x}{1-x^2}\,\mathrm dx&=-\frac12\ln(1-x^2),\qquad
+\mathrm e^{-\frac12\ln(1-x^2)}=\frac1{\sqrt{1-x^2}},\\
 \left(\frac y{\sqrt{1-x^2}}\right)'&=\frac1{(1-x^2)^{3/2}}.
 \end{aligned}
 $$
@@ -875,3 +827,476 @@ $$
 - **一阶齐次线性。** 将 $y'-2y/x=0$ 两边同乘 $x^{-2}$，得 $(y/x^2)'=0$，所以 $y=Cx^2$。
 
 三种方法都由初值得到 $C=1/3$。一个方程可以同时属于几类，识别出可用的方法后，选择计算最简便的一种即可。
+
+## 第三次课：换一个未知函数——伯努利方程与降阶
+
+方程 $y'+y=y^2$ 和 $y''=(y')^2$ 的右端都有平方。第一题把 $1/y$ 当作新函数，可以把非线性方程化为线性方程。第二题把 $y'$ 当作新函数，可以把二阶方程化为一阶方程。先看清楚平方落在谁身上。
+
+### 一阶线性方程的通解里，为什么常数写在括号内？
+
+求 $y'+P(x)y=Q(x)$ 的通解。对应齐次方程的通解是 $y=C\mathrm e^{-\int P(x)\,\mathrm dx}$。固定 $P$ 的同一个原函数，比较常数和函数参与乘积求导的结果。
+
+$$
+\begin{aligned}
+y=C\mathrm e^{-\int P(x)\,\mathrm dx}
+ &\quad\Longrightarrow\quad y'=-P(x)y,\\
+y=C(x)\mathrm e^{-\int P(x)\,\mathrm dx}
+ &\quad\Longrightarrow\quad y'=-P(x)y+C'(x)\mathrm e^{-\int P(x)\,\mathrm dx}.
+\end{aligned}
+$$
+
+两行加上 $P(x)y$ 后，第一行得零，第二行只剩下多出来的一项。令这一项等于 $Q(x)$，就得到了常数变易法中的方程。
+
+$$
+\begin{aligned}
+C'(x)&=Q(x)\mathrm e^{\int P(x)\,\mathrm dx},\\
+C(x)&=\int Q(x)\mathrm e^{\int P(x)\,\mathrm dx}\,\mathrm dx+C,\\
+y&=\mathrm e^{-\int P(x)\,\mathrm dx}
+\underbrace{\left(\int Q(x)\mathrm e^{\int P(x)\,\mathrm dx}\,\mathrm dx+C\right)}_{C(x)}.
+\end{aligned}
+$$
+
+**常数来自对 $C'(x)$ 的积分。** 还原 $y$ 时，整个 $C(x)$ 都要乘以外面的指数因子，所以任意常数贡献的正是齐次通解。
+
+例如 $y'-y/x=\ln x$，$x>0$。由 $y/x=\tfrac12\ln^2x+C$ 得 $y=\tfrac x2\ln^2x+Cx$。加上 $Cx$ 时，左端增加 $C-C=0$。若直接在最后加 $C$，左端会增加 $-C/x$。
+
+### 伯努利方程怎样识别和求解？
+
+设 $P,Q$ 在所讨论的区间上连续。形如
+
+$$
+y'+P(x)y=Q(x)y^n,\qquad n\ne0,1
+$$
+
+的方程称为**伯努利方程**，其中 $n$ 是常数。$n=0$ 时右端是 $Q(x)$，$n=1$ 时移项可得 $y'+[P(x)-Q(x)]y=0$，这两种情形用一阶线性方程的公式即可。
+
+1. **化为一阶线性方程。** 先认清未知函数，把它的一次项移到左边。右端应是未知函数的一个幂，乘上只依赖自变量的系数。检查 $y\equiv0$ 是否满足原方程。在 $y\ne0$ 且相关幂函数有定义、可导的区间上，除以 $y^n$，令 $z=y^{1-n}$。
+
+   $$
+   \begin{aligned}
+   y^{-n}y'+P(x)y^{1-n}&=Q(x),\\
+   z'&=(1-n)y^{-n}y',\\
+   z'+\underbrace{(1-n)P(x)}_{\widetilde P(x)}z
+   &=\underbrace{(1-n)Q(x)}_{\widetilde Q(x)}.
+   \end{aligned}
+   $$
+
+2. **用公式法求 $z$。** 从新方程读出 $\widetilde P,\widetilde Q$。两个系数都乘过 $1-n$，两处指数也都要换成新系数。
+
+   $$
+   z=\mathrm e^{-\int\widetilde P(x)\,\mathrm dx}
+   \left(\int\widetilde Q(x)\mathrm e^{\int\widetilde P(x)\,\mathrm dx}\,\mathrm dx+C\right).
+   $$
+
+3. **还原 $y$。** 取倒数时检查分母，开方时检查取值范围和符号。代回原式，核对零解和初值。
+
+#### 教材第 214—215 页例 1｜同一道方程，为什么单列的解不同？
+
+求 $y'=(y^2+2xy)/x^2$ 的通解，$x\ne0$。上次从 $y/x$ 出发，这次先移项。
+
+$$
+y'-\frac2x y=\frac1{x^2}y^2.
+$$
+
+$y\equiv0$ 是解。对非零分支，$n=2$，令 $z=1/y$，则 $z'=-y'/y^2$。用 $1-n=-1$ 同时改变两个系数的符号，得到
+
+$$
+z'+\frac2x z=-\frac1{x^2},\qquad
+\widetilde P(x)=\frac2x,\quad \widetilde Q(x)=-\frac1{x^2}.
+$$
+
+取 $\int\widetilde P(x)\,\mathrm dx=2\ln|x|$，代入公式，
+
+$$
+z=\frac1{x^2}\left(\int-\frac1{x^2}\cdot x^2\,\mathrm dx+C\right)
+=\frac{C-x}{x^2}
+\quad\Longrightarrow\quad
+y=\frac{x^2}{C-x},\qquad x\ne C.
+$$
+
+| 代换 | 含任意常数的解 | 常数取零时 | 还要单列 |
+| --- | --- | --- | --- |
+| $u=y/x$ | $y=Kx^2/(1-Kx)$ | $y=0$ | $y=-x$ |
+| $z=1/y$ | $y=x^2/(C-x)$ | $y=-x$ | $y=0$ |
+
+当 $K\ne0$ 时令 $C=1/K$，两行的分式相同。分别补齐最后一列，两种方法得到的解完全一致。
+
+#### 教材第 224 页例 4｜三分之二次幂怎样还原？
+
+求 $xy'+\tfrac32y=x^2\sqrt[3]y$ 的通解。先记下零解。在 $x\ne0$、$y\ne0$ 的区间上，
+
+$$
+y'+\frac{3}{2x}y=xy^{1/3}
+\quad\Longrightarrow\quad
+n=\frac13,\qquad z=y^{2/3}=(\sqrt[3]y)^2.
+$$
+
+两个系数同乘 $2/3$，得 $z'+z/x=2x/3$。此时 $\widetilde P=1/x$，$\widetilde Q=2x/3$。先取 $x>0$，
+
+$$
+z=\frac1x\left(\int\frac23x\cdot x\,\mathrm dx+C\right)
+=\frac29x^2+\frac Cx.
+$$
+
+当 $x<0$ 时，$\mathrm e^{\ln|x|}=-x$。括号内外各多一个负号，重新记任意常数后得到同一形式。
+
+$z$ 是实数立方根的平方。由 $\sqrt[3]y=\pm\sqrt z$，在 $z>0$ 的区间上得到
+
+$$
+y=\pm\left(\frac29x^2+\frac Cx\right)^{3/2}.
+$$
+
+另有 $y\equiv0$。上面的除法只适用于非零分支，不能据此判断经过零点的解怎样拼接。
+
+#### 教材第 225 页习题 6-4 第 8 题（2）｜两个系数都要变号
+
+求 $y'-y\tan x+y^2\cos x=0$ 的通解。原式要求 $\cos x\ne0$。移项得 $y'-y\tan x=-y^2\cos x$，先记下零解。对非零分支，
+
+$$
+n=2,\quad z=1/y,\quad
+\widetilde P=\tan x,\quad\widetilde Q=\cos x
+\quad\Longrightarrow\quad z'+z\tan x=\cos x.
+$$
+
+取 $\int\tan x\,\mathrm dx=-\ln|\cos x|$。当 $\cos x>0$ 时，
+
+$$
+z=\cos x\left(\int\frac{\cos x}{\cos x}\,\mathrm dx+C\right)=(x+C)\cos x.
+$$
+
+当 $\cos x<0$ 时，算得 $z=(-\cos x)(-x+C)$，把 $-C$ 重新记作 $C$ 即可。故 $y=1/[(x+C)\cos x]$，其中 $x+C\ne0$，另有 $y\equiv0$。
+
+#### 教材第 225 页习题 6-4 第 8 题（6）｜看到 $y^3$，为什么幂次却是 2？
+
+求 $\displaystyle\frac{\mathrm dy}{\mathrm dx}=\frac1{xy+x^2y^3}$ 的通解。
+
+分母是两项之和，不能把它的倒数拆开。原式有意义时 $xy(1+xy^2)\ne0$，且 $y'\ne0$，可以局部改求 $x(y)$。
+
+$$
+\frac{\mathrm dx}{\mathrm dy}=yx+y^3x^2
+\quad\Longrightarrow\quad
+\frac{\mathrm dx}{\mathrm dy}-yx=y^3x^2.
+$$
+
+**现在未知函数是 $x$。** $y^3$ 是已知系数，幂次由 $x^2$ 决定。令 $z=1/x$，除以 $x^2$ 并变号，
+
+$$
+\frac{\mathrm dz}{\mathrm dy}+yz=-y^3,\qquad
+\widetilde P(y)=y,\quad \widetilde Q(y)=-y^3.
+$$
+
+这次对 $y$ 积分。由公式法和分部积分，
+
+$$
+\begin{aligned}
+z&=\mathrm e^{-y^2/2}\left(-\int y^3\mathrm e^{y^2/2}\,\mathrm dy+C\right),\\
+-\int y^3\mathrm e^{y^2/2}\,\mathrm dy
+&=-\int y^2\,\mathrm d(\mathrm e^{y^2/2})\\
+&=-y^2\mathrm e^{y^2/2}+2\int y\mathrm e^{y^2/2}\,\mathrm dy\\
+&=(2-y^2)\mathrm e^{y^2/2}.
+\end{aligned}
+$$
+
+因此 $\boxed{1/x=2-y^2+C\mathrm e^{-y^2/2}}$。保留隐式关系即可。交换变量后出现的 $x\equiv0$ 会使原式分母为零，须舍去。
+
+#### 对照教材第 224 页例 5｜交换自变量就一定能用伯努利代换吗？
+
+对 $(1+x^2y^2)y+(1+xy)^2xy'=0$，在可以局部反解的非零分支上，展开 $(1+xy)^2=1+x^2y^2+2xy$。
+
+$$
+\frac{\mathrm dx}{\mathrm dy}
+=-\frac xy\frac{(1+xy)^2}{1+x^2y^2}
+=-\frac xy-\frac{2x^2}{1+x^2y^2}.
+$$
+
+移项后右端也有 $x^2$，但它的系数 $-2/(1+x^2y^2)$ 还含未知函数 $x$，不能写成 $Q(y)x^n$。这道题的另一种代换见下面的补充练习。
+
+#### 教材第 219 页习题 6-3 第 2 题（2）｜两种代换在哪里会合？
+
+求 $y'=x/y+y/x$ 满足 $y(1)=2$ 的特解。原式要求 $x,y$ 都非零。
+
+- **换比值。** 令 $u=y/x$，则 $xu'=1/u$，分离变量得 $u^2=2\ln x+C$。由 $u(1)=2$ 得 $u^2=4+2\ln x$。
+- **换幂。** 整理为 $y'-y/x=xy^{-1}$，故 $n=-1$。令 $z=y^2$，则 $z'=2yy'$，得到 $z'-2z/x=2x$。
+
+在初始点所在的正半轴上，$\widetilde P=-2/x$，$\widetilde Q=2x$，于是
+
+$$
+z=x^2\left(\int 2x\cdot\frac1{x^2}\,\mathrm dx+C\right)=x^2(2\ln x+C).
+$$
+
+由 $z(1)=4$ 得 $C=4$。现在 $z/x^2=(y/x)^2=u^2$，两条路线给出同一个平方。再用 $y(1)=2$ 选正支，
+
+$$
+\boxed{y=x\sqrt{4+2\ln x}},\qquad x>\mathrm e^{-2}.
+$$
+
+#### 补充练习｜教材第 224 页例 5，换掉反复出现的乘积
+
+再看 $(1+x^2y^2)y+(1+xy)^2xy'=0$。令 $u=xy$，有 $xy'=u'-y$，而 $x^2y^2=u^2$。原式乘以 $x$ 后，
+
+$$
+(1+u^2)u+(1+u)^2(xu'-u)=0
+\quad\Longrightarrow\quad x(1+u)^2u'=2u^2.
+$$
+
+$u=0$ 对应零解，$u=-1$ 不能满足方程。对 $x\ne0$ 且 $u\ne0,-1$ 的分支，分离变量并积分，
+
+$$
+\begin{aligned}
+\frac12\left(1+\frac2u+\frac1{u^2}\right)\mathrm du&=\frac{\mathrm dx}{x},\\
+\frac12\left(u-\frac1u\right)+\ln|u|&=\ln|x|+C_1.
+\end{aligned}
+$$
+
+代回 $u=xy$，利用 $\ln|xy|-\ln|x|=\ln|y|$，将符号并入非零常数，得
+
+$$
+y\exp\left[\frac12\left(xy-\frac1{xy}\right)\right]=C,\qquad C\ne0,\quad xy\ne0,-1.
+$$
+
+另有 $y\equiv0$。
+
+### 三类可降阶方程怎样识别？
+
+把高阶微分方程化为较低阶的方程，称为**降阶**。先看最高阶导数能否直接积分。若还需要求斜率 $p=y'$，再看原方程少了哪个变量。
+
+| 整理后的方程 | 第一步 | 怎样还原 |
+| --- | --- | --- |
+| $y^{(n)}=f(x)$ | 右端已知，直接积分 | 连续积分 $n$ 次，保留 $n$ 个任意常数 |
+| $y''=f(x,y')$ | 不含 $y$，令 $y'=p(x)$，解 $p'=f(x,p)$ | 对 $p(x)$ 积分 |
+| $y''=f(y,y')$ | 不含 $x$，令 $y'=p(y)$，解 $p\,\mathrm dp/\mathrm dy=f(y,p)$ | 由 $y'=p(y)$ 分离变量 |
+
+**为什么第三行要多乘一个 $p$？** 在 $y'\ne0$ 的区间上，$y$ 严格单调，给出纵坐标就能反查横坐标，进而查到该点的斜率。写成 $y'(x)=p(y(x))$ 后，对 $x$ 求导要用链式法则。
+
+$$
+y''=\frac{\mathrm d}{\mathrm dx}p(y(x))
+=\frac{\mathrm dp}{\mathrm dy}\frac{\mathrm dy}{\mathrm dx}
+=p\frac{\mathrm dp}{\mathrm dy}.
+$$
+
+若右端只有 $y'$，通常保留 $x$ 作自变量更方便。若要除以 $p$，先检查常值解。遇到斜率为零的点，要回原方程核验。
+
+#### 第一类｜教材第 226 页例 1，四个常数从哪里来？
+
+求 $y^{(4)}=\sin x+x$ 的通解。每积分一次就多一个常数，前面出现的常数也参与下一次积分。
+
+$$
+\begin{aligned}
+y'''&=-\cos x+\frac{x^2}{2!}+C_1,\\
+y''&=-\sin x+\frac{x^3}{3!}+C_1x+C_2,\\
+y'&=\cos x+\frac{x^4}{4!}+C_1\frac{x^2}{2!}+C_2x+C_3,\\
+y&=\sin x+\frac{x^5}{5!}+C_1\frac{x^3}{3!}+C_2\frac{x^2}{2!}+C_3x+C_4.
+\end{aligned}
+$$
+
+把 $C_1/3!$ 和 $C_2/2!$ 分别重新记成任意常数，得 $y=\sin x+x^5/5!+Ax^3+Bx^2+Cx+D$。任意三次及以下多项式的四阶导数都是零，而 $x^5$ 的系数必须是 $1/5!$，求四次导数后才会得到 $x$。
+
+#### 第二类｜II-2 真题，2021 年计算题 6、2024 年计算题 5（各 8 分）
+
+求初值问题 $y''=(y')^2$，$y(0)=0$，$y'(0)=-1$ 的解。
+
+**没有出现 $y$。** 令 $p(x)=y'(x)$，得 $p'=p^2$，$p(0)=-1$。零解不符合斜率初值，在 $0$ 附近可以分离变量。
+
+$$
+\frac{\mathrm dp}{p^2}=\mathrm dx
+\quad\Longrightarrow\quad
+-\frac1p=x+C_1
+\quad\Longrightarrow\quad
+p=-\frac1{1+x}.
+$$
+
+还原 $y'=p(x)$，积分得 $y=-\ln(1+x)+C_2$。由 $y(0)=0$ 得
+
+$$
+\boxed{y=-\ln(1+x)},\qquad x>-1.
+$$
+
+检查 $y''=1/(1+x)^2=(y')^2$。两个初值分别确定了两次积分中的常数。
+
+#### II-2 真题，2019 年计算题 6（9 分）｜降阶后用一阶线性方程的公式
+
+求 $y''=y'+x$ 的通解。教材第 231 页习题 6-5 第 1 题（7）也是这道题。
+
+仍令 $p(x)=y'$，这次得到 $p'-p=x$。读出 $P(x)=-1$，$Q(x)=x$，用公式法与分部积分，
+
+$$
+\begin{aligned}
+p&=\mathrm e^x\left(\int x\mathrm e^{-x}\,\mathrm dx+C_1\right),\\
+\int x\mathrm e^{-x}\,\mathrm dx
+&=-x\mathrm e^{-x}+\int\mathrm e^{-x}\,\mathrm dx
+=-(x+1)\mathrm e^{-x},\\
+p&=C_1\mathrm e^x-x-1.
+\end{aligned}
+$$
+
+这里取了一个原函数，任意常数已经单列。再积分一次得到
+
+$$
+\boxed{y=C_1\mathrm e^x-\frac{x^2}{2}-x+C_2}.
+$$
+
+#### II-1 真题，2025 年计算题 5（10 分）｜同一种降阶，系数随 $x$ 变化
+
+求 $xy''-y'+x^2=0$ 的通解，其中 $x>0$。令 $p(x)=y'$，
+
+$$
+xp'-p=-x^2
+\quad\Longrightarrow\quad p'-\frac1x p=-x.
+$$
+
+$P=-1/x$，$Q=-x$，取 $\int P(x)\,\mathrm dx=-\ln x$，得
+
+$$
+p=x\left(\int(-x)\cdot\frac1x\,\mathrm dx+C\right)=-x^2+Cx.
+$$
+
+也可以从 $xp'-p=-x^2$ 直接认出 $(p/x)'=-1$。对 $p$ 再积分，把 $C/2$ 重新记作 $C_1$，得到
+
+$$
+\boxed{y=-\frac{x^3}{3}+C_1x^2+C_2},\qquad x>0.
+$$
+
+#### 第三类｜教材第 231 页习题 6-5 第 2 题（4），初值写成 $p(-2)$ 还是 $p(1)$？
+
+求 $2y''=3y^2$ 满足 $y(-2)=1$、$y'(-2)=-1$ 的特解。
+
+**没有直接出现 $x$。** 令 $y'=p(y)$。在 $x=-2$ 处，纵坐标是 $1$，斜率为 $-1$，所以 $p(y(-2))=p(1)=-1$。
+
+$$
+2p\frac{\mathrm dp}{\mathrm dy}=3y^2
+\quad\Longrightarrow\quad p^2=y^3+C_1.
+$$
+
+代入 $p(1)=-1$ 得 $C_1=0$。初始斜率为负，取 $p=-y^{3/2}$。换回 $y'$ 后再分离变量，
+
+$$
+y^{-3/2}\,\mathrm dy=-\mathrm dx
+\quad\Longrightarrow\quad -\frac2{\sqrt y}=-x+C_2.
+$$
+
+由 $y(-2)=1$ 得 $C_2=-4$。因此 $2/\sqrt y=x+4$，即
+
+$$
+\boxed{y=\frac4{(x+4)^2}},\qquad x>-4.
+$$
+
+#### II-2 真题，2023 年计算题 6（9 分）｜同样有 $(y')^2$，为什么换成 $p(y)$？
+
+求 $(1-y)y''=-2(y')^2$ 满足 $y(0)=y'(0)=2$ 的特解。
+
+若令 $p=p(x)$，会得到 $(1-y)p'=-2p^2$，式中仍有未知函数 $y$。原式不显含 $x$，改令 $y'=p(y)$，初值变为 $p(2)=2$。
+
+**先求斜率与纵坐标的关系。** 初始点附近 $y>1$、$p>0$，所以
+
+$$
+\begin{aligned}
+(y-1)p\frac{\mathrm dp}{\mathrm dy}&=2p^2,\\
+\frac{\mathrm dp}{p}&=2\frac{\mathrm dy}{y-1},\\
+p&=C_1(y-1)^2.
+\end{aligned}
+$$
+
+由 $p(2)=2$ 得 $C_1=2$。**再求纵坐标与横坐标的关系。** 换回 $y'=2(y-1)^2$，分离变量，
+
+$$
+\frac{\mathrm dy}{(y-1)^2}=2\,\mathrm dx
+\quad\Longrightarrow\quad -\frac1{y-1}=2x+C_2.
+$$
+
+由 $y(0)=2$ 得 $C_2=-1$，故
+
+$$
+\boxed{y=1+\frac1{1-2x}},\qquad x<\frac12.
+$$
+
+代回有 $(1-y)y''=-8/(1-2x)^4=-2(y')^2$。教材第 231 页习题 6-5 第 2 题（5）是同一个方程，但 $y(1)=2$、$y'(1)=-1$，所以第一次代入的条件改成 $p(2)=-1$。
+
+### 比较两道初值题
+
+| 原方程 | 用哪个坐标查斜率 | 二阶导数 | 斜率初值 |
+| --- | --- | --- | --- |
+| $y''=(y')^2$ | 横坐标 $x$ | $p'(x)$ | $p(0)=-1$ |
+| $(1-y)y''=-2(y')^2$ | 纵坐标 $y$ | $p\,\mathrm dp/\mathrm dy$ | $p(2)=2$ |
+
+两题都给了 $x=0$ 时的斜率。**选择用哪个坐标查斜率，同时决定了求导时是否要多乘一个 $p$，以及初值写在哪个点。**
+
+### 补充练习
+
+#### 教材第 227 页例 3｜先用哪个初值？
+
+求 $(1+x^2)y''=2xy'$ 满足 $y(0)=1$、$y'(0)=3$ 的特解。
+
+令 $p(x)=y'$，则 $(1+x^2)p'=2xp$ 且 $p(0)=3$。在 $0$ 附近 $p>0$，
+
+$$
+\frac{\mathrm dp}{p}=\frac{2x}{1+x^2}\,\mathrm dx
+\quad\Longrightarrow\quad p=C_1(1+x^2).
+$$
+
+由 $p(0)=3$ 得 $C_1=3$。积分后由 $y(0)=1$ 得 $y=x^3+3x+1$。
+
+#### 教材第 229—230 页例 5｜斜率为零的点是否也在解曲线上？
+
+求 $\displaystyle y''=\frac{1+(y')^2}{2y}$ 的通解。原式要求 $y\ne0$，常值函数不能满足方程。在 $y'\ne0$ 的区间令 $y'=p(y)$，
+
+$$
+p\frac{\mathrm dp}{\mathrm dy}=\frac{1+p^2}{2y}
+\quad\Longrightarrow\quad
+\ln(1+p^2)=\ln|y|+C.
+$$
+
+把 $y$ 的符号并入常数，得 $1+p^2=C_1y$，$C_1\ne0$。还原后分别在两支上计算，
+
+$$
+y'=\pm\sqrt{C_1y-1}
+\quad\Longrightarrow\quad
+\frac{2}{C_1}\sqrt{C_1y-1}=\pm(x-C_2).
+$$
+
+平方后得到 $y=1/C_1+C_1(x-C_2)^2/4$。这时 $y''=C_1/2$，且 $1+(y')^2=C_1y$，所以在 $x=C_2$ 处虽然 $y'=0$，原方程仍然成立。
+
+#### 教材第 231 页习题 6-5 第 6 题｜有界性怎样确定积分常数？
+
+求 $xy''+y'=0$ 满足 $y(1)=ay'(1)$ 且当 $x\to0$ 时 $y(x)$ 有界的解，$a$ 为常数。
+
+取 $x>0$，令 $p=y'$。比较两题的左端。2025 年真题中的 $xp'-p$ 除以 $x^2$ 能凑出 $(p/x)'$，这里的 $xp'+p$ 可以直接写成 $(xp)'$。
+
+$$
+(xp)'=0
+\quad\Longrightarrow\quad p=\frac{C_1}{x}
+\quad\Longrightarrow\quad y=C_1\ln x+C_2.
+$$
+
+第一条条件给出 $C_2=aC_1$。当 $x\to0^+$ 时 $\ln x\to-\infty$，要使 $y$ 有界，只能取 $C_1=0$，从而 $C_2=0$，得到 $y\equiv0$。
+
+#### 教材第 231 页习题 6-5 第 1 题（12）｜先降阶，再用伯努利代换
+
+求 $y''+2y'+4(y')^3=0$ 的通解。
+
+| 代换 | 得到的方程 | 发生的变化 |
+| --- | --- | --- |
+| 令 $p=y'$ | $p'+2p=-4p^3$ | 二阶降为一阶，三次幂仍在 |
+| 对 $p\ne0$ 令 $z=p^{-2}$ | $z'-4z=8$ | 仍是一阶，变为线性方程 |
+
+$p=0$ 对应全部常值解 $y\equiv C$。在 $p\ne0$ 时，第二步来自 $z'=-2p^{-3}p'$。按公式法，$\widetilde P=-4$，$\widetilde Q=8$，
+
+$$
+z=\mathrm e^{4x}\left(\int 8\mathrm e^{-4x}\,\mathrm dx+C_1\right)
+=C_1\mathrm e^{4x}-2.
+$$
+
+因为 $z=1/p^2>0$，须有 $C_1>0$ 且 $C_1\mathrm e^{4x}>2$。依次还原，
+
+$$
+y'=p=\pm\frac1{\sqrt{C_1\mathrm e^{4x}-2}}
+=\pm\frac{\mathrm e^{-2x}}{\sqrt{C_1-2\mathrm e^{-4x}}}.
+$$
+
+令 $t=\mathrm e^{-2x}$，则 $\mathrm dt=-2\mathrm e^{-2x}\,\mathrm dx$，所以
+
+$$
+y=\mp\frac12\int\frac{\mathrm dt}{\sqrt{C_1-2t^2}}
+=C_2\mp\frac1{2\sqrt2}\arcsin\left(\sqrt{\frac2{C_1}}\mathrm e^{-2x}\right).
+$$
+
+也可在第一步后直接由 $p'=-2p(1+2p^2)$ 分离变量。复习时，先说清楚每次换元解决了什么问题。**降阶看最高阶导数，线性化看未知函数和它的导数怎样参与运算。**

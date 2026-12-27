@@ -80,6 +80,26 @@ describe('calculus exam collections', () => {
     expect(() => assembleExamPapers([collection], [paper, paper])).toThrow('题号已使用')
   })
 
+  it('keeps topic-only questions in the annual list without adding them to complete papers', () => {
+    const collection = parseExamCollection([
+      '\\section*{2024 年}',
+      '\\textbf{II-2 · 计算题｜5 · 8 分} % topic-only',
+      '春季题目',
+      '\\textbf{计算题｜5 · 10 分}',
+      '秋季题目',
+    ].join('\n'))
+    expect(collection.questionCount).toBe(2)
+    expect(collection.totalPoints).toBe(18)
+    expect(collection.years[0].questions[0]).toMatchObject({
+      paperSection: 'II-2 · 计算题', paperNumber: 5, source: '春季题目', topicOnly: true,
+    })
+    const [paper] = assembleExamPapers([collection], ['# 三、计算题\n## 2024:计算题:5\n解答'])
+    expect(paper.questionCount).toBe(1)
+    expect(paper.totalPoints).toBe(10)
+    expect(paper.sections[0].questions[0].source).toBe('秋季题目')
+    expect(() => assembleExamPapers([collection], [])).toThrow('2024:计算题:5')
+  })
+
   it('keeps mathematics intact while adapting TeX-only spacing for the web', () => {
     const source = '条件 $\\begin{cases}x=t^2 \\\\ y=t^3\\end{cases}$。\\\\\nA. $1$ \\quad B. $2$，填空 \\underline{\\hspace{3cm}}。'
     const normalized = normalizeExamQuestion(source)
