@@ -3,6 +3,7 @@ import { computed, inject, onBeforeUnmount, ref, watch } from 'vue'
 import { routeLocationKey, routerKey } from 'vue-router'
 import { futures, pastHeight, projectiles } from '../../lib/trajectory.js'
 import HomogeneousEquationDemo from './HomogeneousEquationDemo.vue'
+import LinearIndependenceDemo from './LinearIndependenceDemo.vue'
 
 const route = inject(routeLocationKey, null)
 const router = inject(routerKey, null)
@@ -10,6 +11,8 @@ const scenes = [
   { id: 'projectile', title: '一战 · 炮弹的落点' },
   { id: 'aircraft', title: '二战 · 飞机的轨迹' },
   { id: 'homogeneous', title: '一阶齐次方程' },
+  { id: 'linear-independence', title: '函数的线性无关' },
+  { id: 'plane-translation', title: '通解与平面平移' },
 ]
 const scene = ref('projectile')
 const modes = ['忽略阻力', '加入阻力', '检验对称性']
@@ -208,6 +211,8 @@ const branches = computed(() => futures.map(model => ({
     </template>
 
     <HomogeneousEquationDemo v-if="scene === 'homogeneous'" />
+    <LinearIndependenceDemo v-else-if="scene === 'linear-independence' || scene === 'plane-translation'"
+      :key="scene" :translate-plane="scene === 'plane-translation'" />
     <div v-else-if="symmetry" class="controls">
       <button type="button" class="play" :aria-pressed="mirror" @click="mirror = !mirror">
         {{ mirror ? '隐藏镜像' : '叠加镜像' }}
@@ -273,6 +278,9 @@ svg .name { fill: currentColor; font-weight: 600; }
 .sample, .mark, .tip { fill: currentColor; }
 .sample, .tip { stroke: var(--surface); stroke-width: 2; }
 .tip { stroke-width: 3; }
+@media (max-width: 930px) {
+  .demo-scene-nav button { padding-inline: 4px; font-size: 14px; }
+}
 @media (max-height: 900px) {
   .trajectory-demo { padding-block: 12px 14px; }
   .demo-scene-nav { margin-bottom: 10px; }

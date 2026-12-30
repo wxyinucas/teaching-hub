@@ -22,7 +22,7 @@ describe('calculus reference tables', () => {
       expect(page.querySelector('h3').textContent).toBe('已解锁的微分方程类型表')
       return page.querySelectorAll('tbody tr').length
     })
-    expect(counts).toEqual([2, 5, 9, 11, 14, 16, 16])
+    expect(counts).toEqual([2, 5, 9, 11, 15, 16, 16])
     expect(parts[0]).not.toContain('一阶齐次方程')
     expect(parts[1]).toContain('一阶齐次线性方程')
     expect(parts[1]).not.toContain('不显含自变量的二阶方程')
@@ -31,9 +31,27 @@ describe('calculus reference tables', () => {
     expect(parts[3]).toContain('二阶齐次线性方程')
     expect(parts[3]).not.toContain('\\Delta=p^2-4q')
     expect(parts[4]).toContain('\\Delta=p^2-4q')
+    expect(parts[3]).not.toContain('指数与多项式型右端')
+    expect(parts[4]).toContain('指数与多项式型右端')
+    expect(parts[4]).not.toContain('含正弦、余弦的右端')
+    expect(parts[5]).toContain('含正弦、余弦的右端')
     expect(parts[6]).not.toContain('二阶和二重根分别看哪里')
     expect(parts.at(-1)).not.toContain('已解锁')
     expect(result).not.toContain('麦克劳林')
+  })
+
+  it('attaches one cumulative table to each lesson in the published T09 guide', async () => {
+    const source = await loadContent(topic.resources.guide)
+    const reference = await loadContent(review.resources.guide)
+    const lessons = appendLessonTables(source, reference, section).split(/^## 第[一二三四五六七]次课/m).slice(1)
+    expect(lessons).toHaveLength(7)
+    lessons.forEach((lesson, index) => {
+      const [, tables, extra] = lesson.split('### 已解锁的' + section)
+      expect(tables).toBeDefined()
+      expect(extra).toBeUndefined()
+      // Lesson seven reviews existing types without introducing another group.
+      expect(tables.match(/^#### 第.+次课/gm)).toHaveLength(Math.min(index + 1, 6))
+    })
   })
 
   it('uses real lesson headings, ignoring quoted headings and unrelated reference sections', () => {
